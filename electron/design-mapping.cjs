@@ -1,7 +1,7 @@
 // electron/design-mapping.cjs
 const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
-const {hash,literalText,isNextLink}=require('./source-engine.cjs');
+const {hash,literalText,isNextLink,textParts}=require('./source-engine.cjs');
 function descriptors(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -20,7 +20,7 @@ function descriptors(source){
   }
   const literal=literalText(n);const text=literal?.value.replace(/\s+/g,' ').trim()??null;
   if(!Object.keys(attrs).length&&!text)return;
-  nodes.push({id:String(n.start),tag:nextLink?'a':o.name.name,attrs,text:text||null,editableText:literal?.value??null,parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
+  nodes.push({id:String(n.start),tag:nextLink?'a':o.name.name,attrs,text:text||null,editableText:literal?.value??null,textParts:textParts(n),parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
  }});
  return {revision:hash(source),nodes:nodes.slice(0,1000)};
 }

@@ -53,15 +53,28 @@ function installDesign(matchElements){
  function finishText(save){
   if(!editing)return;
   const current=editing,value=boxes.editor.value;editing=null;boxes.editor.style.display='none';
-  if(save&&value!==current.initial&&value.length<=10000&&mapped.get(current.id)===current.el&&current.el.isConnected)emit({kind:'text-edit',id:current.id,value});
+  if(save&&value!==current.initial&&value.length<=10000&&mapped.get(current.id)===current.el&&current.el.isConnected)emit({kind:'text-edit',id:current.id,value,...(current.segment===undefined?{}:{segment:current.segment})});
   paint();
  }
- function startText(target){
-  const n=descriptor(target.id);
-  if(typeof n?.editableText!=='string'||target.el.childElementCount!==0){emit({kind:'text-unavailable'});return;}
-  overlay();config.selected=target.id;gesture=null;hover=null;editing={...target,initial:n.editableText};
-  const e=boxes.editor,r=target.el.getBoundingClientRect(),style=getComputedStyle(target.el);
-  e.value=n.editableText;e.maxLength=10000;
+ function startText(target,x,y){
+  const n=descriptor(target.id),el=target.el;
+  let initial=n?.editableText,segment,r=el.getBoundingClientRect();
+  if(typeof initial!=='string'||el.childElementCount!==0){
+   const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
+   const parts=n?.textParts??[],textNodes=Array.from(el.childNodes).filter(node=>node.nodeType===3&&normalize(node.textContent));
+   let found=null;
+   for(const node of textNodes){
+    const value=normalize(node.textContent),matches=parts.filter(p=>normalize(p.value)===value);
+    if(matches.length!==1||textNodes.filter(t=>normalize(t.textContent)===value).length!==1)continue;
+    const range=document.createRange();range.selectNodeContents(node);
+    if(Array.from(range.getClientRects()).some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)){found={part:matches[0],rect:range.getBoundingClientRect()};break;}
+   }
+   if(!found){emit({kind:'text-unavailable'});return;}
+   initial=found.part.value.trim();segment=found.part.index;r=found.rect;
+  }
+  overlay();config.selected=target.id;gesture=null;hover=null;editing={...target,initial,segment};
+  const e=boxes.editor,style=getComputedStyle(el);
+  e.value=initial;e.maxLength=10000;
   css(e,{display:'block',left:Math.max(0,r.left)+'px',top:Math.max(0,r.top)+'px',width:Math.min(Math.max(100,r.width),Math.max(100,innerWidth-r.left-4))+'px',height:Math.max(36,r.height+8)+'px',fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,textAlign:style.textAlign});
   paint();e.focus();e.select();
  }
@@ -129,7 +142,7 @@ function installDesign(matchElements){
  },true);
  window.addEventListener('pointercancel',()=>{gesture=null;if(config?.enabled)paint();},true);
  window.addEventListener('click',e=>{if(config?.enabled&&e.isTrusted&&!(editing&&e.target===host))suppress(e);},true);
- window.addEventListener('dblclick',e=>{if(!config?.enabled||!e.isTrusted||editing)return;suppress(e);refresh();const target=hit(e.clientX,e.clientY);if(target)startText(target);else emit({kind:'text-unavailable'});},true);
+ window.addEventListener('dblclick',e=>{if(!config?.enabled||!e.isTrusted||editing)return;suppress(e);refresh();const target=hit(e.clientX,e.clientY);if(target)startText(target,e.clientX,e.clientY);else emit({kind:'text-unavailable'});},true);
  window.addEventListener('dragstart',e=>{if(config?.enabled&&e.isTrusted)suppress(e);},true);
  window.addEventListener('keydown',e=>{if(config?.enabled&&!editing&&e.key==='Escape'){gesture=null;hover=null;paint();}},true);
  window.addEventListener('scroll',()=>{if(config?.enabled)paint();},true);

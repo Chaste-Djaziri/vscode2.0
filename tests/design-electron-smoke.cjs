@@ -46,6 +46,15 @@ app.whenReady().then(async()=>{
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
   await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
   assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[]);
+  const mixed='const A=()=> <h1 className="title">Edit the <code>page.tsx</code> file.</h1>';
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<h1 class="title">Edit the <code>page.tsx</code> file.</h1>'));
+  const mix={enabled:true,version:4,selected:'',...descriptors(mixed)};
+  const mixUpdate=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(mix)}]);
+  await mixUpdate();
+  const point=await wc.executeJavaScript('(()=>{const range=document.createRange();range.selectNodeContents(document.querySelector("h1").firstChild);const r=range.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+  for(const count of [1,2]){await input('mousePressed',point.x,point.y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',point.x,point.y,{button:'left',buttons:0,clickCount:count});}
+  await mixUpdate();await wc.debugger.sendCommand('Input.insertText',{text:'Change the'});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  const segment=(await mixUpdate()).find(e=>e.kind==='text-edit');assert.equal(segment?.segment,0);assert.equal(segment?.value,'Change the');assert.ok(edit(mixed,{...segment,kind:'text-segment',revision:mix.revision}).includes('{"Change the "}<code>page.tsx</code>'));
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}

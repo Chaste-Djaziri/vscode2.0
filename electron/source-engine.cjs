@@ -3,9 +3,20 @@ const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
 const crypto=require('node:crypto');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+function renderedText(c){
+ if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return c.expression.value;
+ if(c?.type!=='JSXText')return null;
+ const lines=c.value.split(/\r\n|\n|\r/);let lastNonEmpty=0;
+ for(let i=0;i<lines.length;i++)if(/[^ \t]/.test(lines[i]))lastNonEmpty=i;
+ return lines.map((line,i)=>{let value=line.replace(/\t/g,' ');if(i!==0)value=value.replace(/^ +/,'');if(i!==lines.length-1)value=value.replace(/ +$/,'');return value?value+(i!==lastNonEmpty?' ':''):'';}).join('');
+}
+function textParts(n){
+ if(!n.children.some(c=>c.type==='JSXElement')||n.children.some(c=>renderedText(c)===null&&(c.type!=='JSXElement'||c.openingElement.name.type!=='JSXIdentifier'||! /^[a-z]/.test(c.openingElement.name.name))))return [];
+ return n.children.flatMap((c,index)=>{const value=renderedText(c);return value?.trim()?[{index,value}]:[];});
+}
 function literalText(n){
  const c=n.children.length===1?n.children[0]:null;
- if(c?.type==='JSXText')return {child:c,value:c.value.replace(/\s+/g,' ').trim()};
+ if(c?.type==='JSXText')return {child:c,value:renderedText(c)};
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return {child:c,value:c.expression.value};
  return null;
 }
@@ -90,7 +101,7 @@ function reorder(source,{revision,id,targetId,placement}){
  }});
  if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment}){
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(kind==='resize'){
   if(![width,height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192))throw Error('Invalid resize dimensions.');
@@ -109,6 +120,12 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      const {child}=literal;
      const plain=child.type==='JSXText'&&value.length>0&&value.trim()===value&&!/[<>{}&\r\n\t]/.test(value)&&!/ {2,}/.test(value);
      patch=[child.start,child.end,plain?value:'{'+JSON.stringify(value)+'}'];
+   } else if(kind==='text-segment'){
+     if(typeof value!=='string'||value.length>10000||!Number.isInteger(segment))throw Error('Invalid text segment edit.');
+     const part=textParts(n).find(p=>p.index===segment);
+     if(!part)throw Error('Mixed text segment is not editable.');
+     const child=n.children[segment],leading=part.value.match(/^\s*/)[0],trailing=part.value.match(/\s*$/)[0];
+     patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
    } else if(kind==='destination'){
      const url=validDestination(value),d=destination(p),o=n.openingElement;
      if(!d||d.kind==='readonly')throw Error('Dynamic or unsupported navigation is read-only.');
@@ -150,4 +167,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts};
