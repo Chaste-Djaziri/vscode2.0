@@ -89,7 +89,7 @@ class LivePreview{
    const ids=new Set(config.nodes.map(n=>n.id));
    for(const event of events.slice(0,20)){
     if(!event||event.version!==config.version)continue;
-    if(event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||['unmapped','invalid-drop'].includes(event.kind)){
+    if(event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||['unmapped','invalid-drop'].includes(event.kind)){
      this.emitDesign({...event,file:config.file,revision:config.revision});
     }
    }

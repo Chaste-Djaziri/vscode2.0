@@ -43,8 +43,13 @@ function reorder(source,{revision,id,targetId,placement}){
  }});
  if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height}){
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
+ if(kind==='resize'){
+  if(![width,height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192))throw Error('Invalid resize dimensions.');
+  const intermediate=edit(source,{revision,id,kind:'style',key:'width',value:width+'px'});
+  return edit(intermediate,{revision:hash(intermediate),id,kind:'style',key:'height',value:height+'px'});
+ }
  if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  let patch;

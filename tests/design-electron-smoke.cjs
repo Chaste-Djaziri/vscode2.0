@@ -27,6 +27,14 @@ app.whenReady().then(async()=>{
   const dropped=await update();assert.equal(dropped[0]?.kind,'reorder');assert.equal(dropped[0]?.targetId,data.nodes[2].id);assert.equal(dropped[0]?.placement,'after');
   const reordered=edit(source,{...dropped[0],revision:data.revision,kind:'reorder'});assert.ok(reordered.indexOf('Second')<reordered.indexOf('First'));
   const styled=edit(source,{revision:data.revision,id:selected[0].id,kind:'style',key:'color',value:'red'});assert.ok(styled.includes('style={{color: "red"}}'));
+  // The selected element's corner is an interactive resize handle.
+  config.version=2;config.selected=data.nodes[1].id;await update();
+  const corner=await wc.executeJavaScript('(()=>{const r=document.querySelector(".first").getBoundingClientRect();return {x:r.right,y:r.bottom}})()');
+  await input('mousePressed',corner.x,corner.y,{button:'left',buttons:1,clickCount:1});
+  await input('mouseMoved',corner.x+40,corner.y+20,{button:'left',buttons:1});
+  await input('mouseReleased',corner.x+40,corner.y+20,{button:'left',buttons:0,clickCount:1});
+  const resized=await update();assert.equal(resized[0]?.kind,'resize');assert.equal(resized[0]?.width,260);assert.equal(resized[0]?.height,80);
+  const resizedSource=edit(source,{...resized[0],revision:data.revision});assert.ok(resizedSource.includes('width: "260px"')&&resizedSource.includes('height: "80px"'));
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
   await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
   assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[]);
