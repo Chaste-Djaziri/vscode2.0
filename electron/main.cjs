@@ -4,14 +4,15 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
 const {createProject}=require('./project-templates.cjs');
+const explorer=require('./explorer.cjs');
 const {LivePreview}=require('./live-preview.cjs');
 let root,win,chosenParent,preview;let queue=Promise.resolve();
 const serial=fn=>{const task=queue.then(fn);queue=task.catch(()=>{});return task;};
 async function resolveFile(rel){
- if(!root||typeof rel!=='string'||! /\.(tsx|jsx|ts|js|css|json|md|html)$/.test(rel)||path.isAbsolute(rel))throw Error('Invalid project file.');
- const real=await fs.realpath(path.resolve(root,rel));
- if(!real.startsWith(root+path.sep))throw Error('Outside workspace.');
- return real;
+ const file=await explorer.resolve(root,rel);
+ const stat=await fs.stat(file);
+ if(!stat.isFile()||!explorer.editable(path.basename(file))||stat.size>5*1024*1024)throw Error('This file cannot be opened in the text editor.');
+ return file;
 }
 async function list(dir=root,prefix=''){
  if(!dir)return [];
@@ -49,6 +50,7 @@ app.whenReady().then(()=>{
  handle('project:close',()=>{preview.stop();root=undefined;chosenParent=undefined;return true;});
  handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
+ handle('explorer:entries',rel=>explorer.entries(root,rel));
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});
  handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});

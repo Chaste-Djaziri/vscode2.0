@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('studio',{
  close:()=>ipcRenderer.invoke('project:close'),
  open:()=>ipcRenderer.invoke('project:open'),
  demo:()=>ipcRenderer.invoke('project:demo'),
+ entries:folder=>ipcRenderer.invoke('explorer:entries',folder),
  list:()=>ipcRenderer.invoke('project:list'),
  read:path=>ipcRenderer.invoke('project:read',path),
  write:(path,source,revision)=>ipcRenderer.invoke('project:write',{path,source,revision}),
