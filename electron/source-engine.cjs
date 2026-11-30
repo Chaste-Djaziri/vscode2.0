@@ -20,7 +20,31 @@ function inspect(source){
  }});
  return {revision:hash(source),nodes};
 }
-function edit(source,{revision,id,kind,value,key}){
+// Reorder only direct JSX siblings separated by whitespace. Never move across
+// expressions, fragments, text or component boundaries.
+function reorder(source,{revision,id,targetId,placement}){
+ if(hash(source)!==revision)throw Error('Source changed; reload before dragging.');
+ if(id===targetId)return source;
+ if(!['before','after'].includes(placement))throw Error('Invalid drop placement.');
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
+ let result;
+ traverse(ast,{JSXElement(p){
+  const n=p.node;if(String(n.start)!==id)return;
+  const parent=p.parentPath;if(!parent.isJSXElement())throw Error('Only direct JSX siblings can be reordered.');
+  const children=parent.node.children,from=children.indexOf(n),to=children.findIndex(c=>c.type==='JSXElement'&&String(c.start)===targetId);
+  if(to<0)throw Error('Drop within the same JSX parent.');
+  const between=children.slice(Math.min(from,to),Math.max(from,to)+1);
+  if(between.some(c=>c.type!=='JSXElement'&&(c.type!=='JSXText'||c.value.trim())))throw Error('Cannot move across dynamic or mixed content.');
+  const elements=between.filter(c=>c.type==='JSXElement');
+  const reordered=elements.filter(c=>c!==n),target=reordered.findIndex(c=>String(c.start)===targetId);
+  reordered.splice(target+(placement==='after'?1:0),0,n);
+  let replacement='';for(let i=0;i<elements.length;i++){if(i)replacement+=source.slice(elements[i-1].end,elements[i].start);replacement+=source.slice(reordered[i].start,reordered[i].end);}
+  result=source.slice(0,elements[0].start)+replacement+source.slice(elements.at(-1).end);p.stop();
+ }});
+ if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
+}
+function edit(source,{revision,id,kind,value,key,targetId,placement}){
+ if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  let patch;
@@ -53,4 +77,4 @@ function edit(source,{revision,id,kind,value,key}){
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash};
+module.exports={inspect,edit,hash,reorder};
