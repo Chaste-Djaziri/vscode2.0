@@ -1,0 +1,56 @@
+// electron/source-engine.cjs
+const {parse}=require('@babel/parser');
+const traverse=require('@babel/traverse').default;
+const crypto=require('node:crypto');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+function inspect(source){
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
+ const nodes=[];
+ traverse(ast,{JSXElement(p){
+   const n=p.node, o=n.openingElement;
+   if(o.name.type!=='JSXIdentifier')return;
+   const parent=p.findParent(q=>q.isJSXElement());
+   const text=n.children.length===1 && n.children[0].type==='JSXText'?n.children[0]:null;
+   const style=o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.name==='style');
+   const staticStyle={};
+   if(style?.value?.expression?.type==='ObjectExpression'){
+     for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
+   }
+   nodes.push({id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,start:n.start,end:n.end});
+ }});
+ return {revision:hash(source),nodes};
+}
+function edit(source,{revision,id,kind,value,key}){
+ if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
+ let patch;
+ traverse(ast,{JSXElement(p){
+   const n=p.node;if(String(n.start)!==id)return;
+   if(kind==='text'){
+     if(typeof value!=='string'||/[<>{}&]/.test(value))throw Error('Only plain JSX text is supported.');
+     const child=n.children.length===1?n.children[0]:null;
+     if(child?.type!=='JSXText')throw Error('Dynamic or mixed text is read-only.');
+     patch=[child.start,child.end,value];
+   } else if(kind==='style'){
+     if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
+     const o=n.openingElement;
+     if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
+     const a=o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.name==='style');
+     const literal=JSON.stringify(value);
+     if(!a){const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' style={{'+key+': '+literal+'}}'];}
+     else {
+       const e=a.value?.expression;
+       if(e?.type!=='ObjectExpression'||e.properties.some(x=>x.type!=='ObjectProperty'||x.computed||x.key.type!=='Identifier'))throw Error('Dynamic style is read-only.');
+       const prop=e.properties.find(x=>x.key.name===key);
+       if(prop){if(!['StringLiteral','NumericLiteral'].includes(prop.value.type))throw Error('Dynamic style value is read-only.');patch=[prop.value.start,prop.value.end,literal];}
+       else {const pos=e.end-1;const tail=source.slice(e.properties.at(-1)?.end??e.start+1,pos);if(/\/\/|\/\*/.test(tail))throw Error('Commented style tail requires manual editing.');patch=[pos,pos,(e.properties.length&&!tail.includes(',')?', ':' ')+key+': '+literal];}
+     }
+   } else throw Error('Unsupported operation.');
+   p.stop();
+ }});
+ if(!patch)throw Error('JSX node not found.');
+ const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
+ inspect(updated);return updated;
+}
+module.exports={inspect,edit,hash};

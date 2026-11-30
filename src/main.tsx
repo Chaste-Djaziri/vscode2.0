@@ -1,0 +1,55 @@
+// src/main.tsx
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import Editor from '@monaco-editor/react';
+import {loader} from '@monaco-editor/react';
+import * as monaco from 'monaco-editor';
+import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
+import TsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+import {FolderOpen,Layers,Code2,Monitor,Tablet,Smartphone,PanelRight,Save,RefreshCw,FileCode,Box,Home,Plus} from 'lucide-react';
+import './style.css';
+import './welcome.css';
+import Welcome,{type NewProject,type SetupEvent} from './Welcome';
+if(/Macintosh|Mac OS X/.test(navigator.userAgent))document.documentElement.classList.add('macos-window');
+loader.config({monaco});
+(globalThis as any).MonacoEnvironment={getWorker:(_:string,label:string)=>label==='typescript'||label==='javascript'?new TsWorker():new EditorWorker()};
+type Node={id:string;parentId:string|null;tag:string;line:number;text:string|null;style:Record<string,string|number>};
+type DocumentData={source:string;revision:string;nodes:Node[];error?:string};
+type Operation={revision:string;id:string;kind:'text'|'style';key?:string;value:string};
+type Project={root:string;files:string[]};
+declare global {interface Window{studio:{onSetup:(callback:(event:SetupEvent)=>void)=>()=>void;recent:()=>Promise<string[]>;openRecent:(p:string)=>Promise<Project>;destination:()=>Promise<string|null>;create:(o:NewProject)=>Promise<Project>;close:()=>Promise<boolean>;open:()=>Promise<Project|null>;demo:()=>Promise<Project>;list:()=>Promise<string[]>;read:(p:string)=>Promise<DocumentData>;write:(p:string,s:string,r:string)=>Promise<DocumentData>;edit:(p:string,o:Operation)=>Promise<DocumentData>}}}
+const allowed=new Set(['main','section','article','header','footer','nav','div','span','p','h1','h2','h3','h4','button','a','ul','ol','li','strong','em','aside','label']);
+function App(){
+ const [project,setProject]=useState<Project|null>(null),[file,setFile]=useState(''),[doc,setDoc]=useState<DocumentData|null>(null),[draft,setDraft]=useState(''),[selected,setSelected]=useState(''),[error,setError]=useState(''),[width,setWidth]=useState(1024),[busy,setBusy]=useState(false),[showCode,setShowCode]=useState(true),[mode,setMode]=useState<'files'|'layers'>('layers');
+ const [creating,setCreating]=useState(false);
+ const node=doc?.nodes.find(n=>n.id===selected),dirty=!!doc&&draft!==doc.source;
+ async function run(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await fn();}catch(e){setError(String(e));}finally{setBusy(false);}}
+ function accept(d:DocumentData,previous?:Node){setDoc(d);setDraft(d.source);const match=previous&&d.nodes.find(n=>n.id===previous.id&&n.tag===previous.tag);setSelected(match?.id??d.nodes[0]?.id??'');}
+ async function openFile(p:string){const d=await window.studio.read(p);setFile(p);accept(d);}
+ function canLeave(){return !dirty||window.confirm('Discard unsaved code changes?');}
+ async function activate(p:Project){setProject(p);setCreating(false);setFile('');setDoc(null);setDraft('');setSelected('');setMode('layers');const f=p.files.find(x=>/^(?:src\/)?(?:app\/page|pages\/index|App)\.(tsx|jsx|js|ts)$/.test(x))??p.files.find(x=>/\.(tsx|jsx)$/.test(x))??p.files[0];if(f)await openFile(f);}
+ function open(demo:boolean){if(!canLeave())return;void run(async()=>{const p=await (demo?window.studio.demo():window.studio.open());if(p)await activate(p);});}
+ function close(newProject=false){if(!canLeave())return;void run(async()=>{await window.studio.close();setProject(null);setFile('');setDoc(null);setDraft('');setSelected('');setCreating(newProject);});}
+ async function create(options:NewProject){await run(async()=>activate(await window.studio.create(options)));}
+ function recent(p:string){void run(async()=>activate(await window.studio.openRecent(p)));}
+ function visual(kind:'text'|'style',value:string,key?:string){if(!doc||!node||dirty)return;void run(async()=>accept(await window.studio.edit(file,{revision:doc.revision,id:node.id,kind,value,key}),node));}
+ function save(){if(!doc||!dirty)return;void run(async()=>accept(await window.studio.write(file,draft,doc.revision),node));}
+ function renderNode(n:Node):React.ReactNode{
+ const children=doc?.nodes.filter(x=>x.parentId===n.id)??[];
+ const tag=allowed.has(n.tag)?n.tag:'div';
+ return React.createElement(tag,{key:n.id,style:{...n.style,outline:selected===n.id?'2px solid #7698ff':undefined,outlineOffset:2} as React.CSSProperties,onClick:(e:React.MouseEvent)=>{e.preventDefault();e.stopPropagation();setSelected(n.id);}},n.text??(children.length?children.map(renderNode):'<'+n.tag+' />'));
+ }
+ function field(label:string,key:string){return <label className="field" key={selected+key}>{label}<input disabled={busy||dirty} defaultValue={String(node?.style[key]??'')} placeholder="Not set" onBlur={e=>{if(e.target.value!==String(node?.style[key]??'')&&e.target.value)visual('style',e.target.value,key);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/></label>}
+ if(!project)return <Welcome busy={busy} error={error} creating={creating} onNew={()=>{setError('');setCreating(true)}} onCancel={()=>{setError('');setCreating(false)}} onOpen={()=>open(false)} onDemo={()=>open(true)} onRecent={recent} onCreate={create}/>;
+ return <div className="app"><header><div className="brand"><Box size={19}/> <b>Visual Studio Code <em>2.0</em></b></div><div className="project">{project?.root.split('/').pop()??'No workspace'}</div><div className="actions"><button title="Close workspace and return home" disabled={busy} onClick={()=>close()}><Home size={15}/> Home</button><button disabled={busy} onClick={()=>close(true)}><Plus size={15}/> New</button><button disabled={busy} onClick={()=>open(false)}><FolderOpen size={15}/> Open</button><button disabled={busy} onClick={()=>open(true)}>Demo</button><button disabled={!dirty||busy} onClick={save}><Save size={15}/> Save</button></div></header>
+ <div className="workspace"><aside className="rail"><button title="Files" onClick={()=>setMode('files')} className={mode==='files'?'active':''}><FolderOpen/></button><button title="Layers" onClick={()=>setMode('layers')} className={mode==='layers'?'active':''}><Layers/></button><button title="Toggle code" onClick={()=>setShowCode(!showCode)}><Code2/></button></aside>
+ <aside className="sidebar"><div className="heading">{mode==='files'?'EXPLORER':'LAYERS'} <button title="Reload" disabled={!file||busy} onClick={()=>{if(canLeave())void run(()=>openFile(file));}}><RefreshCw size={14}/></button></div>
+ {mode==='files'?project?.files.map(p=><button className={'item '+(file===p?'chosen':'')} key={p} onClick={()=>{if(canLeave())void run(()=>openFile(p));}}><FileCode size={13}/>{p}</button>):doc?.nodes.map(n=>{let depth=0,parent=n.parentId;while(parent){depth++;parent=doc.nodes.find(x=>x.id===parent)?.parentId??null;}return <button key={n.id} style={{paddingLeft:12+depth*14}} className={'item '+(selected===n.id?'chosen':'')} onClick={()=>setSelected(n.id)}><Box size={13}/>{n.tag}<small>{n.line}</small></button>})}
+ {!project&&<p className="muted">Open a React project to get started.</p>}</aside>
+ <main className="center"><div className="toolbar"><span>STRUCTURE PREVIEW</span><div className="devices">{[[1024,Monitor],[768,Tablet],[390,Smartphone]].map(([w,Icon])=>{const I=Icon as typeof Monitor;return <button key={Number(w)} className={width===w?'active':''} onClick={()=>setWidth(Number(w))}><I size={16}/></button>})}</div><span>{width}px</span></div>
+ <div className="canvas">{doc?.nodes.length?<div className="artboard" style={{width,maxWidth:'100%'}}>{doc.nodes.filter(n=>!n.parentId).map(renderNode)}</div>:<div className="welcome"><Box size={42}/><h1>Build something visual.</h1><p>Open your source or try the sample workspace.</p><button onClick={()=>open(true)} disabled={busy}>Open demo</button></div>}</div>
+ {showCode&&<div className="code"><div className="heading">{file||'SOURCE'} {dirty&&' • Unsaved'} {doc?.error&&' • Syntax error'}</div><Editor height="calc(100% - 34px)" language={file.endsWith('.css')?'css':file.endsWith('.json')?'json':'typescript'} theme="vs-dark" value={draft} onChange={v=>setDraft(v??'')} options={{minimap:{enabled:false},fontSize:12,readOnly:!doc||busy,automaticLayout:true}}/></div>}</main>
+ <aside className="inspector"><div className="heading"><PanelRight size={14}/> INSPECTOR</div>{node?<><h3>{node.tag}</h3><p className="muted">JSX · line {node.line}</p>{dirty&&<p className="warning">Save code before visual edits.</p>}{node.text!==null&&<label className="field" key={node.id+'text'+doc?.revision}>Text<textarea disabled={busy||dirty} defaultValue={node.text} onBlur={e=>{if(e.target.value!==node.text)visual('text',e.target.value)}}/></label>}<div className="group">LAYOUT</div>{field('Display','display')}{field('Direction','flexDirection')}{field('Padding','padding')}{field('Gap','gap')}{field('Width','width')}<div className="group">APPEARANCE</div>{field('Background','backgroundColor')}{field('Color','color')}{field('Font size','fontSize')}{field('Radius','borderRadius')}</>:<p className="muted">Select a JSX element.</p>}</aside></div>
+ <footer><span>{error||doc?.error||'Source-first • Local workspace'}</span><span>{busy?'Working…':'v0.1.0 · Structure preview'}</span></footer></div>
+}
+createRoot(document.getElementById('root')!).render(<App/>);
