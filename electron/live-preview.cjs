@@ -1,0 +1,87 @@
+// electron/live-preview.cjs
+const {WebContentsView}=require('electron');
+const {spawn}=require('node:child_process');
+const net=require('node:net');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function devCommand(pkg,port){
+ if(!pkg||typeof pkg.scripts?.dev!=='string')throw Error('This project has no npm dev script.');
+ const deps={...pkg.dependencies,...pkg.devDependencies};
+ if(deps.next)return ['run','dev','--','--hostname','127.0.0.1','--port',String(port)];
+ if(deps.vite)return ['run','dev','--','--host','127.0.0.1','--port',String(port),'--strictPort'];
+ throw Error('Live preview currently supports Next.js and Vite projects.');
+}
+function freePort(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});}
+function listening(port){return new Promise(resolve=>{const s=net.connect({host:'127.0.0.1',port});let done=false;const finish=v=>{if(done)return;done=true;s.destroy();resolve(v);};s.setTimeout(500);s.once('connect',()=>finish(true));s.once('error',()=>finish(false));s.once('timeout',()=>finish(false));});}
+function cleanOutput(s){return String(s).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\r/g,'\n');}
+class LivePreview{
+ constructor(win,emit){this.win=win;this.emit=emit;this.current=null;this.bounds=null;this.enabled=true;}
+ send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,...extra});}
+ async start(root){
+  this.stop(false);this.enabled=true;
+  const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
+  const port=await freePort(),args=devCommand(pkg,port);
+  const local=path.join(root,'node_modules','.bin',pkg.dependencies?.next||pkg.devDependencies?.next?'next':'vite');
+  try{await fs.access(local);}catch{throw Error('Project dependencies are missing. Run npm install in this project first.');}
+  const origin='http://127.0.0.1:'+port;
+  const env={...process.env,PATH:[process.env.PATH,'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin'].filter(Boolean).join(path.delimiter),NEXT_TELEMETRY_DISABLED:'1',FORCE_COLOR:'0'};
+  delete env.ELECTRON_RUN_AS_NODE;
+  const child=spawn('npm',args,{cwd:root,env,detached:process.platform!=='win32',shell:false,stdio:['ignore','pipe','pipe']});
+  const run={child,origin,port,view:null,ready:false,logs:''};this.current=run;
+  this.send('starting',{url:origin,logs:'$ npm '+args.join(' ')+'\n'});
+  const output=chunk=>{if(this.current!==run)return;run.logs=(run.logs+cleanOutput(chunk)).slice(-24000);this.send(run.ready?'ready':'starting',{url:origin,logs:run.logs});};
+  child.stdout.on('data',output);child.stderr.on('data',output);
+  child.once('error',e=>{if(this.current===run){this.stop(false);this.send('error',{message:e.message,logs:run.logs});}});
+  child.once('exit',(code,signal)=>{if(this.current===run){this.stop(false);this.send('error',{message:'Development server stopped ('+(code??signal)+').',logs:run.logs});}});
+  void this.wait(run);return origin;
+ }
+ async wait(run){
+  for(let i=0;i<240;i++){
+   if(this.current!==run)return;
+   if(await listening(run.port)){
+    if(this.current!==run)return;
+    try{this.attach(run);}catch(e){this.stop(false);this.send('error',{message:e.message,logs:run.logs});}return;
+   }
+   await delay(500);
+  }
+  if(this.current===run){this.stop(false);this.send('error',{message:'Development server did not become ready.',logs:run.logs});}
+ }
+ attach(run){
+  const view=new WebContentsView({webPreferences:{partition:'preview-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
+  run.view=view;const wc=view.webContents;
+  wc.session.setPermissionRequestHandler((_w,_permission,callback)=>callback(false));
+  wc.session.setPermissionCheckHandler(()=>false);
+  wc.session.on('will-download',event=>event.preventDefault());
+  wc.setWindowOpenHandler(()=>({action:'deny'}));
+  const guard=(event,details)=>{const url=typeof details==='string'?details:details?.url??event.url;try{if(new URL(url).origin!==run.origin)event.preventDefault();}catch{event.preventDefault();}};
+  wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+  wc.on('render-process-gone',()=>{if(this.current===run){this.stop(false);this.send('error',{message:'Preview renderer exited.',logs:run.logs});}});
+  this.win.contentView.addChildView(view);run.ready=true;this.applyBounds();
+  this.send('ready',{url:run.origin,logs:run.logs});
+  wc.loadURL(run.origin).catch(e=>{if(this.current===run&&!wc.isDestroyed())this.send('error',{message:'Could not load preview: '+e.message,logs:run.logs});});
+ }
+ setBounds(rect){
+  if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;
+  this.bounds=rect;this.applyBounds();
+ }
+ applyBounds(){
+  const view=this.current?.view;if(!view)return;
+  const r=this.bounds;if(!this.enabled||!r||r.width<=0||r.height<=0||this.win.isDestroyed()){view.setVisible(false);return;}
+  const [ww,wh]=this.win.getContentSize();
+  const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
+  if(!width||!height){view.setVisible(false);return;}
+  view.setBounds({x,y,width,height});
+  view.webContents.setZoomFactor(Math.max(.25,Math.min(1,width/Math.max(1,r.viewport))));view.setVisible(true);
+ }
+ show(enabled){this.enabled=enabled===true;this.applyBounds();}
+ reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
+ stop(notify=true){
+  const run=this.current;this.current=null;this.bounds=null;
+  if(run?.view){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(run.view);if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
+  if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
+  if(notify)this.send('idle');
+ }
+}
+module.exports={LivePreview,devCommand};

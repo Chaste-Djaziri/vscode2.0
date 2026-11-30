@@ -11,7 +11,7 @@ npm test
 npm run build
 npm start
 ```
-On startup, the app opens a dedicated welcome screen with New project, Open project, recent projects and a demo. New project walks through React + Vite or Next.js, name, native destination picker and framework-specific settings. It runs the official create-vite@latest or create-next-app@latest generator, shows streamed setup output, optionally installs dependencies and initializes Git, then opens the independent project. Existing folders are never passed to the generator. Failed setup retains partial files for review. Internet access and a compatible external Node/npm installation are required. No development server starts automatically. Use Home to close a workspace.
+On startup, the app opens a dedicated welcome screen with New project, Open project, recent projects and a demo. New project walks through React + Vite or Next.js, name, native destination picker and framework-specific settings. It runs the official create-vite@latest or create-next-app@latest generator, shows streamed setup output, optionally installs dependencies and initializes Git, then opens the independent project. Existing folders are never passed to the generator. Failed setup retains partial files for review. Internet access and a compatible external Node/npm installation are required. Newly created projects with installed dependencies automatically start their loopback development server. Existing projects require clicking Start live preview. Use Home to close a workspace.
 
 Click **Try the demo workspace** to open an editable copy of the bundled React sample in Electron's user-data directory, or **Open** to select a trusted local project. Select a JSX layer, edit text or a supported inline CSS property, and inspect the patched TSX in Monaco. Save manual code changes with Save. Refresh to reload external changes.
 
@@ -24,7 +24,7 @@ Click **Try the demo workspace** to open an editable copy of the bundled React s
 - Responsive preview widths and sample source.
 - Unit tests for edits and unsupported constructs.
 
-The preview does NOT execute arbitrary React, resolve imports, evaluate expressions, apply external CSS or represent the actual browser DOM. Live project runtime and source mapping are the next milestone. Explicit new-project setup runs the official generator and optional npm install (including permitted lifecycle scripts); no existing project development server is auto-run. Do not rely on the preview for production fidelity.
+Live preview runs the actual Next.js or Vite development server in a separate sandboxed Chromium view. Structure mode remains an AST-only fallback. Runtime DOM selection and mapping are not yet implemented. Explicit new-project setup runs the official generator and optional npm install (including permitted lifecycle scripts); no existing project development server is auto-run. Do not rely on the preview for production fidelity.
 
 ## Verification
 The source-engine and generator orchestration unit tests passed (11/11). Run npm run test:generators for a separate network-enabled smoke test of both official starter generators (without installing generated dependencies); this test requires npm registry access. and TypeScript/Vite production build succeeded. Electron was upgraded to ^45.5.0 after npm audit flagged older versions; the subsequent install reported zero vulnerabilities. The build reports large Monaco chunks; desktop launch and UI smoke testing are separate checks.

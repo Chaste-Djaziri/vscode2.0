@@ -4,7 +4,8 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
 const {createProject}=require('./project-templates.cjs');
-let root,win,chosenParent;let queue=Promise.resolve();
+const {LivePreview}=require('./live-preview.cjs');
+let root,win,chosenParent,preview;let queue=Promise.resolve();
 const serial=fn=>{const task=queue.then(fn);queue=task.catch(()=>{});return task;};
 async function resolveFile(rel){
  if(!root||typeof rel!=='string'||! /\.(tsx|jsx|ts|js|css|json|md|html)$/.test(rel)||path.isAbsolute(rel))throw Error('Invalid project file.');
@@ -24,12 +25,20 @@ async function list(dir=root,prefix=''){
  }return out.slice(0,1000);
 }
 async function recents(){try{const data=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'recent-projects.json'),'utf8'));return Array.isArray(data)?data.filter(x=>typeof x==='string').slice(0,12):[];}catch{return [];}}
-async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files};}
+async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);preview?.stop();root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files};}
 function analyze(source,rel){let result={revision:engine.hash(source),nodes:[]};if(/\.(tsx|jsx|js)$/.test(rel)){try{result=engine.inspect(source);}catch(e){result.error=e.message;}}return {source,...result};}
 function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');return serial(()=>fn(...args));});}
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
 app.whenReady().then(()=>{
  win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);});
+ win.on('close',()=>preview.stop(false));
+ win.webContents.on('did-start-loading',()=>preview.show(false));
+ handle('preview:start',async()=>{if(!root)throw Error('Open a project first.');try{return await preview.start(root);}catch(e){preview.send('error',{message:e.message});throw e;}});
+ handle('preview:stop',()=>preview.stop());
+ handle('preview:bounds',rect=>preview.setBounds(rect));
+ handle('preview:show',visible=>preview.show(visible));
+ handle('preview:reload',()=>preview.reload());
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  win.webContents.on('will-navigate',e=>e.preventDefault());
  handle('project:open',async()=>{const r=await dialog.showOpenDialog(win,{properties:['openDirectory']});if(r.canceled)return null;return activateProject(r.filePaths[0]);});
@@ -37,8 +46,8 @@ app.whenReady().then(()=>{
  handle('project:open-recent',async folder=>{if(!(await recents()).includes(folder))throw Error('Project is not in recent history.');return activateProject(folder);});
  handle('project:destination',async()=>{const r=await dialog.showOpenDialog(win,{title:'Choose a parent folder',properties:['openDirectory','createDirectory']});if(r.canceled)return null;chosenParent=await fs.realpath(r.filePaths[0]);return chosenParent;});
  handle('project:create',async options=>{if(!options||!chosenParent||options.parent!==chosenParent)throw Error('Select a destination folder first.');const cache=path.join(app.getPath('userData'),'npm-cache');await fs.mkdir(cache,{recursive:true});return activateProject(await createProject(chosenParent,options,{cache,emit:event=>{if(!win.isDestroyed())win.webContents.send('project:setup-progress',event);}}));});
- handle('project:close',()=>{root=undefined;chosenParent=undefined;return true;});
- handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}root=await fs.realpath(dest);return {root,files:await list()};});
+ handle('project:close',()=>{preview.stop();root=undefined;chosenParent=undefined;return true;});
+ handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});

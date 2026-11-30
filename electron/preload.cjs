@@ -1,6 +1,12 @@
 // electron/preload.cjs
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('studio',{
+ previewStart:()=>ipcRenderer.invoke('preview:start'),
+ previewStop:()=>ipcRenderer.invoke('preview:stop'),
+ previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),
+ previewShow:visible=>ipcRenderer.invoke('preview:show',visible),
+ previewReload:()=>ipcRenderer.invoke('preview:reload'),
+ onPreview:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:state',listener);return ()=>ipcRenderer.removeListener('preview:state',listener);},
  recent:()=>ipcRenderer.invoke('project:recent'),
  openRecent:folder=>ipcRenderer.invoke('project:open-recent',folder),
  destination:()=>ipcRenderer.invoke('project:destination'),
