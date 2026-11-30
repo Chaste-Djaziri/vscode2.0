@@ -3,6 +3,12 @@ const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
 const crypto=require('node:crypto');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+function literalText(n){
+ const c=n.children.length===1?n.children[0]:null;
+ if(c?.type==='JSXText')return {child:c,value:c.value.replace(/\s+/g,' ').trim()};
+ if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return {child:c,value:c.expression.value};
+ return null;
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -10,7 +16,7 @@ function inspect(source){
    const n=p.node, o=n.openingElement;
    if(o.name.type!=='JSXIdentifier')return;
    const parent=p.findParent(q=>q.isJSXElement());
-   const text=n.children.length===1 && n.children[0].type==='JSXText'?n.children[0]:null;
+   const text=literalText(n);
    const style=o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.name==='style');
    const staticStyle={};
    if(style?.value?.expression?.type==='ObjectExpression'){
@@ -56,10 +62,12 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  traverse(ast,{JSXElement(p){
    const n=p.node;if(String(n.start)!==id)return;
    if(kind==='text'){
-     if(typeof value!=='string'||/[<>{}&]/.test(value))throw Error('Only plain JSX text is supported.');
-     const child=n.children.length===1?n.children[0]:null;
-     if(child?.type!=='JSXText')throw Error('Dynamic or mixed text is read-only.');
-     patch=[child.start,child.end,value];
+     if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');
+     const literal=literalText(n);
+     if(!literal)throw Error('Dynamic or mixed text is read-only.');
+     const {child}=literal;
+     const plain=child.type==='JSXText'&&value.length>0&&value.trim()===value&&!/[<>{}&\r\n\t]/.test(value)&&!/ {2,}/.test(value);
+     patch=[child.start,child.end,plain?value:'{'+JSON.stringify(value)+'}'];
    } else if(kind==='style'){
      if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
@@ -82,4 +90,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder};
+module.exports={inspect,edit,hash,reorder,literalText};
