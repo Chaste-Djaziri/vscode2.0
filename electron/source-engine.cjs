@@ -9,6 +9,47 @@ function literalText(n){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return {child:c,value:c.expression.value};
  return null;
 }
+function attribute(o,name){return o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&a.name.name===name);}
+function stringValue(a){if(a?.value?.type==='StringLiteral')return a.value;if(a?.value?.type==='JSXExpressionContainer'&&a.value.expression.type==='StringLiteral')return a.value.expression;return null;}
+function imported(p,name,modules,exported){
+ const b=p.scope.getBinding(name);const imp=b?.path;
+ return !!imp&&(exported==='default'?imp.isImportDefaultSpecifier():imp.isImportSpecifier()&&imp.node.imported.name===exported)&&modules.includes(imp.parentPath.node.source.value);
+}
+function isNextLink(p){const name=p.node.openingElement.name;return name.type==='JSXIdentifier'&&imported(p,name.name,['next/link'],'default');}
+function navigationLiteral(p){
+ const a=attribute(p.node.openingElement,'onClick'),fn=a?.value?.expression;
+ if(fn?.type!=='ArrowFunctionExpression'||fn.params.length||fn.async||fn.body.type!=='CallExpression'||fn.body.arguments.length!==1||fn.body.arguments[0].type!=='StringLiteral')return null;
+ const call=fn.body.callee;if(call.type!=='MemberExpression'||call.computed)return null;
+ if(call.property.name==='assign'&&call.object.type==='MemberExpression'&&!call.object.computed&&call.object.object.type==='Identifier'&&call.object.object.name==='window'&&!p.scope.getBinding('window')&&call.object.property.name==='location')return fn.body.arguments[0];
+ if(call.property.name==='push'&&call.object.type==='Identifier'){
+  const b=p.scope.getBinding(call.object.name),init=b?.path?.node?.init;
+  if(b?.constant&&b.path.isVariableDeclarator()&&init?.type==='CallExpression'&&init.arguments.length===0&&init.callee.type==='Identifier'&&imported(b.path,init.callee.name,['next/navigation','next/router'],'useRouter'))return fn.body.arguments[0];
+ }
+ return null;
+}
+function destination(p){
+ const o=p.node.openingElement,tag=o.name.name;
+ if(tag!=='a'&&tag!=='button'&&!isNextLink(p))return null;
+ if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return {kind:'readonly',value:null};
+ if(tag==='a'||isNextLink(p)){
+  const href=attribute(o,'href'),literal=stringValue(href);
+  return href&&!literal?{kind:'readonly',value:null}:{kind:'link',value:literal?.value??''};
+ }
+ const type=attribute(o,'type'),typeLiteral=stringValue(type);
+ if(type&&typeLiteral?.value!=='button'||p.findParent(q=>q.isJSXElement()&&q.node.openingElement.name.name==='form')||attribute(o,'form')||attribute(o,'disabled'))return {kind:'readonly',value:null};
+ const nav=navigationLiteral(p);if(nav)return {kind:'button',value:nav.value};
+ if(o.attributes.some(a=>a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier'||!(/^(className|style|id|title|type|tabIndex)$/.test(a.name.name)||/^(aria-|data-)/.test(a.name.name))))return {kind:'readonly',value:null};
+ if(!p.node.closingElement)return {kind:'readonly',value:null};
+ return {kind:'convert',value:''};
+}
+function validDestination(value){
+ if(typeof value!=='string'||!value.trim()||value.length>4096||value!==value.trim()||/[\x00-\x20\x7f\\]/.test(value))throw Error('Enter a valid URL or relative route without spaces.');
+ const scheme=value.match(/^([a-z][a-z0-9+.-]*):/i);
+ if(scheme&&!['http','https','mailto','tel'].includes(scheme[1].toLowerCase()))throw Error('Unsupported destination scheme.');
+ if(value.startsWith('//'))throw Error('Use an explicit https:// URL.');
+ if(scheme&&/^https?$/i.test(scheme[1])){try{const u=new URL(value);if(!/^https?:\/\//i.test(value)||!u.hostname)throw Error();}catch{throw Error('Invalid web URL.');}}
+ return value;
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -22,7 +63,7 @@ function inspect(source){
    if(style?.value?.expression?.type==='ObjectExpression'){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
-   nodes.push({id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,start:n.start,end:n.end});
+   nodes.push({id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -68,6 +109,25 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      const {child}=literal;
      const plain=child.type==='JSXText'&&value.length>0&&value.trim()===value&&!/[<>{}&\r\n\t]/.test(value)&&!/ {2,}/.test(value);
      patch=[child.start,child.end,plain?value:'{'+JSON.stringify(value)+'}'];
+   } else if(kind==='destination'){
+     const url=validDestination(value),d=destination(p),o=n.openingElement;
+     if(!d||d.kind==='readonly')throw Error('Dynamic or unsupported navigation is read-only.');
+     if(d.kind==='link'){
+      const a=attribute(o,'href'),literal=stringValue(a);
+      if(a){patch=[a.value.start,a.value.end,'{'+JSON.stringify(url)+'}'];}
+      else {const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' href={'+JSON.stringify(url)+'}'];}
+     }else if(d.kind==='button'){
+      const literal=navigationLiteral(p);patch=[literal.start,literal.end,JSON.stringify(url)];
+     }else throw Error('Use the explicit Convert to link action for a plain button.');
+   } else if(kind==='convert-link'){
+     const url=validDestination(value),d=destination(p),o=n.openingElement;
+     if(d?.kind!=='convert')throw Error('Only plain non-form buttons without handlers can be converted.');
+     const type=attribute(o,'type');
+     let opening=source.slice(o.start,o.end);
+     if(type)opening=opening.slice(0,type.start-o.start)+opening.slice(type.end-o.start);
+     opening=opening.replace(/^<button\b/,'<a');
+     opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
+     patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
      if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
@@ -90,4 +150,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink};

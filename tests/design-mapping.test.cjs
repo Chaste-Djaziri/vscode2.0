@@ -7,3 +7,5 @@ test('maps literal host signatures, not custom components or spread props',()=>{
  assert.deepEqual(r.nodes.map(n=>n.tag),['main','h1','a']);assert.equal(r.nodes[0].attrs.class,'flex gap-4');assert.equal(r.nodes[1].parentId,r.nodes[0].id);assert.equal(r.nodes[2].attrs.href,'/about');
 });
 test('unanchored and computed-only hosts are not guessed',()=>{assert.equal(descriptors('const A=()=> <div><p className={x}>{name}</p></div>').nodes.length,0);});
+
+test('maps an imported Next Link alias to the real anchor, not arbitrary Link components',()=>{const r=descriptors('import Route from "next/link"; const A=()=> <main><Route href="/about">About</Route><Link href="/fake">Fake</Link></main>');assert.equal(r.nodes.length,1);assert.equal(r.nodes[0].tag,'a');assert.equal(r.nodes[0].attrs.href,'/about');});
