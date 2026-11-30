@@ -4,9 +4,9 @@ Desktop shell, local workspace, Monaco, Babel parser, static structure canvas, l
 ### Startup workflow
 Dedicated welcome screen, recent projects, native destination selection, official Vite and Next.js generators, framework configuration, real-time CLI output, optional dependency installation and Git initialization, and automatic editor transition. Dev-server execution remains explicit.
 ## 0.2 — Real live canvas
-Trusted dev-server lifecycle; separate sandboxed Chromium preview; Vite adapter and source instrumentation; Next.js adapter spike; DOM hit testing, bounding boxes, selection overlays, inspect/run modes, error console.
+Implemented: trusted dev-server lifecycle, separate sandboxed Chromium preview, active-file literal DOM matching, hit testing, selection overlays, Design/Interact modes, computed style inspector, safe direct-sibling drag reorder, pixel resizing and error console. Chromium smoke test passes. Remaining: authoritative compiler-generated mapping for Vite and Next.js; full framework round-trip and responsive editing tests.
 ## 0.3 — Safe bidirectional editing
-File watcher, stable source mapping, external conflict handling, transaction history, undo/redo, diff review, element insertion/deletion/reordering, imports, drag/drop, responsive CSS and Tailwind.
+File watcher, stable source mapping, external conflict handling, transaction history, undo/redo, diff review, element insertion/deletion, cross-parent movement with semantic checks, imports, component palette, responsive CSS and Tailwind. Direct sibling reorder and pixel resize are already implemented with revision checks.
 ## 0.4 — MVP
 Next.js/Vite project creation, pages, assets, reusable sections, component registry, design tokens, responsive controls, local build, Git diff and commit. End-to-end test: visually build a responsive landing page that runs without the IDE.
 ## 0.5 — Creative motion
