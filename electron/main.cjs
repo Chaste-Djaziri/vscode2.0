@@ -1,5 +1,5 @@
 // electron/main.cjs
-const {app,BrowserWindow,dialog,ipcMain}=require('electron');
+const {app,BrowserWindow,dialog,ipcMain,shell}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
@@ -51,6 +51,10 @@ app.whenReady().then(()=>{
  handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
  handle('explorer:entries',rel=>explorer.entries(root,rel));
+ handle('explorer:create',async({parent,name,type})=>{if(!root)throw Error('Open a project first.');return explorer.create(root,parent,name,type);});
+ handle('explorer:rename',async({rel,name})=>explorer.rename(root,rel,name));
+ handle('explorer:trash',async rel=>{const target=await explorer.resolve(root,explorer.mutable(rel));const result=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Move to Trash'],defaultId:0,cancelId:0,message:'Move '+path.basename(target)+' to Trash?',detail:'You can recover the item from the macOS Trash.'});if(result.response!==1)return false;await shell.trashItem(target);return true;});
+ handle('explorer:reveal',async rel=>{const target=rel?await explorer.resolve(root,rel):root;if(!target)throw Error('Open a project first.');shell.showItemInFolder(target);});
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});
  handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
