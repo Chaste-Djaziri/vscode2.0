@@ -6,7 +6,8 @@ const engine=require('./source-engine.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
 const {LivePreview}=require('./live-preview.cjs');
-let root,win,chosenParent,preview;let queue=Promise.resolve();
+const {Worker}=require('node:worker_threads');
+let root,win,chosenParent,preview,diagnosticWorker;let queue=Promise.resolve();
 const serial=fn=>{const task=queue.then(fn);queue=task.catch(()=>{});return task;};
 async function resolveFile(rel){
  const file=await explorer.resolve(root,rel);
@@ -33,8 +34,22 @@ async function save(file,source){const temp=file+'.studio-'+require('node:crypto
 app.whenReady().then(()=>{
  win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);});
- win.on('close',()=>preview.stop(false));
+ win.on('close',()=>{preview.stop(false);void diagnosticWorker?.terminate();});
  win.webContents.on('did-start-loading',()=>preview.show(false));
+ ipcMain.handle('project:diagnostics',async(event,{rel,source})=>{
+  if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');
+  if(typeof source!=='string'||source.length>5*1024*1024||! /\.(tsx|jsx|ts|js|mjs|cjs)$/.test(rel))return [];
+  const activeRoot=root;const file=await resolveFile(rel);
+  if(root!==activeRoot)return [];
+  if(diagnosticWorker)void diagnosticWorker.terminate();
+  return new Promise((resolve,reject)=>{
+   const worker=new Worker(path.join(__dirname,'diagnostics-worker.cjs'),{workerData:{root:activeRoot,file,source},resourceLimits:{maxOldGenerationSizeMb:512}});diagnosticWorker=worker;
+   const timer=setTimeout(()=>{void worker.terminate();reject(Error('TypeScript check timed out.'));},30000);
+   worker.once('message',result=>{clearTimeout(timer);if(result.error)reject(Error(result.error));else resolve(result.problems);});
+   worker.once('error',e=>{clearTimeout(timer);reject(e);});
+   worker.once('exit',()=>{clearTimeout(timer);if(diagnosticWorker===worker)diagnosticWorker=undefined;resolve([]);});
+  });
+ });
  handle('preview:start',async()=>{if(!root)throw Error('Open a project first.');try{return await preview.start(root);}catch(e){preview.send('error',{message:e.message});throw e;}});
  handle('preview:stop',()=>preview.stop());
  handle('preview:bounds',rect=>preview.setBounds(rect));

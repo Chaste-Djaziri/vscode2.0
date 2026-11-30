@@ -15,12 +15,19 @@ import LiveCanvas,{type PreviewState,type PreviewBounds} from './LiveCanvas';
 import Welcome,{type NewProject,type SetupEvent} from './Welcome';
 if(/Macintosh|Mac OS X/.test(navigator.userAgent))document.documentElement.classList.add('macos-window');
 loader.config({monaco});
+// Monaco's browser worker cannot resolve the real project's node_modules.
+// Project-aware diagnostics are provided by the native TypeScript worker instead.
+for(const defaults of [monaco.languages.typescript.typescriptDefaults,monaco.languages.typescript.javascriptDefaults]){
+ defaults.setCompilerOptions({target:monaco.languages.typescript.ScriptTarget.ESNext,jsx:monaco.languages.typescript.JsxEmit.Preserve,moduleResolution:monaco.languages.typescript.ModuleResolutionKind.NodeJs,allowJs:true,allowNonTsExtensions:true});
+ defaults.setDiagnosticsOptions({noSemanticValidation:true,noSyntaxValidation:true,noSuggestionDiagnostics:true});
+}
 (globalThis as any).MonacoEnvironment={getWorker:(_:string,label:string)=>label==='typescript'||label==='javascript'?new TsWorker():new EditorWorker()};
 type Node={id:string;parentId:string|null;tag:string;line:number;text:string|null;style:Record<string,string|number>};
+export type Problem={message:string;code:string;severity:'error'|'warning'|'info';line:number;column:number;endLine:number;endColumn:number;source:string};
 type DocumentData={source:string;revision:string;nodes:Node[];error?:string};
 type Operation={revision:string;id:string;kind:'text'|'style';key?:string;value:string};
 type Project={root:string;files:string[]};
-declare global {interface Window{studio:{createEntry:(o:{parent:string;name:string;type:'file'|'directory'})=>Promise<string>;renameEntry:(o:{rel:string;name:string})=>Promise<string>;trashEntry:(p:string)=>Promise<boolean>;revealEntry:(p:string)=>Promise<void>;entries:(folder:string)=>Promise<ExplorerEntry[]>;previewStart:()=>Promise<string>;previewStop:()=>Promise<void>;previewBounds:(r:PreviewBounds)=>Promise<void>;previewShow:(v:boolean)=>Promise<void>;previewReload:()=>Promise<void>;onPreview:(f:(p:PreviewState)=>void)=>()=>void;onSetup:(callback:(event:SetupEvent)=>void)=>()=>void;recent:()=>Promise<string[]>;openRecent:(p:string)=>Promise<Project>;destination:()=>Promise<string|null>;create:(o:NewProject)=>Promise<Project>;close:()=>Promise<boolean>;open:()=>Promise<Project|null>;demo:()=>Promise<Project>;list:()=>Promise<string[]>;read:(p:string)=>Promise<DocumentData>;write:(p:string,s:string,r:string)=>Promise<DocumentData>;edit:(p:string,o:Operation)=>Promise<DocumentData>}}}
+declare global {interface Window{studio:{diagnostics:(rel:string,source:string)=>Promise<Problem[]>;createEntry:(o:{parent:string;name:string;type:'file'|'directory'})=>Promise<string>;renameEntry:(o:{rel:string;name:string})=>Promise<string>;trashEntry:(p:string)=>Promise<boolean>;revealEntry:(p:string)=>Promise<void>;entries:(folder:string)=>Promise<ExplorerEntry[]>;previewStart:()=>Promise<string>;previewStop:()=>Promise<void>;previewBounds:(r:PreviewBounds)=>Promise<void>;previewShow:(v:boolean)=>Promise<void>;previewReload:()=>Promise<void>;onPreview:(f:(p:PreviewState)=>void)=>()=>void;onSetup:(callback:(event:SetupEvent)=>void)=>()=>void;recent:()=>Promise<string[]>;openRecent:(p:string)=>Promise<Project>;destination:()=>Promise<string|null>;create:(o:NewProject)=>Promise<Project>;close:()=>Promise<boolean>;open:()=>Promise<Project|null>;demo:()=>Promise<Project>;list:()=>Promise<string[]>;read:(p:string)=>Promise<DocumentData>;write:(p:string,s:string,r:string)=>Promise<DocumentData>;edit:(p:string,o:Operation)=>Promise<DocumentData>}}}
 type CanvasMode='live'|'structure'|'code';
 function editorLanguage(file:string){
  const name=file.toLowerCase();
@@ -66,6 +73,16 @@ function App(){
  useEffect(()=>{const handle=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();saveRef.current();}};window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle);},[]);
  const mountEditor=useCallback((editor:monaco.editor.IStandaloneCodeEditor)=>{editor.addCommand(monaco.KeyMod.CtrlCmd|monaco.KeyCode.KeyS,()=>saveRef.current());},[]);
  const editorPath=project&&file?monaco.Uri.file(project.root+'/'+file).toString():undefined;
+ const [problems,setProblems]=useState<Problem[]>([]),[checking,setChecking]=useState(false),[diagnosticError,setDiagnosticError]=useState('');
+ useEffect(()=>{
+  setProblems([]);setDiagnosticError('');
+  if(!project||!file||!doc||!editorPath||! /\.(tsx|jsx|ts|js|mjs|cjs)$/.test(file)){setChecking(false);return;}
+  const uri=monaco.Uri.parse(editorPath);let current=true;
+  const clear=()=>{const model=monaco.editor.getModel(uri);if(model)monaco.editor.setModelMarkers(model,'project-typescript',[]);};
+  clear();setChecking(true);
+  const timer=setTimeout(()=>{void window.studio.diagnostics(file,draft).then(items=>{if(!current)return;setProblems(items);const model=monaco.editor.getModel(uri);if(model)monaco.editor.setModelMarkers(model,'project-typescript',items.filter(p=>p.source==='TypeScript').map(p=>({message:p.message,code:p.code,source:p.source,severity:p.severity==='error'?monaco.MarkerSeverity.Error:p.severity==='warning'?monaco.MarkerSeverity.Warning:monaco.MarkerSeverity.Info,startLineNumber:p.line,startColumn:p.column,endLineNumber:p.endLine,endColumn:p.endColumn})));}).catch(e=>{if(current)setDiagnosticError(String(e));}).finally(()=>{if(current)setChecking(false);});},650);
+  return()=>{current=false;clearTimeout(timer);clear();};
+ },[project?.root,file,doc?.revision,draft,editorPath]);
  const showEditor=canvasMode==='code'||showCode;
  function openFromExplorer(p:string){if(p===file){changeCanvas('code');return;}if(!canLeave())return;void run(async()=>{await openFile(p);changeCanvas('code');});}
 
@@ -83,6 +100,6 @@ function App(){
  {canvasMode!=='code'&&<div className={'canvas '+(canvasMode==='live'?'live-canvas':'')}>{canvasMode==='live'?<LiveCanvas width={width} preview={preview} onStart={startPreview} onStop={stopPreview}/>:doc?.nodes.length?<div className="artboard" style={{width,maxWidth:'100%'}}>{doc.nodes.filter(n=>!n.parentId).map(renderNode)}</div>:<div className="welcome"><Box size={42}/><h1>Build something visual.</h1><p>Open your source or try the sample workspace.</p><button onClick={()=>open(true)} disabled={busy}>Open demo</button></div>}</div>}
  <div className={'code '+(canvasMode==='code'?'code-full':'code-split')} style={{display:showEditor?undefined:'none'}}>{doc&&file?<><div className="code-tabbar"><div className="code-file-tab"><FileIcon name={file.split('/').pop()||file}/><span>{file.split('/').pop()}</span>{dirty&&<span className="code-dirty" title="Unsaved changes"/>}</div><span className="code-file-state">{doc.error?'Syntax error':dirty?'Unsaved':'Saved'}</span></div><div className="code-breadcrumb">{file.split('/').map((part,i,parts)=><React.Fragment key={i}>{i>0&&<ChevronRight size={12}/>}<span className={i===parts.length-1?'last':''}>{part}</span></React.Fragment>)}</div><div className="monaco-container"><Editor path={editorPath} height="100%" language={editorLanguage(file)} theme="vs-dark" value={draft} onMount={mountEditor} onChange={v=>setDraft(v??'')} options={{minimap:{enabled:canvasMode==='code'},fontSize:13,readOnly:busy,automaticLayout:true,scrollBeyondLastLine:false,wordWrap:'off',lineNumbers:'on',padding:{top:8},tabSize:2,renderLineHighlight:'line'}}/></div></>:<div className="code-empty"><Code2 size={32}/><h2>No file open</h2><p>Select a file in the Explorer to start editing.</p></div>}</div></main>
  <aside className="inspector" hidden={canvasMode==='code'}><div className="heading"><PanelRight size={14}/> INSPECTOR</div>{node?<><h3>{node.tag}</h3><p className="muted">JSX · line {node.line}</p>{dirty&&<p className="warning">Save code before visual edits.</p>}{node.text!==null&&<label className="field" key={node.id+'text'+doc?.revision}>Text<textarea disabled={busy||dirty} defaultValue={node.text} onBlur={e=>{if(e.target.value!==node.text)visual('text',e.target.value)}}/></label>}<div className="group">LAYOUT</div>{field('Display','display')}{field('Direction','flexDirection')}{field('Padding','padding')}{field('Gap','gap')}{field('Width','width')}<div className="group">APPEARANCE</div>{field('Background','backgroundColor')}{field('Color','color')}{field('Font size','fontSize')}{field('Radius','borderRadius')}</>:<p className="muted">Select a JSX element.</p>}</aside></div>
- <footer><span>{error||doc?.error||'Source-first • Local workspace'}</span><span>{busy?'Working…':'v0.1.0 · '+(canvasMode==='live'?'Live preview':canvasMode==='structure'?'Structure preview':'Code editor')}</span></footer></div>
+ <footer><span>{error||diagnosticError||doc?.error||(checking?'Checking TypeScript…':problems.length?problems.length+' TypeScript problem(s)':'Source-first • Local workspace')}</span><span>{busy?'Working…':'v0.1.0 · '+(canvasMode==='live'?'Live preview':canvasMode==='structure'?'Structure preview':'Code editor')}</span></footer></div>
 }
 createRoot(document.getElementById('root')!).render(<App/>);
