@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('studio',{
  terminalResize:(id,cols,rows)=>ipcRenderer.invoke('terminal:resize',{id,cols,rows}),
  terminalStop:id=>ipcRenderer.invoke('terminal:stop',id),
  onTerminal:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('terminal:event',listener);return ()=>ipcRenderer.removeListener('terminal:event',listener);},
+ previewDesign:options=>ipcRenderer.invoke('preview:design',options),
+ onDesign:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:design-event',listener);return ()=>ipcRenderer.removeListener('preview:design-event',listener);},
  previewStart:()=>ipcRenderer.invoke('preview:start'),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
  previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),

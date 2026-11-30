@@ -5,6 +5,7 @@ const net=require('node:net');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const crypto=require('node:crypto');
+const {script:designScript}=require('./design-runtime.cjs');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function devCommand(pkg,port){
  if(!pkg||typeof pkg.scripts?.dev!=='string')throw Error('This project has no npm dev script.');
@@ -17,7 +18,7 @@ function freePort(){return new Promise((resolve,reject)=>{const s=net.createServ
 function listening(port){return new Promise(resolve=>{const s=net.connect({host:'127.0.0.1',port});let done=false;const finish=v=>{if(done)return;done=true;s.destroy();resolve(v);};s.setTimeout(500);s.once('connect',()=>finish(true));s.once('error',()=>finish(false));s.once('timeout',()=>finish(false));});}
 function cleanOutput(s){return String(s).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\r/g,'\n');}
 class LivePreview{
- constructor(win,emit){this.win=win;this.emit=emit;this.current=null;this.bounds=null;this.enabled=true;}
+ constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.design=null;this.designVersion=0;}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
@@ -65,8 +66,35 @@ class LivePreview{
   });
   wc.on('render-process-gone',()=>{if(this.current===run){this.stop(false);this.send('error',{message:'Preview renderer exited.',logs:run.logs});}});
   this.win.contentView.addChildView(view);run.ready=true;this.applyBounds();
+  run.designTimer=setInterval(()=>void this.designTick(run),150);
   this.send('ready',{url:run.origin,logs:run.logs});
   wc.loadURL(run.origin).catch(e=>{if(this.current===run&&!wc.isDestroyed())this.send('error',{message:'Could not load preview: '+e.message,logs:run.logs});});
+ }
+ setDesign(config){
+  this.design=config?{...config,enabled:true,version:++this.designVersion}:null;
+  if(!config)this.designVersion++;
+  if(this.current?.view)void this.designTick(this.current);
+ }
+ async designTick(run){
+  if(this.current!==run||!run.view||run.designPending)return;
+  const wc=run.view.webContents;
+  if(wc.isDestroyed()||wc.isLoadingMainFrame())return;
+  const config=this.design,version=this.designVersion;
+  if(!config&&!run.designInstalled)return;
+  run.designPending=true;
+  try{
+   const events=await wc.executeJavaScriptInIsolatedWorld(1001,[{code:designScript(config)}]);
+   run.designInstalled=!!config;
+   if(this.current!==run||this.designVersion!==version||!config||!this.enabled||!Array.isArray(events))return;
+   const ids=new Set(config.nodes.map(n=>n.id));
+   for(const event of events.slice(0,20)){
+    if(!event||event.version!==config.version)continue;
+    if(event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||['unmapped','invalid-drop'].includes(event.kind)){
+     this.emitDesign({...event,file:config.file,revision:config.revision});
+    }
+   }
+  }catch(e){if(this.current===run&&this.designVersion===version&&config&&!run.designError){run.designError=true;this.emitDesign({kind:'error',file:config.file,revision:config.revision,message:String(e)});}}
+  finally{run.designPending=false;}
  }
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;
@@ -84,7 +112,7 @@ class LivePreview{
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
  stop(notify=true){
-  const run=this.current;this.current=null;this.bounds=null;if(run?.consoleTimer)clearTimeout(run.consoleTimer);
+  const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
   if(run?.view){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(run.view);if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');

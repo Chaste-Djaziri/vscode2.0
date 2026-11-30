@@ -3,6 +3,7 @@ const {app,BrowserWindow,dialog,ipcMain,shell}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
+const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
 const {LivePreview}=require('./live-preview.cjs');
@@ -34,7 +35,7 @@ function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!=
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
 app.whenReady().then(()=>{
  win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
- preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);});
+ preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);},event=>{if(!win.isDestroyed())win.webContents.send('preview:design-event',event);});
  terminal=new LocalTerminal(event=>{if(!win.isDestroyed())win.webContents.send('terminal:event',event);});
  win.on('close',()=>{preview.stop(false);terminal.stop();void diagnosticWorker?.terminate();});
  handle('terminal:start',({id,cols,rows})=>terminal.start(root,id,cols,rows));
@@ -61,6 +62,15 @@ app.whenReady().then(()=>{
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:show',visible=>preview.show(visible));
  handle('preview:reload',()=>preview.reload());
+ handle('preview:design',async options=>{
+  if(!options?.enabled){preview.setDesign(null);return 0;}
+  if(typeof options.file!=='string'||! /\.(tsx|jsx|js)$/.test(options.file))throw Error('Select a JSX source file for Design mode.');
+  explorer.mutable(options.file);
+  const source=await fs.readFile(await resolveFile(options.file),'utf8');
+  const data=descriptors(source);
+  if(data.revision!==options.revision){preview.setDesign(null);throw Error('Source changed on disk; reload the file before designing.');}
+  preview.setDesign({file:options.file,revision:data.revision,nodes:data.nodes,selected:typeof options.selected==='string'?options.selected:''});return data.nodes.length;
+ });
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  win.webContents.on('will-navigate',e=>e.preventDefault());
  handle('project:open',async()=>{const r=await dialog.showOpenDialog(win,{properties:['openDirectory']});if(r.canceled)return null;return activateProject(r.filePaths[0]);});
