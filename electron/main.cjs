@@ -7,7 +7,8 @@ const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
 const {LivePreview}=require('./live-preview.cjs');
 const {Worker}=require('node:worker_threads');
-let root,win,chosenParent,preview,diagnosticWorker;let queue=Promise.resolve();
+const {LocalTerminal}=require('./terminal.cjs');
+let root,win,chosenParent,preview,diagnosticWorker,terminal;let queue=Promise.resolve();
 const serial=fn=>{const task=queue.then(fn);queue=task.catch(()=>{});return task;};
 async function resolveFile(rel){
  const file=await explorer.resolve(root,rel);
@@ -27,14 +28,19 @@ async function list(dir=root,prefix=''){
  }return out.slice(0,1000);
 }
 async function recents(){try{const data=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'recent-projects.json'),'utf8'));return Array.isArray(data)?data.filter(x=>typeof x==='string').slice(0,12):[];}catch{return [];}}
-async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);preview?.stop();root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files};}
+async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);preview?.stop();terminal?.stop();root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files};}
 function analyze(source,rel){let result={revision:engine.hash(source),nodes:[]};if(/\.(tsx|jsx|js)$/.test(rel)){try{result=engine.inspect(source);}catch(e){result.error=e.message;}}return {source,...result};}
 function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');return serial(()=>fn(...args));});}
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
 app.whenReady().then(()=>{
  win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);});
- win.on('close',()=>{preview.stop(false);void diagnosticWorker?.terminate();});
+ terminal=new LocalTerminal(event=>{if(!win.isDestroyed())win.webContents.send('terminal:event',event);});
+ win.on('close',()=>{preview.stop(false);terminal.stop();void diagnosticWorker?.terminate();});
+ handle('terminal:start',({id,cols,rows})=>terminal.start(root,id,cols,rows));
+ handle('terminal:input',({id,data})=>terminal.input(id,data));
+ handle('terminal:resize',({id,cols,rows})=>terminal.resize(id,cols,rows));
+ handle('terminal:stop',id=>terminal.stop(id));
  win.webContents.on('did-start-loading',()=>preview.show(false));
  ipcMain.handle('project:diagnostics',async(event,{rel,source})=>{
   if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');
@@ -62,8 +68,8 @@ app.whenReady().then(()=>{
  handle('project:open-recent',async folder=>{if(!(await recents()).includes(folder))throw Error('Project is not in recent history.');return activateProject(folder);});
  handle('project:destination',async()=>{const r=await dialog.showOpenDialog(win,{title:'Choose a parent folder',properties:['openDirectory','createDirectory']});if(r.canceled)return null;chosenParent=await fs.realpath(r.filePaths[0]);return chosenParent;});
  handle('project:create',async options=>{if(!options||!chosenParent||options.parent!==chosenParent)throw Error('Select a destination folder first.');const cache=path.join(app.getPath('userData'),'npm-cache');await fs.mkdir(cache,{recursive:true});return activateProject(await createProject(chosenParent,options,{cache,emit:event=>{if(!win.isDestroyed())win.webContents.send('project:setup-progress',event);}}));});
- handle('project:close',()=>{preview.stop();root=undefined;chosenParent=undefined;return true;});
- handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();root=await fs.realpath(dest);return {root,files:await list()};});
+ handle('project:close',()=>{preview.stop();terminal.stop();root=undefined;chosenParent=undefined;return true;});
+ handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();terminal.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
  handle('explorer:entries',rel=>explorer.entries(root,rel));
  handle('explorer:create',async({parent,name,type})=>{if(!root)throw Error('Open a project first.');return explorer.create(root,parent,name,type);});
