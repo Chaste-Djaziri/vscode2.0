@@ -1,0 +1,36 @@
+// tests/design-electron-smoke.cjs
+// Real Chromium input events against the isolated design overlay.
+const {app,BrowserWindow}=require('electron');
+const assert=require('node:assert/strict');
+const {descriptors}=require('../electron/design-mapping.cjs');
+const {script}=require('../electron/design-runtime.cjs');
+const {edit}=require('../electron/source-engine.cjs');
+if(process.env.STUDIO_DESIGN_SMOKE_DATA)app.setPath('userData',process.env.STUDIO_DESIGN_SMOKE_DATA);
+app.whenReady().then(async()=>{
+ const win=new BrowserWindow({show:false,width:800,height:600,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+ const wc=win.webContents;
+ try{
+  const source='const App=()=> <main className="cards"><div className="first">First</div><div className="second">Second</div></main>';
+  const data=descriptors(source),config={enabled:true,version:1,selected:'',...data};
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<style>body{margin:0}.cards{padding:30px}.first,.second{display:block;width:220px;height:60px;margin-bottom:12px;background:#eee;color:#222}</style><main class="cards"><div class="first">First</div><div class="second">Second</div></main>'));
+  const update=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(config)}]);
+  assert.deepEqual(await update(),[]);
+  const rects=await wc.executeJavaScript('[".first",".second"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,bottom:r.bottom-5}})');
+  wc.debugger.attach('1.3');
+  const input=(type,x,y,extra={})=>wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,...extra});
+  await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});
+  await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
+  const selected=await update();assert.equal(selected[0]?.kind,'select');assert.equal(selected[0]?.id,data.nodes[1].id);assert.equal(selected[0]?.computed?.width,'220px');
+  await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});
+  await input('mouseMoved',rects[1].x,rects[1].bottom,{button:'left',buttons:1});
+  await input('mouseReleased',rects[1].x,rects[1].bottom,{button:'left',buttons:0,clickCount:1});
+  const dropped=await update();assert.equal(dropped[0]?.kind,'reorder');assert.equal(dropped[0]?.targetId,data.nodes[2].id);assert.equal(dropped[0]?.placement,'after');
+  const reordered=edit(source,{...dropped[0],revision:data.revision,kind:'reorder'});assert.ok(reordered.indexOf('Second')<reordered.indexOf('First'));
+  const styled=edit(source,{revision:data.revision,id:selected[0].id,kind:'style',key:'color',value:'red'});assert.ok(styled.includes('style={{color: "red"}}'));
+  await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
+  await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
+  assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[]);
+  console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
+  wc.debugger.detach();win.destroy();app.exit(0);
+ }catch(e){console.error(e);win.destroy();app.exit(1);}
+}).catch(e=>{console.error(e);app.exit(1);});
