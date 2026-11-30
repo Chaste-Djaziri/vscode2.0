@@ -1,0 +1,27 @@
+// electron/design-mapping.cjs
+const {parse}=require('@babel/parser');
+const traverse=require('@babel/traverse').default;
+const {hash}=require('./source-engine.cjs');
+function descriptors(source){
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
+ const nodes=[];
+ traverse(ast,{JSXElement(p){
+  const n=p.node,o=n.openingElement;
+  if(o.name.type!=='JSXIdentifier'||! /^[a-z][a-z0-9-]*$/.test(o.name.name)||['html','body','script','style','head','link','meta','iframe'].includes(o.name.name))return;
+  // Do not guess through spread props or dynamic values for identifying attributes.
+  if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return;
+  const attrs={};
+  for(const a of o.attributes){
+   if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;
+   const name=a.name.name;
+   if(!['className','id','title','href','src','alt','name','type','aria-label','data-testid'].includes(name))continue;
+   const value=a.value?.type==='StringLiteral'?a.value.value:a.value?.type==='JSXExpressionContainer'&&a.value.expression.type==='StringLiteral'?a.value.expression.value:null;
+   if(value!==null&&value.trim())attrs[name==='className'?'class':name]=value;
+  }
+  const text=n.children.length===1&&n.children[0].type==='JSXText'?n.children[0].value.replace(/\s+/g,' ').trim():null;
+  if(!Object.keys(attrs).length&&!text)return;
+  nodes.push({id:String(n.start),tag:o.name.name,attrs,text:text||null,parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
+ }});
+ return {revision:hash(source),nodes:nodes.slice(0,1000)};
+}
+module.exports={descriptors};
