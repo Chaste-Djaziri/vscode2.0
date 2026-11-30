@@ -18,7 +18,7 @@ function listening(port){return new Promise(resolve=>{const s=net.connect({host:
 function cleanOutput(s){return String(s).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\r/g,'\n');}
 class LivePreview{
  constructor(win,emit){this.win=win;this.emit=emit;this.current=null;this.bounds=null;this.enabled=true;}
- send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,...extra});}
+ send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
   const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
@@ -29,7 +29,7 @@ class LivePreview{
   const env={...process.env,PATH:[process.env.PATH,'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin'].filter(Boolean).join(path.delimiter),NEXT_TELEMETRY_DISABLED:'1',FORCE_COLOR:'0'};
   delete env.ELECTRON_RUN_AS_NODE;
   const child=spawn('npm',args,{cwd:root,env,detached:process.platform!=='win32',shell:false,stdio:['ignore','pipe','pipe']});
-  const run={child,origin,port,view:null,ready:false,logs:''};this.current=run;
+  const run={child,origin,port,view:null,ready:false,logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
   this.send('starting',{url:origin,logs:'$ npm '+args.join(' ')+'\n'});
   const output=chunk=>{if(this.current!==run)return;run.logs=(run.logs+cleanOutput(chunk)).slice(-24000);this.send(run.ready?'ready':'starting',{url:origin,logs:run.logs});};
   child.stdout.on('data',output);child.stderr.on('data',output);
@@ -57,6 +57,12 @@ class LivePreview{
   wc.setWindowOpenHandler(()=>({action:'deny'}));
   const guard=(event,details)=>{const url=typeof details==='string'?details:details?.url??event.url;try{if(new URL(url).origin!==run.origin)event.preventDefault();}catch{event.preventDefault();}};
   wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+  wc.on('console-message',details=>{
+   if(this.current!==run||typeof details.message!=='string')return;
+   const source=String(details.sourceId??'').slice(0,300);
+   run.consoleLogs=(run.consoleLogs+'['+details.level+'] '+details.message.slice(0,4000)+(source?' ('+source+':'+details.lineNumber+')':'')+'\n').slice(-40000);
+   if(!run.consoleTimer)run.consoleTimer=setTimeout(()=>{run.consoleTimer=null;if(this.current===run)this.send('ready',{url:run.origin,logs:run.logs});},120);
+  });
   wc.on('render-process-gone',()=>{if(this.current===run){this.stop(false);this.send('error',{message:'Preview renderer exited.',logs:run.logs});}});
   this.win.contentView.addChildView(view);run.ready=true;this.applyBounds();
   this.send('ready',{url:run.origin,logs:run.logs});
@@ -78,7 +84,7 @@ class LivePreview{
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
  stop(notify=true){
-  const run=this.current;this.current=null;this.bounds=null;
+  const run=this.current;this.current=null;this.bounds=null;if(run?.consoleTimer)clearTimeout(run.consoleTimer);
   if(run?.view){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(run.view);if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');

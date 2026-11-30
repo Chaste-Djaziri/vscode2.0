@@ -1,7 +1,7 @@
 // src/LiveCanvas.tsx
 import {useEffect,useLayoutEffect,useRef} from 'react';
 import {Play,LoaderCircle,Monitor,RefreshCw,Square,AlertCircle} from 'lucide-react';
-export type PreviewState={state:'idle'|'starting'|'ready'|'error';url?:string;logs?:string;message?:string};
+export type PreviewState={state:'idle'|'starting'|'ready'|'error';url?:string;logs?:string;consoleLogs?:string;message?:string};
 export type PreviewBounds={x:number;y:number;width:number;height:number;viewport:number};
 export default function LiveCanvas({width,preview,onStart,onStop}:{width:number;preview:PreviewState;onStart:()=>void;onStop:()=>void}){
  const ref=useRef<HTMLDivElement>(null);
