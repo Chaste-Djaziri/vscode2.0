@@ -35,6 +35,14 @@ app.whenReady().then(async()=>{
   await input('mouseReleased',corner.x+40,corner.y+20,{button:'left',buttons:0,clickCount:1});
   const resized=await update();assert.equal(resized[0]?.kind,'resize');assert.equal(resized[0]?.width,260);assert.equal(resized[0]?.height,80);
   const resizedSource=edit(source,{...resized[0],revision:data.revision});assert.ok(resizedSource.includes('width: "260px"')&&resizedSource.includes('height: "80px"'));
+  config.version=3;await update();
+  for(const count of [1,2]){await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:count});}
+  await update();
+  await wc.debugger.sendCommand('Input.insertText',{text:'New & better'});
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  const textEdit=(await update()).find(e=>e.kind==='text-edit');assert.equal(textEdit?.value,'New & better');
+  assert.ok(edit(source,{...textEdit,revision:data.revision,kind:'text'}).includes('{"New & better"}'));
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
   await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
   assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[]);

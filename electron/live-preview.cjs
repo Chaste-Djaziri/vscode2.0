@@ -71,8 +71,9 @@ class LivePreview{
   wc.loadURL(run.origin).catch(e=>{if(this.current===run&&!wc.isDestroyed())this.send('error',{message:'Could not load preview: '+e.message,logs:run.logs});});
  }
  setDesign(config){
-  this.design=config?{...config,enabled:true,version:++this.designVersion}:null;
-  if(!config)this.designVersion++;
+  const same=config&&this.design&&config.file===this.design.file&&config.revision===this.design.revision;
+  if(!same)this.designVersion++;
+  this.design=config?{...config,enabled:true,version:this.designVersion}:null;
   if(this.current?.view)void this.designTick(this.current);
  }
  async designTick(run){
@@ -89,7 +90,7 @@ class LivePreview{
    const ids=new Set(config.nodes.map(n=>n.id));
    for(const event of events.slice(0,20)){
     if(!event||event.version!==config.version)continue;
-    if(event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||['unmapped','invalid-drop'].includes(event.kind)){
+    if(event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000||['unmapped','invalid-drop','text-unavailable'].includes(event.kind)){
      this.emitDesign({...event,file:config.file,revision:config.revision});
     }
    }
