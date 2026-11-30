@@ -38,3 +38,8 @@ The source-engine and generator orchestration unit tests passed (11/11). Run npm
 - [Development workflow](docs/DEVELOPMENT.md)
 
 No AI, cloud service or proprietary runtime is required. No publishing or remote repository creation is included.
+
+## Editor diagnostics and bottom panel
+Open the bottom panel with Cmd+J or its activity-bar button. Ctrl+` opens Terminal. Problems uses a background TypeScript compiler check for the active JS/TS file and its unsaved text, reading the actual workspace configuration and resolving installed dependencies. Output streams the managed dev server; Debug Console shows browser console messages (read-only); Ports shows the managed server address. The panel is resizable and can be maximized.
+
+Terminal uses xterm.js with a local Python 3 POSIX PTY bridge and macOS zsh. Click New Terminal to explicitly start a shell in the selected workspace. Shell commands run with your normal OS account permissions, not inside a filesystem sandbox. One terminal per workspace is supported; switching panels does not stop it. Closing the workspace stops the managed shell. Full-project diagnostics, debugging breakpoints, terminal splitting and Windows support remain future work.
