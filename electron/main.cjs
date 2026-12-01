@@ -126,7 +126,7 @@ app.whenReady().then(()=>{
   try{const source=engine.edit(old,{revision,id,kind:'image-source',value:asset.url});await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
- handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.kind==='style-group'&&operation.scope)operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
+ handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.scope)operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
  const dev=process.env.STUDIO_DEV==='1';
  if(dev)win.loadURL('http://127.0.0.1:5173');else win.loadFile(path.join(__dirname,'../dist/index.html'));
 });

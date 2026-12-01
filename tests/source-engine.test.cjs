@@ -84,3 +84,18 @@ test('native and imported Next images support literal source, alt, crop and move
  assert.throws(()=>edit(s,{revision:d.revision,id:n.id,kind:'image-source',value:'javascript:alert(1)'}));
  const dynamic='const A=()=> <img src={url} alt="image"/>';const a=inspect(dynamic);assert.throws(()=>edit(dynamic,{revision:a.revision,id:a.nodes[0].id,kind:'image-source',value:'/test.png'}));
 });
+
+test('device-scoped moves and resizes preserve other viewport layouts',()=>{
+ let s='const A=()=> <main><img src="/logo.svg" style={{width:"100px",height:"40px"}}/><p>Text</p></main>';
+ let d=inspect(s),id=d.nodes[1].id;
+ s=edit(s,{revision:d.revision,id,parentId:d.nodes[0].id,kind:'move',scope:'desktop',tailwind:4,x:240,y:32});d=inspect(s);
+ assert.equal(d.nodes[1].style.left,undefined);assert.equal(d.nodes[1].responsive.desktop.left,'240px');assert.match(d.nodes[1].attributes.className,/\[@media\(min-width:1024px\)\]:\[left:240px\]!/);
+ s=edit(s,{revision:d.revision,id,kind:'resize',scope:'mobile',tailwind:4,width:180,height:72});d=inspect(s);
+ assert.equal(d.nodes[1].style.width,'100px');assert.equal(d.nodes[1].responsive.mobile.width,'180px');assert.equal(d.nodes[1].responsive.mobile.maxWidth,'100%');assert.equal(d.nodes[1].responsive.desktop.left,'240px');
+ assert.match(d.nodes[1].attributes.className,/max-width:767\.98px/);
+});
+test('reset legacy relative offsets for one device without altering desktop or unrelated elements',()=>{
+ const s='const A=()=> <main><div style={{position:"relative",left:"200px",top:"15px"}}><p style={{position:"relative",left:"55px"}}>Text</p></div><img style={{position:"absolute",left:"12px"}} src="/x.png"/></main>';
+ const d=inspect(s);const next=edit(s,{revision:d.revision,id:'all',kind:'reset-device-position',scope:'mobile',tailwind:4});const n=inspect(next).nodes;
+ assert.equal(n[1].style.left,'200px');assert.equal(n[1].responsive.mobile.left,'0px');assert.equal(n[2].responsive.mobile.top,'0px');assert.equal(n[3].responsive.mobile.left,undefined);assert.equal(n[3].style.left,'12px');
+});

@@ -141,20 +141,22 @@ function reusableComponent(p){
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
 const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
-const breakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
+// Match common responsive device ranges, not just the preset artboard widths.
+const breakpointPrefix={mobile:'[@media(max-width:767.98px)]:',tablet:'[@media(min-width:768px)_and_(max-width:1023.98px)]:',desktop:'[@media(min-width:1024px)]:'};
+const legacyBreakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
 function responsiveValues(className){
- const result={mobile:{},tablet:{}};
- for(const token of String(className??'').split(/\s+/))for(const [scope,prefix] of Object.entries(breakpointPrefix)){
+ const result={mobile:{},tablet:{},desktop:{}};
+ for(const token of String(className??'').split(/\s+/))for(const [scope,prefix] of [...Object.entries(legacyBreakpointPrefix),...Object.entries(breakpointPrefix)]){
   if(!token.startsWith(prefix))continue;const match=token.slice(prefix.length).match(/^!?\[([a-z-]+):(.+)\]!?$/);if(!match)continue;
   const key=responsiveKeys.find(k=>cssName(k)===match[1]);if(key)result[scope][key]=match[2].replace(/\\_/g,'\u0001').replace(/_/g,' ').replace(/\u0001/g,'_');
  }
  return result;
 }
 function responsiveClass(className,key,value,scope,major){
- const prefix=breakpointPrefix[scope];if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>300||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
+ const prefix=Object.hasOwn(breakpointPrefix,scope)?breakpointPrefix[scope]:null;if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>300||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
  const property=cssName(key),encoded=value.trim().replace(/_/g,'\\_').replace(/ +/g,'_');
- const tokens=String(className??'').split(/\s+/).filter(Boolean).filter(t=>!t.startsWith(prefix+'['+property+':')&&!t.startsWith(prefix+'!['+property+':'));
+ const tokens=String(className??'').split(/\s+/).filter(Boolean).filter(t=>![prefix,legacyBreakpointPrefix[scope]].filter(Boolean).some(p=>t.startsWith(p+'['+property+':')||t.startsWith(p+'!['+property+':')));
  tokens.push(prefix+(major===3?'!':'')+'['+property+':'+encoded+']'+(major===4?'!':''));
  return tokens.join(' ');
 }
@@ -224,6 +226,15 @@ function canMove(p){
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
 }
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs}){
+ if(kind==='reset-device-position'){
+  if(hash(source)!==revision||!Object.hasOwn(breakpointPrefix,scope)||![3,4].includes(tailwind))throw Error('Choose a supported device breakpoint.');
+  // Work backwards: source offsets of earlier JSX nodes remain stable. Only
+  // explicit, static relative offsets qualify; do not touch authored layout.
+  const candidates=inspect(source).nodes.filter(n=>(id==='all'||n.id===id)&&n.style.position==='relative'&&['left','top'].some(k=>Object.hasOwn(n.style,k))).reverse();
+  let next=source;
+  for(const n of candidates){const styles={left:'0px',top:'0px'};next=edit(next,{revision:hash(next),id:n.id,kind:'style-group',scope,tailwind,styles});}
+  return next;
+ }
  if(kind==='move'){
   if(hash(source)!==revision)throw Error('Source changed; reload before moving.');
   if(typeof parentId!=='string'||![x,y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768))throw Error('Invalid container-relative movement.');
@@ -231,11 +242,11 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;allowed=canMove(p)&&String(p.parentPath.node.start)===parentId;p.stop();}});
   if(!allowed)throw Error('Free movement requires a direct JSX child with editable positioning styles.');
   const px=v=>String(Math.round(v*100)/100)+'px';
-  return edit(source,{revision,id,kind:'style-group',styles:{position:'relative',left:px(x),top:px(y)}});
+  return edit(source,{revision,id,kind:'style-group',scope,tailwind,styles:{position:'relative',left:px(x),top:px(y)}});
  }
  if(kind==='rich-text'&&styles&&Object.keys(styles).length){
   if(typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>![...richStyleKeys,'textAlign'].includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid text block styles.');
-  const next=edit(source,{revision,id,kind:'rich-text',runs});return edit(next,{revision:hash(next),id,kind:'style-group',styles});
+  const next=edit(source,{revision,id,kind:'rich-text',runs});return edit(next,{revision:hash(next),id,kind:'style-group',scope,tailwind,styles});
  }
  if(kind==='style-group'){
   if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>8||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid grouped style edit.');
@@ -245,13 +256,12 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   const allowed=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'];
   if(!styles||typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>!allowed.includes(k)||typeof v!=='string'||v.length>300))throw Error('Unsupported text formatting.');
   let next=edit(source,{revision,id,kind:segment===undefined?'text':'text-segment',value,segment});
-  for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:'style',key,value});return next;
+  for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:scope?'responsive-style':'style',key,value,scope,tailwind});return next;
  }
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(kind==='resize'){
   if(![width,height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192))throw Error('Invalid resize dimensions.');
-  const intermediate=edit(source,{revision,id,kind:'style',key:'width',value:width+'px'});
-  return edit(intermediate,{revision:hash(intermediate),id,kind:'style',key:'height',value:height+'px'});
+  return edit(source,{revision,id,kind:'style-group',scope,tailwind,styles:{width:width+'px',height:height+'px',...(scope?{maxWidth:'100%'}:{})}});
  }
  if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
