@@ -1,6 +1,8 @@
 // tests/workspace-shell-smoke.cjs
 // Exercise the real packaged renderer and native preview with isolated user data.
-const {app,BrowserWindow}=require('electron');
+const {app,BrowserWindow,dialog}=require('electron');
+let chosenAppearanceFile='';
+const nativeDialog=dialog.showOpenDialog;dialog.showOpenDialog=(win,options)=>['Choose appearance image','Choose video background'].includes(options?.title)?Promise.resolve({canceled:false,filePaths:[chosenAppearanceFile]}):nativeDialog.call(dialog,win,options);
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -153,6 +155,60 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('!!document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]")'),'insert palette');
  await js('document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]").click()');
  await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('<h2>New heading</h2>'),'source-backed insert');
+ // Exercise the new appearance panel through real UI controls and persisted CSS.
+ await js('document.querySelector(".studio-header .canvas-modes button:first-child").click()');
+ await until(()=>js('!!document.querySelector(".appearance-content")'),'appearance inspector');
+ await js('document.querySelector(".responsive-scope button:first-child").click()');
+ await js('document.querySelector(".appearance-section").open=true');
+ const paint=async title=>{const selector=JSON.stringify('[title="'+title+'"]');await until(()=>js('!!document.querySelector('+selector+')&&!document.querySelector('+selector+').disabled'),'paint control '+title);await js('document.querySelector('+selector+').click()');};
+ const rootStyle=async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.tag==='main').style;
+ await paint('Edit solid fill');await paint('#A9BBFF');
+ await js('document.querySelector(".paint-apply").click()');
+ await until(async()=> (await rootStyle()).backgroundColor==='#A9BBFF','solid fill persisted');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).backgroundColor==="rgb(169, 187, 255)"').catch(()=>false),'solid fill rendered');
+ await until(()=>js('!document.querySelector("[title=\\"Add fill\\"]").disabled'),'fill ready');
+ await paint('Add fill');await paint('Gradient paint');await paint('Add gradient stop');
+ await js('document.querySelector(".paint-apply").click()');
+ await until(async()=> (await rootStyle()).backgroundImage?.includes('50%'),'gradient stop persisted');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).backgroundImage.includes("linear-gradient")').catch(()=>false),'gradient rendered');
+ await until(()=>js('!document.querySelector("[title=\\"Add fill\\"]").disabled'),'pattern ready');
+ await paint('Add fill');await paint('Pattern paint');
+ await js('document.querySelector(".paint-apply").click()');
+ await until(async()=> (await rootStyle()).backgroundImage?.includes('repeating-linear-gradient')&&(await rootStyle()).backgroundImage.includes('linear-gradient(90deg'),'pattern and gradient layers retained');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).backgroundImage.includes("repeating-linear-gradient")').catch(()=>false),'pattern rendered');
+ await until(()=>js('!document.querySelector("[title=\\"Add fill\\"]").disabled'),'image fill ready');
+ chosenAppearanceFile=path.join(data,'background.png');await fs.writeFile(chosenAppearanceFile,Buffer.from(png,'base64'));
+ await paint('Add fill');await paint('Image paint');
+ await js('document.querySelector(".paint-media-placeholder button").click()');
+ const fillAsset=await until(async()=> (await rootStyle()).backgroundImage?.match(/\/images\/background-[0-9a-f]{12}\.png/)?.[0],'image fill asset saved');
+ assert.deepEqual(await fs.readFile(path.join(root,'public',fillAsset)),Buffer.from(png,'base64'));
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).backgroundImage.includes('+JSON.stringify(fillAsset)+')').catch(()=>false),'image fill rendered');
+ await until(()=>js('!document.querySelector("[title=\\"Add stroke\\"]").disabled'),'stroke ready');
+ await paint('Add stroke');await paint('Gradient paint');await js('document.querySelector(".paint-apply").click()');
+ await until(async()=> (await rootStyle()).borderImageSource?.includes('linear-gradient'),'gradient stroke persisted');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).borderImageSource.includes("linear-gradient")').catch(()=>false),'gradient stroke rendered');
+ await until(()=>js('!document.querySelector("[title=\\"Add effect\\"]").disabled'),'effects ready');
+ await paint('Add effect');await js('Array.from(document.querySelectorAll(".paint-effect-menu button")).find(b=>b.textContent==="Inner shadow").click()');
+ await until(async()=> (await rootStyle()).boxShadow?.includes('inset'),'inner shadow persisted');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector("main")).boxShadow.includes("inset")').catch(()=>false),'inner shadow rendered');
+ // Generate a genuine tiny WebM using Chromium so the fixture verifies media
+ // playback metadata, not just a container signature or a mocked asset.
+ const media=await live.executeJavaScript('new Promise((resolve,reject)=>{const canvas=document.createElement("canvas");canvas.width=32;canvas.height=32;const ctx=canvas.getContext("2d");ctx.fillStyle="#a9bbff";ctx.fillRect(0,0,32,32);const stream=canvas.captureStream(10);const rec=new MediaRecorder(stream,{mimeType:"video/webm"}),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onerror=reject;rec.onstop=()=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(",")[1]);reader.onerror=reject;reader.readAsDataURL(new Blob(chunks,{type:"video/webm"}));stream.getTracks().forEach(t=>t.stop());};rec.start();let i=0;const timer=setInterval(()=>{ctx.fillStyle=i++%2?"#343b51":"#a9bbff";ctx.fillRect(0,0,32,32);},100);setTimeout(()=>{clearInterval(timer);rec.stop();},450);})');
+ chosenAppearanceFile=path.join(data,'loop.webm');await fs.writeFile(chosenAppearanceFile,Buffer.from(media,'base64'));
+ // Ensure computed parent position is known without selecting a descendant.
+ await paint('Select, drag and resize live JSX elements');await delay(400);
+ await live.executeJavaScript('window.scrollTo(0,0)');
+ live.debugger.attach('1.3');
+ const mainPoint=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-8,y:r.top+8}})()');
+ await mouse('mousePressed',mainPoint.x,mainPoint.y);await mouse('mouseReleased',mainPoint.x,mainPoint.y);
+ live.debugger.detach();
+ await until(()=>js('!!document.querySelector("[title=\\"Add video fill\\"]:not(:disabled)")'),'video fill ready');
+ await paint('Add video fill');
+ const video=await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.tag==='main').backgroundVideo,'video JSX saved');
+ assert.deepEqual(await fs.readFile(path.join(root,'public',video)),Buffer.from(media,'base64'));
+ await until(()=>live.executeJavaScript('(()=>{const v=document.querySelector("video[data-studio-background]");return !!v&&v.readyState>=1&&v.muted&&v.loop&&v.videoWidth===32})()').catch(()=>false),'video metadata loaded');
+ await until(()=>js('!!document.querySelector("[title=\\"Remove video fill\\"]:not(:disabled)")'),'video removal ready');
+ await paint('Remove video fill');await until(async()=>!inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.tag==='main').backgroundVideo,'video removed');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, rich text alignment, image selection/crop/resize/move/import, and responsive previews');
