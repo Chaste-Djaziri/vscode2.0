@@ -1,0 +1,7 @@
+// src/WorkspaceDivider.tsx
+import {useRef} from 'react';
+export default function WorkspaceDivider({axis,label,value,min,max,onChange,reverse=false}:{axis:'x'|'y';label:string;value:number;min:number;max:number;onChange:(v:number)=>void;reverse?:boolean}){
+ const drag=useRef<{start:number;value:number;scale:number}|null>(null);
+ const clamp=(n:number)=>Math.max(min,Math.min(max,n));
+ return <div className={'workspace-divider divider-'+axis} role="separator" aria-label={label} aria-orientation={axis==='x'?'vertical':'horizontal'} aria-valuemin={min} aria-valuemax={max} aria-valuenow={Math.round(value)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();const parent=e.currentTarget.parentElement;drag.current={start:axis==='x'?e.clientX:e.clientY,value,scale:axis==='y'&&parent?100/Math.max(1,parent.clientHeight):1};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{const d=drag.current;if(!d)return;const delta=(axis==='x'?e.clientX:e.clientY)-d.start;onChange(clamp(d.value+(reverse?-1:1)*delta*d.scale));}} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}} onKeyDown={e=>{const delta=axis==='x'?(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0):(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0);if(!delta)return;e.preventDefault();onChange(clamp(value+(reverse?-1:1)*delta*(axis==='x'?12:3)));}}/>;
+}
