@@ -41,8 +41,24 @@ async function until(fn,label,timeout=12000){
  await paint('Focus Home');
  await until(()=>js('!document.querySelector(".artboard-add-section")&&!document.querySelector(".paper-side-right")'),'vertical path cannot branch from Home');
  await paint('Focus Section 2');
+ const setHeight=async value=>{await until(()=>js('!!document.querySelector(\'input[title="Height"]\')&&!document.querySelector(\'input[title="Height"]\').disabled'),'height inspector enabled');await js('(()=>{const input=document.querySelector(\'input[title="Height"]\');input.focus();input.value='+JSON.stringify(value)+';input.blur();input.dispatchEvent(new FocusEvent("focusout",{bubbles:true}));})()');};
+ const firstSection=(doc)=>doc.nodes.find(n=>String(n.attributes['data-studio-paper']).startsWith('section-'));
+ const selectedHeight=()=>js('document.querySelector(".paper-active-board .live-frame").getBoundingClientRect().height/document.querySelector(".paper-active-board .live-frame").getBoundingClientRect().width*1440');
+ await setHeight('268px');
+ await until(async()=>firstSection(inspect(await fs.readFile(sourceFile,'utf8'))).style.height==='268px','inspector saves shortened section');
+ await until(async()=>Math.abs(await selectedHeight()-268)<8,'canvas respects shortened height');
  await paint('Add section below');
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>String(n.attributes['data-studio-paper']).startsWith('section-')).length===2,'second down section');
+ await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"'),'third section focused');
+ await paint('Focus Section 2');
+ await setHeight('1200px');
+ await until(async()=>firstSection(inspect(await fs.readFile(sourceFile,'utf8'))).style.height==='1200px','inspector saves taller section');
+ await until(async()=>Math.abs(await selectedHeight()-1200)<10,'canvas respects taller height');
+ const resizedEdges=await js('(()=>{const a=document.querySelector(".paper-active-board .live-frame").getBoundingClientRect(),b=Array.from(document.querySelectorAll(".paper-passive-frame")).at(-1).getBoundingClientRect();return Math.abs(a.bottom-b.top)})()');
+ assert.ok(resizedEdges<2,'successor follows resized section edge');
+ await setHeight('100vh');
+ await until(async()=>firstSection(inspect(await fs.readFile(sourceFile,'utf8'))).style.height==='100vh','restore responsive section height');
+ await paint('Focus Section 3');
  console.log('scroll path: start');
  // Add two horizontal successors and a vertical exit through the real Canvas UI.
  await paint('Add section to the right');
@@ -109,7 +125,7 @@ async function until(fn,label,timeout=12000){
  await sw.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
  await until(()=>sw.executeJavaScript('innerWidth===390&&innerHeight===844'),'mobile viewport');
  await scrollRun(.5);frames=await positions();assert.ok(Math.abs(frames[1].x)<3&&frames[1].visibility==='visible','mobile horizontal section centered');
- assert.equal(await sw.executeJavaScript('getComputedStyle(document.querySelector("[data-studio-direction=right]")).minHeight'),'844px');
+ assert.equal(await sw.executeJavaScript('getComputedStyle(document.querySelector("[data-studio-direction=right]")).height'),'844px');
  assert.ok(await sw.executeJavaScript('document.documentElement.scrollWidth<=innerWidth+2'),'mobile has no horizontal scrollbar');
  await sw.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await until(()=>sw.executeJavaScript('getComputedStyle(document.querySelector("[data-studio-paper^=track-]")).position!=="sticky"'),'reduced-motion vertical fallback');

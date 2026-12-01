@@ -391,7 +391,7 @@ async function until(fn,label,timeout=12000){
  const heroLayout="(()=>{const main=document.querySelector(\"main\"),origin=main.getBoundingClientRect();return Array.from(main.children).map(n=>{const r=n.getBoundingClientRect();return [r.x-origin.x,r.y-origin.y,r.width,r.height]})})()";
  const heroBefore=await live.executeJavaScript(heroLayout);
  await paint('Add section below');
- await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='100vh'),'new section persisted');
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.height==='100vh'),'new section persisted');
  await until(()=>live.executeJavaScript('!!document.querySelector("[data-studio-paper=page] > section[data-studio-paper^=section-]")').catch(()=>false),'new section rendered');
  await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&!!document.querySelector("[data-paper-panel=original]")'),'vertical section extended and focused');
  const originalPanel=await until(async()=>{try{const id=await js('document.querySelector("[data-paper-panel=original] webview").getWebContentsId()');const guest=webContents.fromId(id);return guest&&await guest.executeJavaScript('document.querySelector("main")?.getBoundingClientRect().width>0')?guest:null;}catch{return null;}},'Home remains visible in independent preview');
@@ -406,7 +406,7 @@ async function until(fn,label,timeout=12000){
  wc.debugger.attach('1.3');
  for(const [type,x,y,buttons] of [['mousePressed',paperPoint.x,paperPoint.y,1],['mouseMoved',paperPoint.x,paperPoint.end,1],['mouseReleased',paperPoint.x,paperPoint.end,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
  wc.debugger.detach();
- await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>n.tag==='section'&&n.style.minHeight).length===2,'paper gesture appends real section');
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>n.tag==='section'&&String(n.attributes['data-studio-paper']).startsWith('section-')).length===2,'paper gesture appends real section');
  await until(()=>live.executeJavaScript('document.querySelectorAll("[data-studio-paper=page] > section[data-studio-paper^=section-]").length===2').catch(()=>false),'drawn section rendered');
  await paint('Fit to workspace');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');

@@ -26,7 +26,9 @@ function localRoute(origin,route){
 function paperPanel(name){
  const id='__studio_paper_panel_css';
  let style=document.getElementById(id);
- if(!name){style?.remove();return true;}
+ if(!name){style?.remove();for(const sheet of document.querySelectorAll('style[data-studio-paper-css][data-studio-preview-muted]')){sheet.removeAttribute('data-studio-preview-muted');if(sheet.sheet)sheet.sheet.disabled=false;}return true;}
+ // The generated scroll track is for the website, never the isolated design board.
+ for(const sheet of document.querySelectorAll('style[data-studio-paper-css]'))if(sheet.sheet&&!sheet.sheet.disabled){sheet.sheet.disabled=true;sheet.setAttribute('data-studio-preview-muted','');}
  const panel='[data-studio-paper="'+name+'"]';
  if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style);}
  style.textContent=`
@@ -34,7 +36,7 @@ function paperPanel(name){
  [data-studio-paper="page"] [data-studio-paper^="run-"],
  [data-studio-paper="page"] [data-studio-paper^="track-"]{position:static!important;display:block!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
  [data-studio-paper^="track-"] > :not(${panel}){display:none!important}
- ${panel}{animation:none!important;translate:none!important;visibility:visible!important}\n [data-studio-paper^="track-"] > ${panel}{min-height:100vh!important;height:100vh!important;max-height:100vh!important}
+ ${panel}{animation:none!important;translate:none!important;visibility:visible!important}
  `;
  window.scrollTo({top:0,left:0,behavior:'instant'});
  return !!document.querySelector(panel);

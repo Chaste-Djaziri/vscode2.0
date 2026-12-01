@@ -206,18 +206,41 @@ test('directional page sections form one ordered chain with vertical fallback an
  const source='const App=()=> <main><h1>Original</h1></main>';
  const append=(s,direction,from)=>{const d=inspect(s);return edit(s,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'append',height:320,direction,from});};
  const get=s=>inspect(s).nodes.filter(n=>n.attributes['data-studio-paper']==='original'||String(n.attributes['data-studio-paper']).startsWith('section-'));
- const base=inspect(source),defaultDown=edit(source,{revision:base.revision,id:base.nodes[0].id,kind:'page-paper',value:'append',height:900,direction:'down',viewportSized:true});assert.equal(get(defaultDown)[1].style.minHeight,'100vh');
+ const base=inspect(source),defaultDown=edit(source,{revision:base.revision,id:base.nodes[0].id,kind:'page-paper',value:'append',height:900,direction:'down',viewportSized:true});assert.equal(get(defaultDown)[1].style.height,'100vh');
  const a=append(source,'right','original'),last=get(a).at(-1).attributes['data-studio-paper'];
- assert.match(a,/view-timeline-name/);assert.match(a,/min-height: 100vh !important/);assert.match(a,/animation-range: contain 0% contain 100%/);assert.match(a,/prefers-reduced-motion/);assert.match(a,/translate: 100% 0/);
+ assert.match(a,/view-timeline-name/);assert.doesNotMatch(a,/min-height: 100vh !important/);assert.match(a,/align-self: start/);assert.match(a,/animation-range: contain 0% contain 100%/);assert.match(a,/prefers-reduced-motion/);assert.match(a,/translate: 100% 0/);
  assert.throws(()=>append(a,'left','original'),/already has a successor/);
  const b=append(a,'left',last),c=append(b,'down',get(b).at(-1).attributes['data-studio-paper']);
- const panels=get(c);assert.equal(panels.length,4);assert.equal(panels[1].style.minHeight,'100vh');assert.equal(panels[2].style.minHeight,'100vh');assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
+ const panels=get(c);assert.equal(panels.length,4);assert.equal(panels[1].style.height,'100vh');assert.equal(panels[2].style.height,'100vh');assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
  const d=inspect(c),extended=edit(c,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'space',height:400});assert.equal(get(extended).length,4);assert.match(extended,/data-studio-paper="space"/);
  assert.throws(()=>append(c,'up',panels.at(-1).attributes['data-studio-paper']),/Invalid section direction/);
  assert.match(a,/height: 200vh;\s+box-sizing: border-box/);assert.match(a,/\{`\n\s+@supports/);
- assert.match(a,/data-studio-paper-version="4"/);
+ assert.match(a,/data-studio-paper-version="5"/);
  // Repair previously generated scroll CSS without changing panel contents or saved white space.
- const older=extended.replace(/ data-studio-paper-version="4"/g,'').replace(/height: 300vh;\s+box-sizing: border-box;/,'padding-bottom: 200vh;');
+ const older=extended.replace(/ data-studio-paper-version="5"/g,'').replace(/height: 300vh;\s+box-sizing: border-box;/,'padding-bottom: 200vh;');
  const legacyDoc=inspect(older),repaired=edit(older,{revision:legacyDoc.revision,id:legacyDoc.nodes[0].id,kind:'page-paper',value:'repair',height:0});
  assert.equal(repaired,extended);
+});
+
+test('managed section heights can shrink and grow independently by device; old constraints repair safely',()=>{
+ const source='const App=()=> <main><h1>Keep</h1></main>';
+ const append=(s,direction)=>{const d=inspect(s);return edit(s,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'append',height:900,direction,viewportSized:true});};
+ const panel=d=>d.nodes.find(n=>String(n.attributes['data-studio-paper']).startsWith('section-'));
+ const base=append(source,'right'),d=inspect(base),n=panel(d);
+ assert.equal(n.style.height,'100vh');
+ const desktop=edit(base,{revision:d.revision,id:n.id,kind:'resize',width:1440,height:268,scope:'desktop',tailwind:4});
+ assert.equal(panel(inspect(desktop)).responsive.desktop.height,'268px');assert.equal(panel(inspect(desktop)).style.height,'100vh');
+ const resized=edit(desktop,{revision:inspect(desktop).revision,id:panel(inspect(desktop)).id,kind:'style',key:'height',value:'1400px'});
+ assert.equal(panel(inspect(resized)).style.height,'1400px');
+ const old=append(source,'down').replace('height: "100vh",','minHeight: "100vh",').replace('minHeight: "100vh",','minHeight: "100vh",');
+ const oldDoc=inspect(old),oldPanel=panel(oldDoc);
+ const legacy=edit(old,{revision:oldDoc.revision,id:oldPanel.id,kind:'style',key:'minHeight',value:'900px'});
+ const ld=inspect(legacy),legacyPanel=panel(ld);
+ const smaller=edit(legacy,{revision:ld.revision,id:legacyPanel.id,kind:'responsive-style',key:'height',value:'268px',scope:'desktop',tailwind:4});
+ assert.equal(panel(inspect(smaller)).responsive.desktop.minHeight,'0px');
+ assert.equal(panel(inspect(smaller)).responsive.desktop.height,'268px');
+ const broken=legacy.replace('minHeight: "900px"','minHeight: "900px", height: "268px"'),bd=inspect(broken);
+ const repaired=edit(broken,{revision:bd.revision,id:bd.nodes[0].id,kind:'page-paper',value:'repair',height:0});
+ assert.equal(panel(inspect(repaired)).style.minHeight,'0px');
+ assert.equal(panel(inspect(repaired)).style.height,'268px');assert.match(repaired,/<h1>Keep<\/h1>/);
 });

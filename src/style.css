@@ -43,3 +43,6 @@
 .directional-paper-board .paper-active-board,.directional-paper-board .paper-passive-board{gap:0}
 .directional-paper-board .artboard-caption{position:absolute;top:0;left:0;right:0;z-index:4;padding:3px 6px;background:#202126cc;color:#d7dae3;pointer-events:none}
 .directional-paper-board .paper-passive-frame,.directional-paper-board .live-frame{box-shadow:none}
+
+/* Section boundary stays reachable even when another panel touches its bottom edge. */
+.directional-paper-board .paper-panel-height-handle{bottom:-6px;z-index:6}

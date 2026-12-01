@@ -307,7 +307,18 @@ function paperRuns(source,root,marker,elements){
   if(name==='original'||name?.startsWith('section-')){
    const dir=stringValue(attribute(n.openingElement,'data-studio-direction'))?.value??'down';
    if(!['down','left','right'].includes(dir)||!/^(original|section-[a-z0-9-]+)$/.test(name))throw Error('Invalid managed section.');
-   panels.push({name,dir,raw:source.slice(n.start,n.end)});
+   let raw=source.slice(n.start,n.end),normalized=false;
+   // Older generated panels used minHeight as their default height. Preserve that
+   // default, but allow a saved explicit height (including breakpoint overrides).
+   const props=attribute(n.openingElement,'style')?.value?.expression?.properties??[];
+   const min=props.find(p=>p.type==='ObjectProperty'&&p.key?.name==='minHeight'&&p.value?.type==='StringLiteral');
+   const h=props.find(p=>p.type==='ObjectProperty'&&p.key?.name==='height');
+   const responsive=responsiveValues(stringValue(attribute(n.openingElement,'className'))?.value);
+   if(min&&min.value.value!=='0px'&&(h||Object.values(responsive).some(v=>v.height!==undefined&&v.minHeight===undefined))){
+    const a=h?min.value.start:min.key.start,b=h?min.value.end:min.key.end;
+    raw=raw.slice(0,a-n.start)+(h?'"0px"':'height')+raw.slice(b-n.start);normalized=true;
+   }
+   panels.push({name,dir,raw,normalized});
   }else if(name?.startsWith('run-')||name?.startsWith('track-')){
    if(!n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim()))throw Error('Managed scroll path contains unsupported content.');
    for(const c of elements(n))collect(c);
@@ -326,7 +337,7 @@ function renderPaperRuns(panels,indent='  '){
   const r='[data-studio-paper="'+name+'"]',t=r+' > [data-studio-paper="'+track+'"]';
   let css='@supports (animation-timeline: view()) and (overflow: clip) {\n@media (prefers-reduced-motion: no-preference) {\n';
   css+=r+' { position: relative; view-timeline-name: '+timeline+'; view-timeline-axis: block; view-timeline-inset: 0; width: 100%; min-width: 0; height: '+((count+1)*100)+'vh; box-sizing: border-box; }\n';
-  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; min-width: 0; height: 100vh; margin: 0; overflow: clip; isolation: isolate; }\n';
+  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; min-width: 0; height: 100vh; margin: 0; overflow-x: hidden; overflow-y: auto; isolation: isolate; }\n';
   group.forEach((p,i)=>{
    // Translate the managed panel itself using the independent translate property,
    // keeping authored transform and animation on its children intact.
@@ -339,13 +350,13 @@ function renderPaperRuns(panels,indent='  '){
    if(i){add(0,enter,false);add(i-1,enter,false);}
    add(i,0,true);
    if(i<count){add(i+1,exit,false);add(count,exit,false);}else add(count,0,true);
-   css+=sel+' { grid-area: 1 / 1; align-self: stretch; justify-self: stretch; width: 100%; min-width: 0; max-width: 100%; height: 100vh; min-height: 100vh !important; max-height: 100vh; margin: 0; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: auto; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain 0% contain 100%; }\n';
+   css+=sel+' { grid-area: 1 / 1; align-self: start; justify-self: stretch; width: 100%; min-width: 0; max-width: 100%; margin: 0; box-sizing: border-box; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain 0% contain 100%; }\n';
    css+='@keyframes '+anim+' { '+[...frames].map(([at,v])=>at+' { '+v+' }').join(' ')+' }\n';
   });
   css+='}}\n';
   const child=indent+'  ',panelIndent=child+'  ';
   const readableCss=generatedCss(css).split('\n').map(line=>child+'  '+line).join('\n');
-  return indent+'<div data-studio-paper="'+name+'">\n'+child+'<style data-studio-paper-css="'+name+'" data-studio-paper-version="4">{'+String.fromCharCode(96)+'\n'+readableCss+'\n'+child+String.fromCharCode(96)+'}</style>\n'+child+'<div data-studio-paper="'+track+'">\n'+group.map(p=>p.fresh?generatedJsx(p.raw,panelIndent):panelIndent+p.raw).join('\n')+'\n'+child+'</div>\n'+indent+'</div>';
+  return indent+'<div data-studio-paper="'+name+'">\n'+child+'<style data-studio-paper-css="'+name+'" data-studio-paper-version="5">{'+String.fromCharCode(96)+'\n'+readableCss+'\n'+child+String.fromCharCode(96)+'}</style>\n'+child+'<div data-studio-paper="'+track+'">\n'+group.map(p=>p.fresh?generatedJsx(p.raw,panelIndent):panelIndent+p.raw).join('\n')+'\n'+child+'</div>\n'+indent+'</div>';
  }).join('\n');
 }
 function pagePaper(source,{revision,id,value,height,direction='down',from,viewportSized=false}){
@@ -357,7 +368,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
  const marker=n=>stringValue(attribute(n.openingElement,'data-studio-paper'))?.value;
  const elements=n=>n.children.filter(c=>c.type==='JSXElement');
  const plain=n=>n.children.every(c=>c.type==='JSXText'&&!c.value.trim());
- const section=(name,h,dir='down',viewport=false)=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", minHeight: "'+(dir==='down'&&!viewport?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
+ const section=(name,h,dir='down',viewport=false)=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", '+(name==='space'?'minHeight':'height')+': "'+(dir==='down'&&!viewport?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
  let root;
  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(p.findParent(q=>q.isJSXElement()||q.isJSXFragment()))throw Error('Select the page root.');root=p.node;p.stop();}}});
  if(!root||!['main','div','section','article'].includes(root.openingElement.name.name)||!root.closingElement)throw Error('Choose a supported page root.');
@@ -369,7 +380,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
   if(space&&!plain(space))throw Error('Blank extension contains content; use Code or the Inspector to resize it.');
   const old=space?Number(inspect(source).nodes.find(n=>n.id===String(space.start))?.style.minHeight?.replace?.('px','')):0;
   if(!Number.isFinite(old)||old<0)throw Error('Blank extension height is not a static pixel value.');
-  if(value==='repair'&&!panels.some(p=>p.dir!=='down'))return source;
+  if(value==='repair'&&!panels.some(p=>p.dir!=='down')&&!panels.some(p=>p.normalized))return source;
   if(value==='append'&&from!==undefined&&from!==panels.at(-1).name)throw Error('This section already has a successor. Continue from the final section.');
   const blank=value==='space'?height:value==='repair'?old:direction==='down'?Math.max(0,old-height):old;
   if(value==='append'){
@@ -407,6 +418,16 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
 }
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized}){
  if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized});
+ if((kind==='style'||kind==='responsive-style')&&key==='height'){
+  const d=inspect(source),n=d.nodes.find(n=>n.id===id),name=String(n?.attributes?.['data-studio-paper']??'');
+  if(d.revision===revision&&(name==='original'||name.startsWith('section-'))){
+   const min=scope?n?.responsive?.[scope]?.minHeight??n?.style.minHeight:n?.style.minHeight;
+   if(min!==undefined&&min!==0&&min!=='0px'&&min!=='0'){
+    const next=edit(source,{revision,id,kind,key:'minHeight',value:'0px',scope,tailwind});
+    return edit(next,{revision:hash(next),id,kind,key,value,scope,tailwind});
+   }
+  }
+ }
  if(kind==='insert'&&drawBox){
   if(hash(source)!==revision||!drawKinds.has(value)||!validDrawBox(drawBox))throw Error('Invalid source-backed drawing.');
   if(drawBox.position==='static'){
