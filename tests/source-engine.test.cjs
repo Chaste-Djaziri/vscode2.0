@@ -178,3 +178,14 @@ test('page extension appends a responsive section without replacing existing con
  assert.equal(section.parentId,id);assert.equal(section.style.width,'100%');assert.equal(section.style.minHeight,'540px');assert.equal(section.style.flexShrink,0);assert.match(next,/<p>Keep this<\/p>/);
  assert.throws(()=>edit(source,{revision:d.revision,id,kind:'insert',value:'page-section',styles:{height:'9000px'}}));
 });
+
+test('free drawing creates a uniquely mapped responsive positioned JSX element',()=>{
+ const source='const App=()=> <main><p>Keep this</p></main>',doc=inspect(source);
+ const box={x:150,y:60,width:100,height:60,parentWidth:500,parentHeight:300,position:'static'};
+ const next=edit(source,{revision:doc.revision,id:doc.nodes[0].id,kind:'insert',value:'rectangle',styles:{width:'100px',height:'60px'},drawBox:box});
+ const data=inspect(next),drawn=data.nodes.find(n=>n.attributes['data-studio-drawn']);
+ assert.equal(data.nodes[0].style.position,'relative');assert.equal(drawn.style.position,'absolute');assert.match(drawn.style.left,/30%/);assert.match(drawn.style.top,/20%/);assert.equal(drawn.style.width,'100px');assert.match(next,/<p>Keep this<\/p>/);
+ const mapped=require('../electron/design-mapping.cjs').descriptors(next).nodes.find(n=>n.id===drawn.id);assert.equal(mapped.attrs['data-studio-drawn'],drawn.attributes['data-studio-drawn']);
+ const moved=edit(next,{revision:data.revision,id:drawn.id,kind:'move',parentId:data.nodes[0].id,x:40,y:20});assert.equal(inspect(moved).nodes.find(n=>n.attributes['data-studio-drawn']).style.position,'absolute');
+ assert.throws(()=>edit(source,{revision:doc.revision,id:doc.nodes[0].id,kind:'insert',value:'rectangle',drawBox:{...box,x:490}}));
+});

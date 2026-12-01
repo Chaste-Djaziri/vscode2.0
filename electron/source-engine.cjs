@@ -248,7 +248,27 @@ function vectorTemplate(points){
  const d=points.map(([x,y],i)=>(i?'L':'M')+Math.round((x-minX+2)*10)/10+' '+Math.round((y-minY+2)*10)/10).join(' ');
  return '<svg aria-hidden="true" width={'+width+'} height={'+height+'} viewBox="0 0 '+width+' '+height+'" style={{maxWidth: "100%", height: "auto"}}><path d='+JSON.stringify(d)+' fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>';
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion}){
+const drawKinds=new Set(['frame','section','rectangle','ellipse','polygon','star','line','arrow','heading','paragraph','pen','pencil']);
+function validDrawBox(box){return !!box&&['static','relative','absolute','fixed','sticky'].includes(box.position)&&['x','y','width','height','parentWidth','parentHeight'].every(k=>Number.isFinite(box[k])&&box[k]>=0&&box[k]<=32768)&&box.width>0&&box.height>0&&box.parentWidth>0&&box.parentHeight>0&&box.x+box.width<=box.parentWidth+1&&box.y+box.height<=box.parentHeight+1;}
+function drawnOffset(offset,size,parentSize){const ratio=Math.round(offset/parentSize*100000)/1000;return 'clamp(0px, '+ratio+'%, max(0px, calc(100% - '+Math.round(size)+'px)))';}
+function placeDrawnTemplate(template,box,uid){
+ if(!validDrawBox(box))throw Error('Invalid drawn bounds.');
+ const properties='position: "absolute", left: '+JSON.stringify(drawnOffset(box.x,box.width,box.parentWidth))+', top: '+JSON.stringify(drawnOffset(box.y,box.height,box.parentHeight))+', margin: "0", boxSizing: "border-box"';
+ // Only generated static templates enter this function. Existing JSX is untouched.
+ const open=template.indexOf('>'),style=template.indexOf('style={{');
+ if(style>=0&&style<open)template=template.slice(0,style)+template.slice(style).replace('style={{','style={{'+properties+', ');
+ else template=template.replace(/^<([a-z][a-z0-9-]*)/,'<$1 style={{'+properties+', maxWidth: "100%"}}');
+ return template.replace(/^<([a-z][a-z0-9-]*)/,'<$1 data-studio-drawn="'+uid+'"');
+}
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox}){
+ if(kind==='insert'&&drawBox){
+  if(hash(source)!==revision||!drawKinds.has(value)||!validDrawBox(drawBox))throw Error('Invalid source-backed drawing.');
+  if(drawBox.position==='static'){
+   const next=edit(source,{revision,id,kind:'style',key:'position',value:'relative'});
+   return edit(next,{revision:hash(next),id,kind,value,styles,points,drawBox:{...drawBox,position:'relative'}});
+  }
+ }
+
  if(kind==='motion'){
   if(hash(source)!==revision||scope)throw Error('Motion edits are shared across viewports.');
   if(motion!==null&&!validMotion(motion))throw Error('Invalid motion settings.');
@@ -296,11 +316,11 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  if(kind==='move'){
   if(hash(source)!==revision)throw Error('Source changed; reload before moving.');
   if(typeof parentId!=='string'||![x,y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768))throw Error('Invalid container-relative movement.');
-  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let allowed=false;
-  traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;allowed=canMove(p)&&String(p.parentPath.node.start)===parentId;p.stop();}});
+  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let allowed=false,drawn=false;
+  traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;allowed=canMove(p)&&String(p.parentPath.node.start)===parentId;drawn=!!stringValue(attribute(p.node.openingElement,'data-studio-drawn'))?.value;p.stop();}});
   if(!allowed)throw Error('Free movement requires a direct JSX child with editable positioning styles.');
   const px=v=>String(Math.round(v*100)/100)+'px';
-  const styles={position:'relative',left:px(x),top:px(y)};
+  const styles={position:drawn?'absolute':'relative',left:px(x),top:px(y)};
   if(alignment!==undefined){
    if(!alignment||!['x','y'].includes(alignment.axis)||!['flex-start','center','flex-end'].includes(alignment.value)||(alignment.axis==='x'?x:y)!==0)throw Error('Invalid parent alignment.');
    let staticAlignment=true;traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;const prop=attribute(p.node.openingElement,'style')?.value?.expression?.properties?.find(v=>v.key?.name==='alignSelf');if(prop&&!['StringLiteral','NumericLiteral'].includes(prop.value?.type))staticAlignment=false;p.stop();}});
@@ -363,6 +383,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      }
      if(!template)throw Error('Unknown component template.');
      if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
+     if(drawBox)template=placeDrawnTemplate(template,drawBox,'drawn-'+hash(source).slice(0,12)+'-'+id);
      if(value==='page-section'&&styles){const h=String(styles.height);if(!/^\d{1,4}px$/.test(h)||parseInt(h)<120||parseInt(h)>8192)throw Error('Invalid section height.');template=template.replace('minHeight: "320px"','minHeight: '+JSON.stringify(h));}
      const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='text'){
@@ -449,4 +470,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={validVectorPoints,inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};
+module.exports={validDrawBox,validVectorPoints,inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};

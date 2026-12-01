@@ -84,20 +84,21 @@ function installDesign(matchElements,snapPosition,cropPosition){
   const n=descriptor(source.id),el=source.el,parent=mapped.get(n?.parentId);
   if(!n?.canMove||!parent||el.parentElement!==parent||descriptor(n.parentId)?.richText?.wrappers.some(w=>w.id===n.id))return null;
   const style=getComputedStyle(el),ps=getComputedStyle(parent);
-  if(!['static','relative'].includes(style.position)||style.direction!=='ltr'||style.writingMode!=='horizontal-tb'||style.display==='contents'||style.translate!=='none'||el.getClientRects().length!==1)return null;
+  const drawn=style.position==='absolute'&&el.hasAttribute('data-studio-drawn')&&el.offsetParent===parent;
+  if(!drawn&&!['static','relative'].includes(style.position)||style.direction!=='ltr'||style.writingMode!=='horizontal-tb'||style.display==='contents'||style.translate!=='none'||el.getClientRects().length!==1)return null;
   for(let a=el;a;a=a.parentElement){const v=getComputedStyle(a);if(v.transform!=='none'||v.scale!=='none'||v.rotate!=='none'||v.translate!=='none'||(v.zoom&&v.zoom!=='1'&&v.zoom!=='normal'))return null;}
   const rect=el.getBoundingClientRect(),pr=parent.getBoundingClientRect(),left=pr.left+parent.clientLeft,top=pr.top+parent.clientTop;
   const bounds={left,top,right:left+parent.clientWidth,bottom:top+parent.clientHeight};
   if(rect.width<=0||rect.height<=0||rect.width>parent.clientWidth||rect.height>parent.clientHeight||!parent.clientWidth||!parent.clientHeight||ps.display==='contents')return null;
   const offset=(v,opposite)=>v!=='auto'&&Number.isFinite(parseFloat(v))?parseFloat(v):opposite!=='auto'&&Number.isFinite(parseFloat(opposite))?-parseFloat(opposite):0;
-  return {parent,parentId:n.parentId,rect,bounds,siblings:Array.from(parent.children).filter(e=>e!==el&&e.getClientRects().length===1).map(e=>e.getBoundingClientRect()),baseX:style.position==='relative'?offset(style.left,style.right):0,baseY:style.position==='relative'?offset(style.top,style.bottom):0,oldTranslate:el.style.getPropertyValue('translate'),oldPriority:el.style.getPropertyPriority('translate'),hadStyle:el.hasAttribute('style'),result:null};
+  return {parent,parentId:n.parentId,rect,bounds,siblings:Array.from(parent.children).filter(e=>e!==el&&e.getClientRects().length===1).map(e=>e.getBoundingClientRect()),drawn,baseX:style.position==='relative'||drawn?offset(style.left,style.right):0,baseY:style.position==='relative'||drawn?offset(style.top,style.bottom):0,oldTranslate:el.style.getPropertyValue('translate'),oldPriority:el.style.getPropertyPriority('translate'),hadStyle:el.hasAttribute('style'),result:null};
  }
  // A flex cross-axis snap is a responsive relationship, not a pixel offset.
  // Only substitute it when a reversible layout trial matches the exact drop
  // and leaves the parent, sibling boxes and the selected element size intact.
  function responsiveAlignment(g,x,y){
   if(!config?.responsiveLayout)return null;
-  const f=g.free,r=f.result,el=g.source.el,parent=f.parent,ps=getComputedStyle(parent),es=getComputedStyle(el);
+  const f=g.free,r=f.result,el=g.source.el,parent=f.parent,ps=getComputedStyle(parent),es=getComputedStyle(el);if(f.drawn)return null;
   if(!['flex','inline-flex'].includes(ps.display)||ps.flexWrap!=='nowrap'||ps.direction!=='ltr'||ps.writingMode!=='horizontal-tb'||es.transitionDuration.split(',').some(v=>parseFloat(v)>0)||el.getAnimations().length)return null;
   const horizontal=ps.flexDirection.startsWith('column'),axis=horizontal?'x':'y',delta=horizontal?r.dx:r.dy,guide=horizontal?r.guideX:r.guideY;
   if(guide===null||Math.abs(delta)<.01)return null;
@@ -336,7 +337,8 @@ function installDesign(matchElements,snapPosition,cropPosition){
  function previewMotion(payload){stopMotion();if(!payload||config?.tool!=='motion')return;refresh();const el=mapped.get(payload.id);if(!el)return;motionAnimation=el.animate(payload.frames,{duration:payload.duration,delay:payload.delay,easing:payload.easing,iterations:payload.loop?Infinity:1,fill:'both'});motionAnimation.pause();motionAnimation.currentTime=payload.time;if(payload.playing)motionAnimation.play();}
  const vectorTools=new Set(['pen','pencil']);
  function vectorPoint(g,e){const r=g.target.el.getBoundingClientRect();return [Math.max(0,Math.min(32768,r.width,e.clientX-r.left)),Math.max(0,Math.min(32768,r.height,e.clientY-r.top))];}
- function finishVector(){const g=vectorGesture;vectorGesture=null;if(g?.points.length>=2&&mapped.get(g.target.id)===g.target.el)emit({kind:'insert',id:g.target.id,value:g.tool,points:g.points});paint();}
+ function drawPlacement(target,x,y,w,h){const el=target.el,r=el.getBoundingClientRect(),pw=el.clientWidth,ph=el.clientHeight;if(!pw||!ph)return undefined;w=Math.max(1,Math.min(pw,w));h=Math.max(1,Math.min(ph,h));return {x:Math.max(0,Math.min(pw-w,x-r.left-el.clientLeft)),y:Math.max(0,Math.min(ph-h,y-r.top-el.clientTop)),width:w,height:h,parentWidth:pw,parentHeight:ph,position:getComputedStyle(el).position};}
+ function finishVector(){const g=vectorGesture;vectorGesture=null;if(g?.points.length>=2&&mapped.get(g.target.id)===g.target.el){const r=g.target.el.getBoundingClientRect(),xs=g.points.map(p=>p[0]),ys=g.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);emit({kind:'insert',id:g.target.id,value:g.tool,points:g.points,drawBox:config.dragMode==='free'?drawPlacement(g.target,r.left+x,r.top+y,Math.max(4,Math.max(...xs)-x+4),Math.max(4,Math.max(...ys)-y+4)):undefined});}paint();}
  function previewVector(){const g=vectorGesture,v=boxes.vector;if(!g||!g.target.el.isConnected){v.style.display='none';return;}const r=g.target.el.getBoundingClientRect();const pts=g.hover?[...g.points,g.hover]:g.points;v.firstChild.setAttribute('d',pts.map(([x,y],i)=>(i?'L':'M')+(r.left+x)+' '+(r.top+y)).join(' '));v.style.display='block';}
  function toolCursor(value){if(!value){cursorStyle?.remove();cursorStyle=null;return;}if(!cursorStyle?.isConnected){cursorStyle=document.createElement('style');document.documentElement.append(cursorStyle);}const rule='html,body,body *{cursor:'+value+' !important}';if(cursorStyle.textContent!==rule)cursorStyle.textContent=rule;}
  const drawTools=new Set(['frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image']);
@@ -434,7 +436,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
   if(editing)return;
   if(handGesture){suppress(e);handGesture=null;paint();return;}
   if(vectorGesture){suppress(e);if(vectorGesture.tool==='pencil')finishVector();return;}
-  if(drawGesture){suppress(e);const g=drawGesture;drawGesture=null;const width=Math.round(Math.abs(g.endX-g.x)),height=Math.round(Math.abs(g.endY-g.y));emit({kind:'insert',id:g.target.id,value:g.tool,...(width>6&&height>6?{width:Math.min(8192,width),height:Math.min(8192,height)}:{})});paint();return;}
+  if(drawGesture){suppress(e);const g=drawGesture;drawGesture=null;const width=Math.round(Math.abs(g.endX-g.x)),height=Math.round(Math.abs(g.endY-g.y));const sized=width>6&&height>6,defaults={frame:[160,120],section:[320,160],rectangle:[160,100],ellipse:[120,120],polygon:[120,120],star:[120,120],line:[160,2],arrow:[160,32],heading:[240,40],paragraph:[240,36]};const size=sized?[width,height]:defaults[g.tool];const drawBox=config.dragMode==='free'&&g.tool!=='image'&&size?drawPlacement(g.target,Math.min(g.x,g.endX),Math.min(g.y,g.endY),...size):undefined;emit({kind:'insert',id:g.target.id,value:g.tool,drawBox,...(sized?{width:Math.min(8192,width),height:Math.min(8192,height)}:{})});paint();return;}
   suppress(e);const g=gesture;gesture=null;if(!g)return;
   restoreMove(g);restoreImageDraft(g);refresh();
   if(mapped.get(g.source.id)!==g.source.el){emit({kind:'unmapped'});paint();return;}
