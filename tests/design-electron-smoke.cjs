@@ -4,7 +4,7 @@ const {app,BrowserWindow}=require('electron');
 const assert=require('node:assert/strict');
 const {descriptors}=require('../electron/design-mapping.cjs');
 const {script}=require('../electron/design-runtime.cjs');
-const {edit}=require('../electron/source-engine.cjs');
+const {edit,inspect}=require('../electron/source-engine.cjs');
 if(process.env.STUDIO_DESIGN_SMOKE_DATA)app.setPath('userData',process.env.STUDIO_DESIGN_SMOKE_DATA);
 app.whenReady().then(async()=>{
  const win=new BrowserWindow({show:false,width:800,height:600,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
@@ -151,6 +151,19 @@ app.whenReady().then(async()=>{
   const action=(await gu()).find(e=>e.kind==='rich-text-edit');assert.ok(action);
   const actionSource=edit(groups,{...action,kind:'rich-text',revision:gd.revision});assert.match(actionSource,/<code><a href=\{"\/special"\}>/);
   assert.match(actionSource,/<p>Other text<\/p>/);
+  // A snapped flex child is centered using alignment, not an absolute offset.
+  const flex='const A=()=> <main className="flexframe"><p className="child">Center me</p><p className="other">Other</p></main>';
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<style>body{margin:0}.flexframe{display:flex;flex-direction:column;align-items:flex-start;width:600px;height:300px}.child{width:120px;height:40px;margin:0}.other{margin:0}</style><main class="flexframe"><p class="child">Center me</p><p class="other">Other</p></main>'));
+  const fd=descriptors(flex),fc={enabled:true,version:7,dragMode:'free',responsiveLayout:true,selected:'',...fd},fu=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(fc)}]);
+  await fu();
+  const fp=await wc.executeJavaScript('(()=>{const r=document.querySelector(".child").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+  await input('mousePressed',fp.x,fp.y,{button:'left',buttons:1,clickCount:1});await input('mouseMoved',300,fp.y,{button:'left',buttons:1});await input('mouseReleased',300,fp.y,{button:'left',buttons:0,clickCount:1});
+  const fm=(await fu()).find(e=>e.kind==='move');assert.ok(fm);assert.deepEqual(fm.alignment,{axis:'x',value:'center'});assert.equal(fm.x,0);
+  const updated=inspect(edit(flex,{...fm,revision:fd.revision})).nodes[1];assert.equal(updated.style.alignSelf,'center');
+  await wc.executeJavaScript('void Object.assign(document.querySelector(".child").style,'+JSON.stringify(updated.style)+')');
+  assert.equal(await wc.executeJavaScript('document.querySelector(".child").getBoundingClientRect().left'),240);
+  await wc.executeJavaScript('document.querySelector(".flexframe").style.width="320px"');
+  assert.equal(await wc.executeJavaScript('document.querySelector(".child").getBoundingClientRect().left'),100);
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}

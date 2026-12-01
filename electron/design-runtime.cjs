@@ -55,7 +55,7 @@ function cropPosition(frame,natural,position,dx,dy){
 function installDesign(matchElements,snapPosition,cropPosition){
  if(globalThis.__studioDesign)return;
  let config=null,mapped=new Map(),events=[],hover=null,gesture=null,host=null,boxes=null,editing=null,externalSelection='',insertTarget=null;
- const keys=['display','flexDirection','alignItems','justifyContent','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','width','height','margin','backgroundColor','color','fontSize','fontWeight','borderRadius','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
+ const keys=['display','flexDirection','alignItems','alignSelf','justifyContent','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','width','height','margin','backgroundColor','color','fontSize','fontWeight','borderRadius','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
  const css=(e,style)=>Object.assign(e.style,style);
  function overlay(){
   if(host?.isConnected)return;
@@ -90,6 +90,29 @@ function installDesign(matchElements,snapPosition,cropPosition){
   if(rect.width<=0||rect.height<=0||rect.width>parent.clientWidth||rect.height>parent.clientHeight||!parent.clientWidth||!parent.clientHeight||ps.display==='contents')return null;
   const offset=(v,opposite)=>v!=='auto'&&Number.isFinite(parseFloat(v))?parseFloat(v):opposite!=='auto'&&Number.isFinite(parseFloat(opposite))?-parseFloat(opposite):0;
   return {parent,parentId:n.parentId,rect,bounds,siblings:Array.from(parent.children).filter(e=>e!==el&&e.getClientRects().length===1).map(e=>e.getBoundingClientRect()),baseX:style.position==='relative'?offset(style.left,style.right):0,baseY:style.position==='relative'?offset(style.top,style.bottom):0,oldTranslate:el.style.getPropertyValue('translate'),oldPriority:el.style.getPropertyPriority('translate'),hadStyle:el.hasAttribute('style'),result:null};
+ }
+ // A flex cross-axis snap is a responsive relationship, not a pixel offset.
+ // Only substitute it when a reversible layout trial matches the exact drop
+ // and leaves the parent, sibling boxes and the selected element size intact.
+ function responsiveAlignment(g,x,y){
+  if(!config?.responsiveLayout)return null;
+  const f=g.free,r=f.result,el=g.source.el,parent=f.parent,ps=getComputedStyle(parent),es=getComputedStyle(el);
+  if(!['flex','inline-flex'].includes(ps.display)||ps.flexWrap!=='nowrap'||ps.direction!=='ltr'||ps.writingMode!=='horizontal-tb'||es.transitionDuration.split(',').some(v=>parseFloat(v)>0)||el.getAnimations().length)return null;
+  const horizontal=ps.flexDirection.startsWith('column'),axis=horizontal?'x':'y',delta=horizontal?r.dx:r.dy,guide=horizontal?r.guideX:r.guideY;
+  if(guide===null||Math.abs(delta)<.01)return null;
+  const b=f.bounds,rect=f.rect,min=horizontal?b.left:b.top,max=horizontal?b.right:b.bottom,start=(horizontal?rect.left:rect.top)+delta,size=horizontal?rect.width:rect.height;
+  const near=(a,b)=>Math.abs(a-b)<.75;
+  let value=near(guide,min)&&near(start,min)?'flex-start':near(guide,max)&&near(start+size,max)?'flex-end':near(guide,(min+max)/2)&&near(start+size/2,guide)?'center':null;
+  if(!value)return null;
+  const saved=el.getAttribute('style'),others=Array.from(parent.children).filter(n=>n!==el).map(n=>[n,n.getBoundingClientRect()]),pr=parent.getBoundingClientRect();
+  const sameBox=(a,b)=>['left','top','width','height'].every(k=>near(a[k],b[k]));
+  try{
+   for(const [key,v] of Object.entries({'position':'relative','align-self':value,'left':(horizontal?0:x)+'px','top':(horizontal?y:0)+'px'}))el.style.setProperty(key,v,'important');
+   const actual=el.getBoundingClientRect();
+   const expected={left:rect.left+r.dx,top:rect.top+r.dy,width:rect.width,height:rect.height};
+   if(!sameBox(actual,expected)||!sameBox(parent.getBoundingClientRect(),pr)||others.some(([n,b])=>!sameBox(n.getBoundingClientRect(),b)))return null;
+   return {axis,value};
+  }finally{if(saved===null)el.removeAttribute('style');else el.setAttribute('style',saved);}
  }
  function restoreMove(g){
   if(!g?.free?.result)return;
@@ -393,7 +416,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
    const f=g.free,r=f?.result;
    if(r&&mapped.get(f.parentId)===f.parent&&g.source.el.parentElement===f.parent){
     const x=f.baseX+r.dx,y=f.baseY+r.dy;
-    if(Math.abs(r.dx)>.01||Math.abs(r.dy)>.01)emit({kind:'move',id:g.source.id,parentId:f.parentId,x,y});
+    if(Math.abs(r.dx)>.01||Math.abs(r.dy)>.01){const alignment=responsiveAlignment(g,x,y);emit({kind:'move',id:g.source.id,parentId:f.parentId,x:alignment?.axis==='x'?0:x,y:alignment?.axis==='y'?0:y,...(alignment?{alignment}:{})});}
    }else emit({kind:'move-unavailable'});
    paint();return;
   }

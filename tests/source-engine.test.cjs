@@ -99,3 +99,10 @@ test('reset legacy relative offsets for one device without altering desktop or u
  const d=inspect(s);const next=edit(s,{revision:d.revision,id:'all',kind:'reset-device-position',scope:'mobile',tailwind:4});const n=inspect(next).nodes;
  assert.equal(n[1].style.left,'200px');assert.equal(n[1].responsive.mobile.left,'0px');assert.equal(n[2].responsive.mobile.top,'0px');assert.equal(n[3].responsive.mobile.left,undefined);assert.equal(n[3].style.left,'12px');
 });
+
+test('semantic parent alignment replaces only the snapped axis offset',()=>{
+ const s='const A=()=> <main><p style={{left:"120px",top:"16px"}}>Center</p></main>',d=inspect(s),id=d.nodes[1].id;
+ const n=inspect(edit(s,{revision:d.revision,id,parentId:d.nodes[0].id,kind:'move',scope:'desktop',tailwind:4,x:0,y:16,alignment:{axis:'x',value:'center'}})).nodes[1];
+ assert.equal(n.responsive.desktop.alignSelf,'center');assert.equal(n.responsive.desktop.left,'0px');assert.equal(n.responsive.desktop.top,'16px');assert.equal(n.style.left,'120px');
+ assert.throws(()=>edit(s,{revision:d.revision,id,parentId:d.nodes[0].id,kind:'move',x:10,y:0,alignment:{axis:'x',value:'center'}}));
+});

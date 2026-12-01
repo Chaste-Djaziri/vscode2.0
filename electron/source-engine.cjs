@@ -140,7 +140,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
 // Match common responsive device ranges, not just the preset artboard widths.
 const breakpointPrefix={mobile:'[@media(max-width:767.98px)]:',tablet:'[@media(min-width:768px)_and_(max-width:1023.98px)]:',desktop:'[@media(min-width:1024px)]:'};
 const legacyBreakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
@@ -225,7 +225,7 @@ function canMove(p){
  const obj=a.value?.expression;
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment}){
  if(kind==='reset-device-position'){
   if(hash(source)!==revision||!Object.hasOwn(breakpointPrefix,scope)||![3,4].includes(tailwind))throw Error('Choose a supported device breakpoint.');
   // Work backwards: source offsets of earlier JSX nodes remain stable. Only
@@ -242,7 +242,14 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;allowed=canMove(p)&&String(p.parentPath.node.start)===parentId;p.stop();}});
   if(!allowed)throw Error('Free movement requires a direct JSX child with editable positioning styles.');
   const px=v=>String(Math.round(v*100)/100)+'px';
-  return edit(source,{revision,id,kind:'style-group',scope,tailwind,styles:{position:'relative',left:px(x),top:px(y)}});
+  const styles={position:'relative',left:px(x),top:px(y)};
+  if(alignment!==undefined){
+   if(!alignment||!['x','y'].includes(alignment.axis)||!['flex-start','center','flex-end'].includes(alignment.value)||(alignment.axis==='x'?x:y)!==0)throw Error('Invalid parent alignment.');
+   let staticAlignment=true;traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;const prop=attribute(p.node.openingElement,'style')?.value?.expression?.properties?.find(v=>v.key?.name==='alignSelf');if(prop&&!['StringLiteral','NumericLiteral'].includes(prop.value?.type))staticAlignment=false;p.stop();}});
+   if(!staticAlignment)throw Error('Dynamic alignment is read-only.');
+   styles.alignSelf=alignment.value;
+  }
+  return edit(source,{revision,id,kind:'style-group',scope,tailwind,styles});
  }
  if(kind==='rich-text'&&styles&&Object.keys(styles).length){
   if(typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>![...richStyleKeys,'textAlign'].includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid text block styles.');
@@ -353,7 +360,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||(!isNextImage(p)&&!/^[a-z]/.test(n.openingElement.name.name)))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
