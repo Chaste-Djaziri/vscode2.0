@@ -54,6 +54,8 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&document.querySelector(".paper-path-steps")?.children.length===5'),'left section focused');
  console.log('scroll path: left ready');
  await paint('Focus Home');
+ await until(()=>js('document.querySelector(".layer-selected .layer-name span")?.textContent==="Home"'),'Home selection reaches inspector and layers');
+ assert.ok(await js('Array.from(document.querySelectorAll(".layer-name span")).some(n=>n.textContent==="Section 5")'),'named section layer hierarchy');
  await until(()=>js('!document.querySelector(".paper-side-left")&&!document.querySelector(".artboard-add-section")'),'earlier section cannot branch');
  await paint('Focus Section 5');
  await paint('Add section below');
