@@ -160,6 +160,10 @@ function responsiveClass(className,key,value,scope,major){
  tokens.push(prefix+(major===3?'!':'')+'['+property+':'+encoded+']'+(major===4?'!':''));
  return tokens.join(' ');
 }
+const {validMotion,cssMotion}=require('./motion.cjs');
+function motionInfo(n){try{const id=stringValue(attribute(n.openingElement,'data-studio-motion-id'))?.value,s=JSON.parse(stringValue(attribute(n.openingElement,'data-studio-motion-settings'))?.value??'null');return /^studio-motion-[a-f0-9]+-\d+$/.test(id)&&validMotion(s)?s:null;}catch{return null;}}
+function motionContainer(p){return canInsert(p.node)?p.node:p.parentPath?.isJSXElement()&&canInsert(p.parentPath.node)?p.parentPath.node:null;}
+function canMotion(p){const n=p.node,o=n.openingElement;return /^[a-z][a-z0-9-]*$/.test(o.name.name)&&!['style','script','path','video','source'].includes(o.name.name)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute')&&!!motionContainer(p);}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -174,7 +178,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -243,7 +247,27 @@ function vectorTemplate(points){
  const d=points.map(([x,y],i)=>(i?'L':'M')+Math.round((x-minX+2)*10)/10+' '+Math.round((y-minY+2)*10)/10).join(' ');
  return '<svg aria-hidden="true" width={'+width+'} height={'+height+'} viewBox="0 0 '+width+' '+height+'" style={{maxWidth: "100%", height: "auto"}}><path d='+JSON.stringify(d)+' fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>';
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion}){
+ if(kind==='motion'){
+  if(hash(source)!==revision||scope)throw Error('Motion edits are shared across viewports.');
+  if(motion!==null&&!validMotion(motion))throw Error('Invalid motion settings.');
+  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let target,container;
+  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(!canMotion(p))throw Error('Choose a static rendered element in a supported container.');target=p.node;container=motionContainer(p);p.stop();}}});
+  if(!target||!container)throw Error('Motion target not found.');
+  const o=target.openingElement,existingId=attribute(o,'data-studio-motion-id'),existingSettings=attribute(o,'data-studio-motion-settings');
+  const current=motionInfo(target),name=current?stringValue(existingId).value:'studio-motion-'+hash(source).slice(0,12)+'-'+id;
+  if((existingId||existingSettings)&&!current)throw Error('Existing motion attributes are not managed by the editor.');
+  const existing=container.children.filter(c=>c.type==='JSXElement'&&c.openingElement.name.name==='style'&&stringValue(attribute(c.openingElement,'data-studio-motion'))?.value===name);
+  if(current&&existing.length!==1)throw Error('Managed motion stylesheet was moved or changed; edit it in Code.');
+  if(!current&&motion===null)return source;
+  const patches=[];
+  if(current){patches.push([existingId.start,existingId.end,motion===null?'':'data-studio-motion-id='+JSON.stringify(name)],[existingSettings.start,existingSettings.end,motion===null?'':'data-studio-motion-settings={'+JSON.stringify(JSON.stringify(motion))+'}']);}
+  else {const pos=o.end-(o.selfClosing?2:1);patches.push([pos,pos,' data-studio-motion-id='+JSON.stringify(name)+' data-studio-motion-settings={'+JSON.stringify(JSON.stringify(motion))+'}']);}
+  const style=motion===null?'':'<style data-studio-motion='+JSON.stringify(name)+'>{'+JSON.stringify(cssMotion(name,motion))+'}</style>';
+  if(current)patches.push([existing[0].start,existing[0].end,style]);else patches.push([container.closingElement.start,container.closingElement.start,'\n'+style+'\n']);
+  let next=source;for(const [start,end,replacement] of patches.sort((a,b)=>b[0]-a[0]))next=next.slice(0,start)+replacement+next.slice(end);
+  inspect(next);return next;
+ }
  if(kind==='background-video'){
   if(hash(source)!==revision||scope)throw Error('Video backgrounds are shared across devices.');
   if(typeof value!=='string'||value&&!/^\/videos\/[a-zA-Z0-9_-]+\.(?:mp4|webm)$/.test(value))throw Error('Choose a local project video.');

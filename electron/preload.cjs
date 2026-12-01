@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('studio',{
  previewStart:()=>ipcRenderer.invoke('preview:start'),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
  previewComparison:rects=>ipcRenderer.invoke('preview:comparison',rects),
+ previewMotion:options=>ipcRenderer.invoke('preview:motion',options),
  previewMetrics:()=>ipcRenderer.invoke('preview:metrics'),
  previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),
  previewShow:visible=>ipcRenderer.invoke('preview:show',visible),

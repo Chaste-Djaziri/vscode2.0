@@ -124,6 +124,13 @@ class LivePreview{
   }
   rects.forEach((r,i)=>{const view=this.comparison[i].view,x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));if(!width||!height){view.setVisible(false);return;}view.setBounds({x,y,width,height});this.comparison[i].zoom=Math.max(.05,Math.min(1,width/r.viewport));view.webContents.setZoomFactor(this.comparison[i].zoom);view.setVisible(true);});
  }
+ async motion(options){
+  const run=this.current,wc=run?.view?.webContents;
+  if(!wc||wc.isDestroyed())return;
+  let payload=null;
+  if(options?.settings){const {validMotion,keyframes}=require('./motion.cjs'),s=options.settings;if(this.design?.tool!=='motion'||!this.design.nodes.some(n=>n.id===options.id)||!validMotion(s)||!Number.isFinite(options.time)||options.time<0||options.time>s.duration+s.delay||typeof options.playing!=='boolean')throw Error('Select a rendered element and valid motion settings.');payload={id:options.id,frames:keyframes(s),duration:s.duration,delay:s.delay,easing:s.easing,loop:s.loop,time:options.time,playing:options.playing};}
+  await wc.executeJavaScriptInIsolatedWorld(1001,[{code:'globalThis.__studioDesign?.motion('+JSON.stringify(payload)+')'}]);
+ }
  async metrics(){const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)throw Error('Preview is not ready.');const height=await wc.executeJavaScriptInIsolatedWorld(1002,[{code:'Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0,innerHeight)'}]);if(!Number.isFinite(height)||height<1)throw Error('Could not measure the page.');return {height};}
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;

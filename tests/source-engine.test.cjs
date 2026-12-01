@@ -151,3 +151,13 @@ test('vector drawing creates bounded editable SVG without accepting markup in po
  assert.match(next,/<p>Keep this<\/p>/);
  assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'insert',value:'pen',points:[[0,0],['<script>',1]]}));
 });
+
+test('motion presets produce scoped source CSS, replace and remove only the managed animation',()=>{
+ const source='const App=()=> <main><h1>Title</h1><p>Keep this</p></main>',d=inspect(source),id=d.nodes[1].id;
+ const settings={preset:'rise',duration:800,delay:100,easing:'ease-out',loop:false};
+ const next=edit(source,{revision:d.revision,id,kind:'motion',motion:settings});
+ const n=inspect(next);assert.deepEqual(n.nodes[1].motion,settings);assert.match(next,/@keyframes studio-motion-/);assert.match(next,/prefers-reduced-motion:reduce/);assert.match(next,/<p>Keep this<\/p>/);
+ const changed=edit(next,{revision:n.revision,id,kind:'motion',motion:{...settings,preset:'pulse',loop:true}});assert.equal(inspect(changed).nodes[1].motion.preset,'pulse');assert.equal((changed.match(/<style data-studio-motion=/g)||[]).length,1);
+ const removed=edit(changed,{revision:inspect(changed).revision,id,kind:'motion',motion:null});assert.equal(inspect(removed).nodes[1].motion,null);assert.doesNotMatch(removed,/data-studio-motion/);assert.match(removed,/<p>Keep this<\/p>/);
+ assert.throws(()=>edit(source,{revision:d.revision,id,kind:'motion',motion:{...settings,duration:99999}}));
+});
