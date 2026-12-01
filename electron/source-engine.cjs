@@ -76,6 +76,24 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
+const responsiveKeys=['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
+const breakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
+const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+function responsiveValues(className){
+ const result={mobile:{},tablet:{}};
+ for(const token of String(className??'').split(/\s+/))for(const [scope,prefix] of Object.entries(breakpointPrefix)){
+  if(!token.startsWith(prefix))continue;const match=token.slice(prefix.length).match(/^!?\[([a-z-]+):(.+)\]!?$/);if(!match)continue;
+  const key=responsiveKeys.find(k=>cssName(k)===match[1]);if(key)result[scope][key]=match[2].replace(/\\_/g,'\u0001').replace(/_/g,' ').replace(/\u0001/g,'_');
+ }
+ return result;
+}
+function responsiveClass(className,key,value,scope,major){
+ const prefix=breakpointPrefix[scope];if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>300||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
+ const property=cssName(key),encoded=value.trim().replace(/_/g,'\\_').replace(/ +/g,'_');
+ const tokens=String(className??'').split(/\s+/).filter(Boolean).filter(t=>!t.startsWith(prefix+'['+property+':')&&!t.startsWith(prefix+'!['+property+':'));
+ tokens.push(prefix+(major===3?'!':'')+'['+property+':'+encoded+']'+(major===4?'!':''));
+ return tokens.join(' ');
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -90,7 +108,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -134,7 +152,7 @@ const templates={
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
 function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind}){
  if(kind==='formatted-text'){
   const allowed=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'];
   if(!styles||typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>!allowed.includes(k)||typeof v!=='string'||v.length>300))throw Error('Unsupported text formatting.');
@@ -178,6 +196,13 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(!part)throw Error('Mixed text segment is not editable.');
      const child=n.children[segment],leading=part.value.match(/^\s*/)[0],trailing=part.value.match(/\s*$/)[0];
      patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
+   } else if(kind==='responsive-style'){
+     const o=n.openingElement;
+     if(!/^[a-z]/.test(o.name.name)||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Responsive edits require a host JSX element without spread props.');
+     const a=attribute(o,'className'),literal=stringValue(a);
+     if(a&&!literal)throw Error('Responsive edits require a literal className.');
+     const classes=responsiveClass(literal?.value??'',key,value,scope,tailwind),replacement='className={'+JSON.stringify(classes)+'}';
+     if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
    } else if(kind==='prop'){
      const o=n.openingElement,tag=o.name.name,custom=/^[A-Z]/.test(tag),a=attribute(o,key);
      if(typeof key!=='string'||! /^[a-zA-Z][\w-]*$/.test(key)||/^on/i.test(key)||['key','ref','href','target','rel','style','dangerouslySetInnerHTML','children'].includes(key)||(!custom&&!['className','id','title','aria-label','disabled'].includes(key))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Unsupported or dynamic JSX property.');
@@ -242,4 +267,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,responsiveClass,responsiveValues};

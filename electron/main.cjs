@@ -32,7 +32,8 @@ async function list(dir=root,prefix=''){
  }return out.slice(0,1000);
 }
 async function recents(){try{const data=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'recent-projects.json'),'utf8'));return Array.isArray(data)?data.filter(x=>typeof x==='string').slice(0,12):[];}catch{return [];}}
-async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);preview?.stop();terminal?.stop();root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files};}
+async function tailwindMajor(folder){try{const pkg=JSON.parse(await fs.readFile(path.join(folder,'package.json'),'utf8'));const value=pkg.devDependencies?.tailwindcss??pkg.dependencies?.tailwindcss;const match=typeof value==='string'&&value.match(/^[~^]?([34])(?:\\.|$)/);return match?Number(match[1]):null;}catch{return null;}}
+async function activateProject(folder){const actual=await fs.realpath(folder);const files=await list(actual);preview?.stop();terminal?.stop();root=actual;const previous=await recents();try{await fs.writeFile(path.join(app.getPath('userData'),'recent-projects.json'),JSON.stringify([root,...previous.filter(x=>x!==root)].slice(0,12)));}catch{}return {root,files,tailwind:await tailwindMajor(root)};}
 function analyze(source,rel){let result={revision:engine.hash(source),nodes:[]};if(/\.(tsx|jsx|js)$/.test(rel)){try{result=engine.inspect(source);}catch(e){result.error=e.message;}}return {source,...result};}
 function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');return serial(()=>fn(...args));});}
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
@@ -112,7 +113,7 @@ app.whenReady().then(()=>{
  handle('project:definition',async({rel,id,revision})=>{const file=await resolveFile(rel),source=await fs.readFile(file,'utf8');if(engine.hash(source)!==revision)throw Error('Source changed on disk; reload first.');const node=engine.inspect(source).nodes.find(n=>n.id===id);if(!node?.reference)throw Error('No static component definition.');return resolveComponent(root,file,node.reference);});
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});
- handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
+ handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style')operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
  const dev=process.env.STUDIO_DEV==='1';
  if(dev)win.loadURL('http://127.0.0.1:5173');else win.loadFile(path.join(__dirname,'../dist/index.html'));
 });
