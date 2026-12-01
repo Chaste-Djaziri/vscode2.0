@@ -79,7 +79,7 @@ app.whenReady().then(()=>{
   const source=await fs.readFile(await resolveFile(options.file),'utf8');
   const data=descriptors(source);
   if(data.revision!==options.revision){preview.setDesign(null);throw Error('Source changed on disk; reload the file before designing.');}
-  preview.setDesign({file:options.file,revision:data.revision,nodes:data.nodes,selected:typeof options.selected==='string'?options.selected:''});return data.nodes.length;
+  preview.setDesign({file:options.file,revision:data.revision,nodes:data.nodes,dragMode:options.dragMode==='free'?'free':'reorder',selected:typeof options.selected==='string'?options.selected:''});return data.nodes.length;
  });
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  win.webContents.on('will-navigate',e=>e.preventDefault());

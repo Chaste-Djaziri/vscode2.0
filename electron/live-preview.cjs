@@ -77,7 +77,7 @@ class LivePreview{
   wc.loadURL(run.origin).catch(e=>{if(this.current===run&&!wc.isDestroyed())this.send('error',{message:'Could not load preview: '+e.message,logs:run.logs});});
  }
  setDesign(config){
-  const same=config&&this.design&&config.file===this.design.file&&config.revision===this.design.revision;
+  const same=config&&this.design&&config.file===this.design.file&&config.revision===this.design.revision&&config.dragMode===this.design.dragMode;
   if(!same)this.designVersion++;
   this.design=config?{...config,enabled:true,version:this.designVersion}:null;
   if(this.current?.view)void this.designTick(this.current);
@@ -96,7 +96,7 @@ class LivePreview{
    const ids=new Set(config.nodes.map(n=>n.id));
    for(const event of events.slice(0,20)){
     if(!event||event.version!==config.version)continue;
-    if(event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&(['row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable'].includes(event.kind)){
+    if(event.kind==='move'&&config.dragMode==='free'&&config.nodes.some(n=>n.id===event.id&&n.canMove&&n.parentId===event.parentId)&&ids.has(event.parentId)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768)||event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&(['row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable','move-unavailable'].includes(event.kind)){
      this.emitDesign({...event,file:config.file,revision:config.revision});
     }
    }
