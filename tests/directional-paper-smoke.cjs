@@ -35,6 +35,12 @@ async function until(fn,label,timeout=12000){
  await until(()=>live.executeJavaScript('!!document.querySelector("main")').catch(()=>false),'hero rendered');
  await paint('Add section below');
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>String(n.attributes['data-studio-paper']).startsWith('section-')).length===1,'first down section');
+ await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&!!document.querySelector("[data-paper-panel=original]")'),'first down section independently focused');
+ const firstDown=await js('(()=>{const a=document.querySelector(".paper-active-board .live-frame").getBoundingClientRect();const b=document.querySelector("[data-paper-panel=original] .paper-passive-frame").getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON()}})()');
+ assert.ok(Math.abs(firstDown.a.top-firstDown.b.bottom)<2&&Math.abs(firstDown.a.left-firstDown.b.left)<2&&Math.abs(firstDown.a.height-firstDown.b.height)<2&&Math.abs(firstDown.a.width-firstDown.b.width)<2,'first down section extends Home edge to edge at equal size');
+ await paint('Focus Home');
+ await until(()=>js('!document.querySelector(".artboard-add-section")&&!document.querySelector(".paper-side-right")'),'vertical path cannot branch from Home');
+ await paint('Focus Section 2');
  await paint('Add section below');
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>String(n.attributes['data-studio-paper']).startsWith('section-')).length===2,'second down section');
  console.log('scroll path: start');

@@ -388,12 +388,14 @@ async function until(fn,label,timeout=12000){
  await mouse('mousePressed',devPoint.x,devPoint.y);await mouse('mouseReleased',devPoint.x,devPoint.y);live.debugger.detach();
  await until(()=>js('document.querySelector(".dev-measurements")?.textContent.includes("Rendered box")'),'developer box metrics');
  assert.equal(await js('document.querySelector(".inspector-tabs button:nth-child(2)").getAttribute("aria-selected")'),'true');
- const heroBefore=await live.executeJavaScript('JSON.stringify(Array.from(document.querySelector("main").children).map(n=>n.getBoundingClientRect().toJSON()))');
+ const heroLayout="(()=>{const main=document.querySelector(\"main\"),origin=main.getBoundingClientRect();return Array.from(main.children).map(n=>{const r=n.getBoundingClientRect();return [r.x-origin.x,r.y-origin.y,r.width,r.height]})})()";
+ const heroBefore=await live.executeJavaScript(heroLayout);
  await paint('Add section below');
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='100vh'),'new section persisted');
  await until(()=>live.executeJavaScript('!!document.querySelector("[data-studio-paper=page] > section[data-studio-paper^=section-]")').catch(()=>false),'new section rendered');
- await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>=1220'),'artboard extended after section insertion');
- assert.equal(await live.executeJavaScript('JSON.stringify(Array.from(document.querySelector("main").children).map(n=>n.getBoundingClientRect().toJSON()))'),heroBefore,'adding a section preserves hero layout');
+ await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&!!document.querySelector("[data-paper-panel=original]")'),'vertical section extended and focused');
+ const originalPanel=await until(async()=>{try{const id=await js('document.querySelector("[data-paper-panel=original] webview").getWebContentsId()');const guest=webContents.fromId(id);return guest&&await guest.executeJavaScript('document.querySelector("main")?.getBoundingClientRect().width>0')?guest:null;}catch{return null;}},'Home remains visible in independent preview');
+ await until(async()=>{const after=await originalPanel.executeJavaScript(heroLayout);return after.length===heroBefore.length&&after.every((r,i)=>r.every((v,k)=>Math.abs(v-heroBefore[i][k])<1.1));},'adding a section preserves hero layout');
  await paint('Fit to workspace');
  await paint('Zoom out');await paint('Zoom out');
  await js('document.querySelector("[aria-label=\\"Frame tools\\"]").click()');
@@ -415,7 +417,7 @@ async function until(fn,label,timeout=12000){
  await js('document.querySelector(".recent-item").click()');
  await until(()=>js('!!document.querySelector(".live-primary")'),'workspace reopened');
  await js('document.querySelector(".live-primary").click()');
- await until(()=>js('parseInt(document.querySelector(".dock-dimensions")?.textContent.split("×")[1])>1220'),'saved paper height restored after reopening');
+ await until(()=>js('document.querySelector(".paper-path-steps")?.children.length===3&&document.querySelectorAll(".paper-passive-board").length===2'),'saved vertical section canvas restored after reopening');
  assert.equal(await fs.readFile(sourceFile,'utf8'),savedSource);
  console.log('PASS: real workspace shell, rich text alignment, image selection/crop/resize/move/import, and responsive previews');
  win.close();app.exit(0);
