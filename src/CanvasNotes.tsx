@@ -1,0 +1,14 @@
+// src/CanvasNotes.tsx
+import {useState} from 'react';
+import {MessageCircle,StickyNote,X,Trash2} from 'lucide-react';
+type Anchor={file:string;tag:string;line:number;width?:string;height?:string};
+type Note={id:string;route:string;type:'comment'|'annotation';anchor:Anchor;text:string};
+const storageKey=(root:string)=>'studio.canvas-notes.v1:'+root;
+function load(root:string):Note[]{try{const data=JSON.parse(localStorage.getItem(storageKey(root))??'[]');return Array.isArray(data)?data.filter(n=>n&&typeof n.id==='string'&&typeof n.route==='string'&&['comment','annotation'].includes(n.type)&&typeof n.text==='string'&&typeof n.anchor?.file==='string'&&typeof n.anchor?.tag==='string'&&Number.isInteger(n.anchor?.line)).slice(0,100):[];}catch{return [];}}
+export default function CanvasNotes({root,route,mode,anchor,onClose}:{root:string;route:string;mode:'comment'|'annotation';anchor?:Anchor;onClose:()=>void}){
+ const [notes,setNotes]=useState(()=>load(root)),[draft,setDraft]=useState(''),[error,setError]=useState('');
+ const visible=notes.filter(n=>n.route===route);
+ function save(next:Note[]){try{localStorage.setItem(storageKey(root),JSON.stringify(next));setNotes(next);setError('');return true;}catch{setError('Could not save local notes.');return false;}}
+ function add(){if(!anchor||!draft.trim()||notes.length>=100)return;const next=[...notes,{id:crypto.randomUUID(),route,type:mode,anchor,text:draft.trim().slice(0,1000)}];if(save(next))setDraft('');}
+ return <div className="canvas-notes" aria-label="Canvas notes"><div className="canvas-aux-header"><strong>{mode==='comment'?'Comments':'Annotations'}</strong><small>Local to this Mac · {visible.length}</small><button title="Close notes" onClick={onClose}><X size={14}/></button></div><div className="canvas-note-anchor">{anchor?<><span>{anchor.tag} · {anchor.file}:{anchor.line}</span>{mode==='annotation'&&anchor.width&&<small>{anchor.width} × {anchor.height}</small>}</>:<span>Select a rendered component.</span>}</div><form onSubmit={e=>{e.preventDefault();add();}}><input aria-label="Note text" placeholder={mode==='comment'?'Write a comment…':'Write an annotation…'} maxLength={1000} value={draft} onChange={e=>setDraft(e.target.value)}/><button disabled={!anchor||!draft.trim()||notes.length>=100}>Add note</button></form>{visible.length>0&&<div className="canvas-note-list">{visible.map(n=><div key={n.id}>{n.type==='comment'?<MessageCircle size={14}/>:<StickyNote size={14}/>}<div><span>{n.text}</span><small>{n.anchor.file}:{n.anchor.line} · {n.anchor.tag}{n.type==='annotation'&&n.anchor.width?' · '+n.anchor.width+' × '+n.anchor.height:''}</small></div><button title="Delete note" onClick={()=>save(notes.filter(v=>v.id!==n.id))}><Trash2 size={13}/></button></div>)}</div>}{error&&<small role="alert">{error}</small>}</div>;
+}
