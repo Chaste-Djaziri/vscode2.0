@@ -26,3 +26,15 @@
 .paper-path{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;max-width:calc(100% - 24px);width:max-content;background:#17191f;border:1px solid #373b46;border-radius:8px;padding:8px 10px;box-shadow:0 6px 20px #0005;font-size:11px;color:#a6a8b2;pointer-events:auto}
 .paper-path-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:6px}.paper-path-heading strong{color:#e1e4eb;font-weight:600}.paper-path-heading span{font-size:10px}
 .paper-path-steps{display:flex;align-items:center;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:3px}.paper-path-step{display:flex;align-items:center;gap:6px;flex-shrink:0;color:#a9bbff}.paper-path-step button{white-space:nowrap;font-size:11px;padding:5px 8px}.paper-path-step button.active{background:#343b51;color:#b5c5ff;border-color:#596b94}.paper-path small{display:block;color:#a0a4b0;font-size:10px;margin-top:3px}
+
+/* A directional drawing contains actual device-sized previews, not a scrolled slideshow. */
+.paper-normal-board,.paper-active-board,.paper-passive-board{display:flex;flex-direction:column;gap:8px;position:relative;flex:none}
+.paper-passive-board{position:absolute}
+.paper-passive-frame{position:relative;overflow:hidden;background:#fff;box-shadow:0 12px 48px #0007}
+.paper-passive-guest{pointer-events:none}
+.paper-focus-surface{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer}
+.paper-focus-surface:hover{background:transparent;outline:1px solid #a9bbff;outline-offset:-1px}
+.directional-paper-board .paper-active-board{z-index:3}
+.directional-paper-board .paper-side-left{left:-36px}
+.directional-paper-board .paper-side-right{right:-36px}
+.canvas-hand .paper-focus-surface{cursor:grab;pointer-events:none}
