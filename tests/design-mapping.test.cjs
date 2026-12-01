@@ -19,3 +19,11 @@ test('snapping aligns centers and edges, clamps the entire element, and can be d
  const sibling={left:90,right:130,top:60,bottom:80};
  assert.equal(snapPosition(rect,bounds,[sibling],27,29).guideX,90);
 });
+
+test('image crop panning is based on actual cover overflow and stays within the frame',()=>{
+ const {cropPosition}=require('../electron/design-runtime.cjs');
+ const frame={width:100,height:100},natural={width:400,height:200},position={x:50,y:50};
+ assert.deepEqual(cropPosition(frame,natural,position,20,20),{x:30,y:50});
+ assert.deepEqual(cropPosition(frame,natural,position,-200,20),{x:100,y:50});
+ assert.deepEqual(cropPosition(frame,{width:100,height:400},position,0,90),{x:50,y:20});
+});
