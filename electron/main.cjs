@@ -67,6 +67,7 @@ app.whenReady().then(()=>{
  });
  handle('preview:start',async()=>{if(!root)throw Error('Open a project first.');try{return await preview.start(root);}catch(e){preview.send('error',{message:e.message});throw e;}});
  handle('preview:stop',()=>preview.stop());
+ handle('preview:metrics',()=>preview.metrics());
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:comparison',rects=>preview.setComparison(rects));
  handle('preview:show',visible=>preview.show(visible));

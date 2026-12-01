@@ -124,6 +124,7 @@ class LivePreview{
   }
   rects.forEach((r,i)=>{const view=this.comparison[i].view,x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));if(!width||!height){view.setVisible(false);return;}view.setBounds({x,y,width,height});this.comparison[i].zoom=Math.max(.05,Math.min(1,width/r.viewport));view.webContents.setZoomFactor(this.comparison[i].zoom);view.setVisible(true);});
  }
+ async metrics(){const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)throw Error('Preview is not ready.');const height=await wc.executeJavaScriptInIsolatedWorld(1002,[{code:'Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0,innerHeight)'}]);if(!Number.isFinite(height)||height<1)throw Error('Could not measure the page.');return {height};}
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;
   this.bounds=rect;this.applyBounds();
@@ -135,7 +136,7 @@ class LivePreview{
   const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
   if(!width||!height){view.setVisible(false);return;}
   view.setBounds({x,y,width,height});
-  const zoom=Math.max(.05,Math.min(1,width/Math.max(1,r.viewport)));
+  const zoom=Math.max(.005,Math.min(1,width/Math.max(1,r.viewport)));
   if(Math.abs(view.webContents.getZoomFactor()-zoom)>0.00001)view.webContents.setZoomFactor(zoom);
   view.setVisible(this.current.pageReady===true);
  }
