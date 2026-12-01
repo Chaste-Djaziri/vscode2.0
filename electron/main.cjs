@@ -126,6 +126,22 @@ app.whenReady().then(()=>{
   try{const source=engine.edit(old,{revision,id,kind:'image-source',value:asset.url});await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
+ handle('project:appearance-image',async({rel,id,revision,scope,styles})=>{
+  const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
+  const placeholder='__STUDIO_IMAGE_ASSET__';
+  const keys=['backgroundImage','borderImageSource'];
+  if(!styles||typeof styles!=='object'||Array.isArray(styles)||!keys.some(k=>typeof styles[k]==='string'&&styles[k].includes(placeholder))||Object.entries(styles).some(([k,v])=>typeof v!=='string'||(!keys.includes(k)&&v.includes(placeholder))))throw Error('Choose an image fill or stroke.');
+  const tailwind=scope?await tailwindMajor(root):undefined;
+  const operation=url=>({revision,id,kind:'style-group',scope,tailwind,styles:Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,v.replaceAll(placeholder,url)]))});
+  engine.edit(old,operation('/images/validation.png'));
+  const picked=await dialog.showOpenDialog(win,{title:'Choose appearance image',properties:['openFile'],filters:[{name:'Images',extensions:['png','jpg','jpeg','gif','webp','avif']}]});
+  if(picked.canceled||!picked.filePaths[0])return null;
+  const chosen=picked.filePaths[0],bytes=await readChosenImage(chosen);
+  if(root!==activeRoot||await fs.readFile(file,'utf8')!==old)throw Error('Source changed while choosing the image.');
+  const asset=await importImage(activeRoot,path.basename(chosen),bytes);
+  try{const source=engine.edit(old,operation(asset.url));await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
+  catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
+ });
  handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.scope)operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
  const dev=process.env.STUDIO_DEV==='1';
  if(dev)win.loadURL('http://127.0.0.1:5173');else win.loadFile(path.join(__dirname,'../dist/index.html'));
