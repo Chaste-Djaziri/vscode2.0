@@ -217,6 +217,28 @@ async function until(fn,label,timeout=12000){
  await until(()=>live.executeJavaScript('innerHeight>=2300').catch(()=>false),'full page fits vertically');
  await paint('Full page overview');
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'normal viewport restored');
+ // Wheel movement in both the editor paper and embedded page moves the artboard
+ // on both axes, independently of selection or toolbar position.
+ const dockRect=await js('JSON.stringify(document.querySelector(".canvas-dock").getBoundingClientRect().toJSON())');
+ const toolRect=await js('JSON.stringify(document.querySelector(".canvas-tool-bar").getBoundingClientRect().toJSON())');
+ const baseRect=await js('document.querySelector(".live-frame").getBoundingClientRect().toJSON()');
+ wc.debugger.attach('1.3');
+ const stagePoint=await js('(()=>{const r=document.querySelector(".canvas-stage").getBoundingClientRect();return {x:r.left+8,y:r.top+8}})()');
+ await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type:'mouseWheel',...stagePoint,deltaX:90,deltaY:75});
+ await until(()=>js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect();return r.x<'+(baseRect.x-50)+'&&r.y<'+(baseRect.y-40)+'})()'),'paper scroll moves both axes');
+ await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type:'mouseWheel',...stagePoint,deltaX:-90,deltaY:-75});
+ await until(()=>js('Math.abs(document.querySelector(".live-frame").getBoundingClientRect().x-'+baseRect.x+')<4'),'paper scroll reverses direction');
+ wc.debugger.detach();
+ live.debugger.attach('1.3');
+ await live.debugger.sendCommand('Input.dispatchMouseEvent',{type:'mouseWheel',x:200,y:200,deltaX:100,deltaY:100});
+ await until(()=>js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect();return r.x<'+(baseRect.x-15)+'&&r.y<'+(baseRect.y-15)+'})()'),'wheel over live website pans paper');
+ live.debugger.detach();
+ assert.equal(await js('JSON.stringify(document.querySelector(".canvas-dock").getBoundingClientRect().toJSON())'),dockRect);
+ assert.equal(await js('JSON.stringify(document.querySelector(".canvas-tool-bar").getBoundingClientRect().toJSON())'),toolRect);
+ await paint('Zoom in');await paint('Zoom in');
+ assert.equal(await js('(()=>{const r=document.querySelector(".canvas-tool-bar").getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest(".canvas-tool-bar")})()'),true,'tool dock remains above enlarged guest');
+ assert.equal(await js('(()=>{const r=document.querySelector(".canvas-dock").getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest(".canvas-dock")})()'),true,'viewport dock remains above enlarged guest');
+ await paint('Fit to workspace');
  const beforeMenu=await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
@@ -247,12 +269,15 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('Math.abs(document.querySelector("webview.canvas-guest").getBoundingClientRect().x-'+(startBoard.x+36)+')<3'),'embedded guest follows artboard');
  await paint('Fit to workspace');
  await until(()=>js('document.querySelector(".canvas-board").style.transform==="translate(0px, 0px)"'),'fit resets pan');
+ await live.executeJavaScript('void (document.querySelector("main").style.minHeight="100vh")');
+ const originalLayout=await live.executeJavaScript('JSON.stringify(document.querySelector("main").getBoundingClientRect().toJSON())');
  const heightStart=await js('(()=>{const h=document.querySelector(".artboard-height-handle").getBoundingClientRect(),r=document.querySelector(".live-frame").getBoundingClientRect();return {x:h.x+h.width/2,y:h.y+h.height/2,top:r.top,height:r.height,width:r.width}})()');
  wc.debugger.attach('1.3');
  for(const [type,x,y,buttons] of [['mousePressed',heightStart.x,heightStart.y,1],['mouseMoved',heightStart.x,heightStart.y+70,1],['mouseReleased',heightStart.x,heightStart.y+70,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
  wc.debugger.detach();
  await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>950'),'artboard height extended');
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20&&Math.abs(innerWidth-1440)<15').catch(()=>false),'frame extension preserves real device viewport');
+ assert.equal(await live.executeJavaScript('JSON.stringify(document.querySelector("main").getBoundingClientRect().toJSON())'),originalLayout,'resizing paper preserves viewport-relative content');
  assert.equal(await js('getComputedStyle(document.querySelector(".canvas-stage")).overflow'),'hidden');
  assert.ok(await js('document.querySelector(".live-frame").getBoundingClientRect().height>document.querySelector(".canvas-guest-clip").getBoundingClientRect().height'),'extra blank paper below device viewport');
  assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');

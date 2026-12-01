@@ -74,6 +74,7 @@ app.whenReady().then(()=>{
  handle('preview:cover',open=>preview.cover(open===true));
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:comparison',rects=>preview.setComparison(rects));
+ handle('preview:paper',enabled=>preview.paper(enabled===true));
  handle('preview:show',visible=>preview.show(visible));
  handle('preview:reload',()=>preview.reload());
  handle('preview:navigate',route=>preview.navigate(route));
