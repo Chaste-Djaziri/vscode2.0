@@ -18,7 +18,7 @@ async function until(fn,label,timeout=12000){
  await fs.symlink(path.join(__dirname,'../node_modules'),path.join(root,'node_modules'),'dir');
  await fs.writeFile(path.join(root,'index.html'),'<html><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
  await fs.writeFile(path.join(root,'src/main.jsx'),'import React from "react";import {createRoot} from "react-dom/client";import App from "./App";createRoot(document.getElementById("root")).render(<App/>);');
- const sourceFile=path.join(root,'src/App.tsx');await fs.writeFile(path.join(root,'src/Card.tsx'),'import React from "react";export default function Card(){return <article>Local card</article>}');await fs.writeFile(sourceFile,'import React from "react";import Card from "./Card";export default function App(){return <main className="hero"><h1>Workspace fixture</h1><p>Editable words</p><a href="/about">Read more</a><Card/></main>}');
+ const sourceFile=path.join(root,'src/App.tsx');await fs.writeFile(path.join(root,'src/Card.tsx'),'import React from "react";export default function Card(){return <article>Local card</article>}');await fs.writeFile(sourceFile,'import React from "react";import Card from "./Card";export default function App(){return <main className="hero"><h1>Workspace <code>fixture</code></h1><p>Editable words</p><a href="/about">Read more</a><Card/></main>}');
  await fs.writeFile(path.join(data,'recent-projects.json'),JSON.stringify([root]));
  require('../electron/main.cjs');
  await app.whenReady();
@@ -47,6 +47,20 @@ async function until(fn,label,timeout=12000){
  const view=await until(()=>win.contentView.children.find(v=>v.webContents&&v.webContents!==wc&&v.webContents.getURL().startsWith('http://127.0.0.1:')),'native browser view',25000);
  await until(()=>view.webContents.executeJavaScript('document.body?.textContent?.includes("Workspace fixture")').catch(()=>false),'rendered Vite website',20000);
  await until(()=>js('!!document.querySelector(".canvas-dock")&&document.querySelector(".live-frame").getBoundingClientRect().width>100'),'framed artboard');
+ // Exercise rich-text editing through the real Electron IPC and Vite project.
+ const live=view.webContents;
+ await until(()=>live.executeJavaScriptInIsolatedWorld(1001,[{code:'!!globalThis.__studioDesign'}]).catch(()=>false),'design runtime');
+ live.debugger.attach('1.3');
+ const point=await live.executeJavaScript('(()=>{const r=document.querySelector("h1 code").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+ for(const count of [1,2])for(const type of ['mousePressed','mouseReleased'])await live.debugger.sendCommand('Input.dispatchMouseEvent',{type,...point,button:'left',buttons:type==='mousePressed'?1:0,clickCount:count});
+ await until(()=>live.executeJavaScript('document.querySelector("h1").getAttribute("contenteditable")==="plaintext-only"'),'whole heading selected for editing');
+ await live.executeJavaScript('(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector("h1 code"));const s=getSelection();s.removeAllRanges();s.addRange(r)})()');
+ await live.debugger.sendCommand('Input.insertText',{text:'studio'});
+ await live.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ await live.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('<code>{"studio"}</code>'),'rich text saved via real IPC');
+ await until(()=>live.executeJavaScript('document.querySelector("h1")?.textContent==="Workspace studio"&&document.querySelector("h1 code")?.textContent==="studio"&&!document.querySelector("h1").hasAttribute("contenteditable")').catch(()=>false),'Vite renders updated rich text',20000);
+ live.debugger.detach();
  await js('document.querySelector(".dock-devices button:nth-child(3)").click()');
  await until(()=>view.webContents.executeJavaScript('Math.abs(innerWidth-390)<12').catch(()=>false),'mobile viewport');
  await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');

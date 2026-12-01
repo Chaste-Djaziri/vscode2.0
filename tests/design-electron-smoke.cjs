@@ -123,6 +123,34 @@ app.whenReady().then(async()=>{
   await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   const whole=(await mixUpdate()).find(e=>e.kind==='rich-text-edit');assert.ok(whole);assert.equal(whole.runs.length,1);assert.deepEqual(whole.runs[0].marks,[]);
   assert.doesNotMatch(edit(mixed,{...whole,kind:'rich-text',revision:mix.revision}),/<code>/);
+  // A normal click on an inline run selects its parent text block; Option
+  // click selects only the inline node, for source-specific properties.
+  const groups='const A=()=> <main className="container"><h1 className="headline">A <code>special</code> word</h1><p>Other text</p></main>';
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<style>body{margin:0}.container{width:700px;height:400px}.headline{width:240px;margin:0}</style><main class="container"><h1 class="headline">A <code>special</code> word</h1><p>Other text</p></main>'));
+  const gd=descriptors(groups),gc={enabled:true,version:6,dragMode:'free',selected:'',...gd},gu=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(gc)}]);
+  await gu();
+  const gp=await wc.executeJavaScript('(()=>{const r=document.querySelector("code").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+  await input('mousePressed',gp.x,gp.y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',gp.x,gp.y,{button:'left',buttons:0,clickCount:1});
+  assert.equal((await gu()).find(e=>e.kind==='select').id,gd.nodes[1].id);
+  await input('mousePressed',gp.x,gp.y,{button:'left',buttons:1,clickCount:1,modifiers:1});await input('mouseReleased',gp.x,gp.y,{button:'left',buttons:0,clickCount:1,modifiers:1});
+  assert.equal((await gu()).find(e=>e.kind==='select').id,gd.nodes[2].id);
+  await input('mousePressed',gp.x,gp.y,{button:'left',buttons:1,clickCount:1});await input('mouseMoved',gp.x+50,gp.y+80,{button:'left',buttons:1});await input('mouseReleased',gp.x+50,gp.y+80,{button:'left',buttons:0,clickCount:1});
+  assert.equal((await gu()).find(e=>e.kind==='move').id,gd.nodes[1].id);
+  for(const count of [1,2]){await input('mousePressed',gp.x,gp.y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',gp.x,gp.y,{button:'left',buttons:0,clickCount:count});}
+  await gu();
+  await wc.executeJavaScript('(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector("h1 code"));const s=getSelection();s.removeAllRanges();s.addRange(r)})()');
+  const controls=await wc.debugger.sendCommand('DOM.getDocument',{depth:-1,pierce:true});
+  function titled(n,title){const a=n.attributes??[];if(n.nodeName==='BUTTON'&&a[a.indexOf('title')+1]===title)return n;for(const c of [...(n.children??[]),...(n.shadowRoots??[])]){const result=titled(c,title);if(result)return result;}}
+  const linkControl=titled(controls.root,'Link selected text');assert.ok(linkControl);
+  const linkBox=await wc.debugger.sendCommand('DOM.getBoxModel',{nodeId:linkControl.nodeId});const lq=linkBox.model.border,lx=(lq[0]+lq[4])/2,ly=(lq[1]+lq[5])/2;
+  await input('mousePressed',lx,ly,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',lx,ly,{button:'left',buttons:0,clickCount:1});
+  await wc.debugger.sendCommand('Input.insertText',{text:'/special'});
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1 code a")?.getAttribute("href")'),'/special');
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  const action=(await gu()).find(e=>e.kind==='rich-text-edit');assert.ok(action);
+  const actionSource=edit(groups,{...action,kind:'rich-text',revision:gd.revision});assert.match(actionSource,/<code><a href=\{"\/special"\}>/);
+  assert.match(actionSource,/<p>Other text<\/p>/);
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}
