@@ -189,3 +189,15 @@ test('free drawing creates a uniquely mapped responsive positioned JSX element',
  const moved=edit(next,{revision:data.revision,id:drawn.id,kind:'move',parentId:data.nodes[0].id,x:40,y:20});assert.equal(inspect(moved).nodes.find(n=>n.attributes['data-studio-drawn']).style.position,'absolute');
  assert.throws(()=>edit(source,{revision:doc.revision,id:doc.nodes[0].id,kind:'insert',value:'rectangle',drawBox:{...box,x:490}}));
 });
+
+test('page paper preserves hero JSX and persists sibling sections and blank space',()=>{
+ const source='const App=()=> <div className="flex flex-1"><main className="min-h-screen flex flex-col justify-between"><h1>Keep this</h1></main></div>';
+ const extend=(s,value,height)=>{const d=inspect(s);return edit(s,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value,height});};
+ const withSpace=extend(source,'space',420),d=inspect(withSpace),page=d.nodes[0],original=d.nodes.find(n=>n.attributes['data-studio-paper']==='original'),space=d.nodes.find(n=>n.attributes['data-studio-paper']==='space');
+ assert.equal(original.parentId,page.id);assert.equal(space.parentId,page.id);assert.equal(space.style.minHeight,'420px');assert.equal(space.style.backgroundColor,'#ffffff');assert.ok(withSpace.includes(source.slice(source.indexOf('<div'))));
+ const added=extend(withSpace,'append',320),a=inspect(added);assert.equal(a.nodes.find(n=>n.attributes['data-studio-paper']==='space').style.minHeight,'100px');assert.equal(a.nodes.find(n=>String(n.attributes['data-studio-paper']).startsWith('section-')).parentId,a.nodes[0].id);
+ const reset=extend(added,'space',0);assert.ok(!inspect(reset).nodes.some(n=>n.attributes['data-studio-paper']==='space'));assert.ok(inspect(reset).nodes.some(n=>String(n.attributes['data-studio-paper']).startsWith('section-')));
+ const legacy='<section style={{width: "100%", maxWidth: "100%", minHeight: "320px", flexShrink: 0, boxSizing: "border-box", padding: "48px 24px"}}><h2>Edited section</h2></section>';
+ const old=source.replace('</main>',legacy+'</main>'),fixed=extend(old,'repair');const f=inspect(fixed);assert.equal(f.nodes.find(n=>n.attributes['data-studio-paper']==='section-legacy-0').parentId,f.nodes[0].id);assert.match(fixed,/Edited section/);assert.ok(fixed.includes(source.slice(source.indexOf('<div'))));
+ assert.throws(()=>extend(source,'space',9000));
+});

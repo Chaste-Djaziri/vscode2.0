@@ -260,7 +260,53 @@ function placeDrawnTemplate(template,box,uid){
  else template=template.replace(/^<([a-z][a-z0-9-]*)/,'<$1 style={{'+properties+', maxWidth: "100%"}}');
  return template.replace(/^<([a-z][a-z0-9-]*)/,'<$1 data-studio-drawn="'+uid+'"');
 }
+// Page-level edits must not insert into an existing hero's flex/grid children.
+function pagePaper(source,{revision,id,value,height}){
+ if(hash(source)!==revision)throw Error('Source changed; reload before extending the page.');
+ if(!['append','space','repair'].includes(value)||value!=='repair'&&(!Number.isInteger(height)||height<0||height>8192||value==='append'&&height<120))throw Error('Invalid page extension.');
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
+ const marker=n=>stringValue(attribute(n.openingElement,'data-studio-paper'))?.value;
+ const elements=n=>n.children.filter(c=>c.type==='JSXElement');
+ const plain=n=>n.children.every(c=>c.type==='JSXText'&&!c.value.trim());
+ const section=(name,h)=>'<section data-studio-paper="'+name+'" style={{width: "100%", minHeight: "'+h+'px", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
+ let root;
+ traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(p.findParent(q=>q.isJSXElement()||q.isJSXFragment()))throw Error('Select the page root.');root=p.node;p.stop();}}});
+ if(!root||!['main','div','section','article'].includes(root.openingElement.name.name)||!root.closingElement)throw Error('Choose a supported page root.');
+ let result;
+ if(marker(root)==='page'){
+  const children=elements(root),original=children.filter(n=>marker(n)==='original'),spaces=children.filter(n=>marker(n)==='space');
+  if(original.length!==1||spaces.length>1||spaces.length&&children.at(-1)!==spaces[0])throw Error('The managed page structure was changed; edit it in Code.');
+  const space=spaces[0];
+  if(space&&!plain(space))throw Error('Blank extension contains content; use Code or the Inspector to resize it.');
+  const old=space?Number(inspect(source).nodes.find(n=>n.id===String(space.start))?.style.minHeight?.replace?.('px','')):0;
+  if(!Number.isFinite(old)||old<0)throw Error('Blank extension height is not a static pixel value.');
+  if(value==='repair')return source;
+  const blank=value==='space'?height:Math.max(0,old-height);
+  const added=value==='append'?section('section-'+hash(source).slice(0,12),height):'';
+  const insert=[added,blank?section('space',blank):''].filter(Boolean).join('\n');
+  const start=space?.start??root.closingElement.start,end=space?.end??start;
+  result=source.slice(0,start)+(insert?'\n'+insert+'\n':'')+source.slice(end);
+ }else{
+  // Recover the old editor's recognizable section template without touching
+  // unrelated hand-authored children. Preserve its content verbatim.
+  const info=inspect(source),legacy=[];
+  const oldParent=root.openingElement.name.name==='main'?root:elements(root).find(n=>n.openingElement.name.name==='main')??root;
+  for(const n of elements(oldParent)){
+   const v=info.nodes.find(v=>v.id===String(n.start)),s=v?.style??{};
+   if(n.openingElement.name.name==='section'&&!marker(n)&&s.width==='100%'&&s.maxWidth==='100%'&&s.flexShrink===0&&s.boxSizing==='border-box'&&s.padding==='48px 24px'&&typeof s.minHeight==='string'&&/^\d+px$/.test(s.minHeight))legacy.push(n);
+  }
+  if(value==='repair'&&!legacy.length||value==='space'&&height===0&&!legacy.length)return source;
+  let previous=source.slice(root.start,root.end);
+  for(const n of [...legacy].reverse())previous=previous.slice(0,n.start-root.start)+previous.slice(n.end-root.start);
+  const recovered=legacy.map((n,i)=>source.slice(n.start,n.end).replace(/^<section\b/,'<section data-studio-paper="section-legacy-'+i+'"'));
+  const added=value==='append'?section('section-'+hash(source).slice(0,12),height):value==='space'&&height?section('space',height):'';
+  const wrapped='<div data-studio-paper="page" style={{width: "100%", minWidth: 0, display: "block", flexShrink: 0}}>\n<div data-studio-paper="original" style={{width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column"}}>\n'+previous+'\n</div>\n'+[...recovered,added].filter(Boolean).join('\n')+'\n</div>';
+  result=source.slice(0,root.start)+wrapped+source.slice(root.end);
+ }
+ inspect(result);return result;
+}
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox}){
+ if(kind==='page-paper')return pagePaper(source,{revision,id,value,height});
  if(kind==='insert'&&drawBox){
   if(hash(source)!==revision||!drawKinds.has(value)||!validDrawBox(drawBox))throw Error('Invalid source-backed drawing.');
   if(drawBox.position==='static'){
