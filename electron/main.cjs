@@ -79,11 +79,14 @@ app.whenReady().then(()=>{
  handle('preview:reload',()=>preview.reload());
  handle('preview:navigate',route=>preview.navigate(route));
  handle('preview:browser',()=>shell.openExternal(preview.browserURL()));
+ let designRequest=0;
  handle('preview:design',async options=>{
+  const request=++designRequest,requestRoot=root;
   if(!options?.enabled){preview.setDesign(null);return 0;}
   if(typeof options.file!=='string'||! /\.(tsx|jsx|js)$/.test(options.file))throw Error('Select a JSX source file for Design mode.');
   explorer.mutable(options.file);
   const source=await fs.readFile(await resolveFile(options.file),'utf8');
+  if(request!==designRequest||root!==requestRoot)return 0;
   const data=descriptors(source);
   if(data.revision!==options.revision){preview.setDesign(null);throw Error('Source changed on disk; reload the file before designing.');}
   preview.setDesign({file:options.file,revision:data.revision,nodes:data.nodes,responsiveLayout:true,tool:['move','hand','scale','frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image','measure','pen','pencil','comment','annotation','motion','dev'].includes(options.tool)?options.tool:'move',viewport:[1440,768,390].includes(options.viewport)?options.viewport:undefined,scope:['desktop','tablet','mobile'].includes(options.scope)?options.scope:undefined,dragMode:options.dragMode==='free'?'free':'reorder',cropId:data.nodes.some(n=>n.id===options.cropId&&n.image)?options.cropId:null,lockImageRatio:options.lockImageRatio!==false,selected:typeof options.selected==='string'?options.selected:''});return data.nodes.length;
