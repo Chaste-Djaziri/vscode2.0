@@ -20,6 +20,57 @@ function literalText(n){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return {child:c,value:c.expression.value};
  return null;
 }
+// Static rich text is a sequence of text runs and source-owned inline wrappers.
+const inlineTextTags=new Set(['a','span','strong','b','em','i','u','s','del','ins','code','kbd','samp','mark','small','sub','sup','abbr','cite','q']);
+const richStyleKeys=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','color','backgroundColor'];
+function richText(p,source){
+ const root=p.node,tag=root.openingElement.name.name;
+ if(!/^(h[1-6]|p|div|span|a|button|label|li|blockquote|figcaption|strong|b|em|i|u|code|small|mark|sub|sup)$/.test(tag)||!root.closingElement||root.openingElement.attributes.some(a=>a.type==='JSXSpreadAttribute'))return null;
+ const wrappers=[],runs=[];
+ function walk(parent,marks){
+  for(const q of parent.get('children')){
+   const child=q.node,value=renderedText(child);
+   if(value!==null){if(value)runs.push({text:value,marks:[...marks]});continue;}
+   if(!q.isJSXElement()||!child.closingElement||child.openingElement.name.type!=='JSXIdentifier')return false;
+   const o=child.openingElement,name=isNextLink(q)?'a':o.name.name;
+   if(!inlineTextTags.has(name)||o.attributes.some(a=>a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier'||/^(on|key$|ref$|id$|dangerouslySetInnerHTML$|contentEditable$)/i.test(a.name.name)||a.value&&a.value.type!=='StringLiteral'&&!(a.value.type==='JSXExpressionContainer'&&(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)||a.name.name==='style'&&a.value.expression.type==='ObjectExpression'&&a.value.expression.properties.every(v=>v.type==='ObjectProperty'&&!v.computed&&v.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(v.value.type))))))return false;
+   const id=String(child.start);wrappers.push({id,tag:name,parents:[...marks],open:source.slice(o.start,o.end),close:source.slice(child.closingElement.start,child.closingElement.end)});
+   if(!walk(q,[...marks,id]))return false;
+  }
+  return true;
+ }
+ if(!walk(p,[])||!runs.length||runs.length>200||wrappers.length>100)return null;
+ const text=runs.map(r=>r.text).join('');if(!text.trim()||text.length>10000)return null;
+ return {runs,wrappers,text};
+}
+function validRichRuns(model,runs){
+ if(!model||!Array.isArray(runs)||runs.length>500)return false;
+ let size=0;const marks=new Map(model.wrappers.map(w=>[w.id,w]));
+ return runs.every(r=>{
+  if(!r||typeof r.text!=='string'||(size+=r.text.length)>10000||!Array.isArray(r.marks)||r.marks.length>20)return false;
+  if(!r.marks.every((id,i)=>marks.has(id)&&JSON.stringify(marks.get(id).parents)===JSON.stringify(r.marks.slice(0,i))))return false;
+  if(r.styles!==undefined&&(!r.styles||typeof r.styles!=='object'||Array.isArray(r.styles)||Object.entries(r.styles).some(([k,v])=>!richStyleKeys.includes(k)||typeof v!=='string'||v.length>300)))return false;
+  if(r.href!==undefined){try{validDestination(r.href);}catch{return false;}if(r.marks.some(id=>marks.get(id).tag==='a'))return false;}
+  return true;
+ });
+}
+function serializeRich(model,runs){
+ if(!validRichRuns(model,runs))throw Error('Invalid rich text changes.');
+ const wrappers=new Map(model.wrappers.map(w=>[w.id,w]));let out='',active=[];
+ for(const run of runs){
+  if(!run.text)continue;
+  let common=0;while(common<active.length&&common<run.marks.length&&active[common]===run.marks[common])common++;
+  for(let i=active.length-1;i>=common;i--)out+=wrappers.get(active[i]).close;
+  for(let i=common;i<run.marks.length;i++)out+=wrappers.get(run.marks[i]).open;
+  active=[...run.marks];
+  let content='{'+JSON.stringify(run.text)+'}';
+  if(Object.keys(run.styles??{}).length)content='<span style={{'+Object.entries(run.styles).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}>'+content+'</span>';
+  if(run.href)content='<a href={'+JSON.stringify(run.href)+'}>'+content+'</a>';
+  out+=content;
+ }
+ for(let i=active.length-1;i>=0;i--)out+=wrappers.get(active[i]).close;
+ return out||'{""}';
+}
 function attribute(o,name){return o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&a.name.name===name);}
 function stringValue(a){if(a?.value?.type==='StringLiteral')return a.value;if(a?.value?.type==='JSXExpressionContainer'&&a.value.expression.type==='StringLiteral')return a.value.expression;return null;}
 function imported(p,name,modules,exported){
@@ -101,14 +152,14 @@ function inspect(source){
    const n=p.node, o=n.openingElement;
    if(o.name.type!=='JSXIdentifier')return;
    const parent=p.findParent(q=>q.isJSXElement());
-   const text=literalText(n);
+   const text=literalText(n),rich=richText(p,source);
    const style=o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.name==='style');
    const staticStyle={};
    if(style?.value?.expression?.type==='ObjectExpression'){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -159,7 +210,7 @@ function canMove(p){
  const obj=a.value?.expression;
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs}){
  if(kind==='move'){
   if(hash(source)!==revision)throw Error('Source changed; reload before moving.');
   if(typeof parentId!=='string'||![x,y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768))throw Error('Invalid container-relative movement.');
@@ -190,7 +241,10 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  let patch;
  traverse(ast,{JSXElement(p){
    const n=p.node;if(String(n.start)!==id)return;
-   if(kind==='insert'){
+   if(kind==='rich-text'){
+     const model=richText(p,source);if(!model)throw Error('Dynamic or unsupported rich text is read-only.');
+     patch=[n.openingElement.end,n.closingElement.start,serializeRich(model,runs)];
+   } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
      let template=Object.hasOwn(templates,value)?templates[value]:null;
      if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
@@ -287,4 +341,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,canMove,responsiveClass,responsiveValues};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};

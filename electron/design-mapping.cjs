@@ -1,7 +1,7 @@
 // electron/design-mapping.cjs
 const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
-const {hash,literalText,isNextLink,textParts,canInsert,canMove}=require('./source-engine.cjs');
+const {hash,literalText,isNextLink,textParts,canInsert,canMove,richText}=require('./source-engine.cjs');
 function descriptors(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -18,9 +18,9 @@ function descriptors(source){
    const value=a.value?.type==='StringLiteral'?a.value.value:a.value?.type==='JSXExpressionContainer'&&a.value.expression.type==='StringLiteral'?a.value.expression.value:null;
    if(value!==null&&value.trim())attrs[name==='className'?'class':name]=value;
   }
-  const literal=literalText(n);const text=literal?.value.replace(/\s+/g,' ').trim()??null;
-  if(!Object.keys(attrs).length&&!text)return;
-  nodes.push({id:String(n.start),tag:nextLink?'a':o.name.name,attrs,text:text||null,editableText:literal?.value??null,canInsert:canInsert(n),canMove:canMove(p),textParts:textParts(n),parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
+  const rich=richText(p,source),literal=literalText(n);const text=literal?.value.replace(/\s+/g,' ').trim()??null;
+  if(!Object.keys(attrs).length&&!text&&!rich)return;
+  nodes.push({id:String(n.start),tag:nextLink?'a':o.name.name,attrs,text:text||null,editableText:literal?.value??null,richText:rich,canInsert:canInsert(n),canMove:canMove(p),textParts:textParts(n),parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
  }});
  return {revision:hash(source),nodes:nodes.slice(0,1000)};
 }

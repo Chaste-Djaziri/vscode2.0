@@ -47,3 +47,18 @@ test('free movement uses bounded numeric relative offsets and leaves parent and 
  for(const options of [{parentId:r.nodes[2].id,x:0,y:0},{parentId,x:Infinity,y:0},{parentId,x:0,y:50000}])assert.throws(()=>edit(source,{revision:r.revision,id,kind:'move',...options}));
  const dynamic='const A=()=> <main><p style={{left:offset}}>Move</p></main>',d=inspect(dynamic);assert.throws(()=>edit(dynamic,{revision:d.revision,id:d.nodes[1].id,parentId:d.nodes[0].id,kind:'move',x:1,y:2}));
 });
+
+test('rich text rewrites one block, retains inline JSX, and isolates selected formatting',()=>{
+ const s='const A=()=> <h1 className="title">Edit the <code>page.tsx</code> and <a href="/docs">docs</a>.</h1>';
+ const {descriptors}=require('../electron/design-mapping.cjs'),d=descriptors(s),n=d.nodes[0],model=n.richText;
+ assert.equal(model.text,'Edit the page.tsx and docs.');
+ const runs=model.runs.map(r=>r.text==='page.tsx'?{...r,styles:{color:'red'}}:r);
+ const changed=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs});
+ assert.match(changed,/<code><span style=\{\{color: "red"\}\}>/);assert.match(changed,/<a href="\/docs">/);
+ const plain=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[{text:'A new heading',marks:[]}]});
+ assert.match(plain,/<h1 className="title">\{"A new heading"\}<\/h1>/);assert.doesNotMatch(plain,/<code>|<a /);
+ const linked=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[{text:'Read ',marks:[]},{text:'more',marks:[],href:'/more'}]});
+ assert.match(linked,/<a href=\{"\/more"\}>/);
+ assert.throws(()=>edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[{text:'bad',marks:[],href:'javascript:alert(1)'}]}));
+ assert.equal(descriptors('const A=()=> <p className="p">Hello {name}</p>').nodes[0].richText,null);
+});
