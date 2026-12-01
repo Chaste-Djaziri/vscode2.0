@@ -7,8 +7,8 @@ export function FileIcon({name}:{name:string}){
  const [Icon,color]=n.endsWith('.tsx')||n.endsWith('.jsx')?[Atom,'#66c7e9']:n.endsWith('.ts')?[FileCode,'#659de8']: /\.(js|mjs|cjs)$/.test(n)?[FileCode,'#e5c76d']:/\.(css|scss|sass|less)$/.test(n)?[Braces,'#75b9df']:/\.(json|jsonc)$/.test(n)?[FileJson,'#d7c66e']:/\.(png|jpe?g|svg|webp|gif|ico|avif)$/.test(n)?[Image,'#ad91e2']:n.endsWith('.md')?[FileText,'#81a9e3']:n==='.gitignore'?[GitBranch,'#eb886d']:/\.(html|htm)$/.test(n)?[FileCode,'#e79168']:/config|\.ya?ml$/.test(n)?[Settings,'#a4a8ba']:[File,'#9b9fad'];
  return <Icon size={15} strokeWidth={1.7} style={{color,flexShrink:0}}/>;
 }
-type Props={root:string;activeFile:string;dirty:boolean;busy:boolean;onOpen:(path:string)=>void;onChanged:(oldPath:string,newPath:string|null)=>Promise<void>};
-export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChanged}:Props){
+type Props={refreshKey?:number;root:string;activeFile:string;dirty:boolean;busy:boolean;onOpen:(path:string)=>void;onChanged:(oldPath:string,newPath:string|null)=>Promise<void>};
+export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChanged,refreshKey=0}:Props){
  const [expanded,setExpanded]=useState<Set<string>>(new Set([''])),[entries,setEntries]=useState<Record<string,ExplorerEntry[]>>({}),[error,setError]=useState(''),[loading,setLoading]=useState<Set<string>>(new Set()),[focus,setFocus]=useState('');
  const [form,setForm]=useState<{type:'file'|'directory'|'rename';parent:string;entry?:ExplorerEntry}|null>(null),[name,setName]=useState(''),[working,setWorking]=useState(false);
  const submissionPending=useRef(false),cancelled=useRef(false);
@@ -64,6 +64,7 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  useEffect(()=>{generation.current++;setEntries({});setError('');setFocus('');setLoading(new Set());setExpanded(new Set(['']));void load('');return()=>{generation.current++;};},[root]);
  useEffect(()=>{if(!activeFile)return;const parts=activeFile.split('/');const ancestors=parts.slice(0,-1).map((_,i)=>parts.slice(0,i+1).join('/'));setExpanded(old=>new Set([...old,'',...ancestors]));for(const p of ancestors)if(!entries[p])void load(p);},[root,activeFile]);
  function toggle(p:string){if(working||submissionPending.current)return;const open=expanded.has(p);if(open&&form&&(p===''||form.parent===p||form.parent.startsWith(p+'/')))setForm(null);setExpanded(old=>{const next=new Set(old);if(open)next.delete(p);else next.add(p);return next;});if(!open&&!entries[p])void load(p);}
+ useEffect(()=>{if(refreshKey>0)refresh();},[refreshKey]);
  function refresh(){setError('');for(const p of new Set(['',...expanded]))void load(p);}
  function selectRoot(){setFocus('');}
  async function openContext(entry?:ExplorerEntry){
