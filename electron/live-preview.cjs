@@ -158,7 +158,7 @@ class LivePreview{
   if(!visible){view.setVisible(false);this.clipHost?.setVisible(false);return;}
   const clipped=x<cx||y<cy||x+width>right||y+height>bottom;
   this.mountPreview(view,clipped);
-  if(clipped){this.clipHost.setBounds({x:cx,y:cy,width:right-cx,height:bottom-cy});this.clipHost.setVisible(!this.covered);view.setBounds({x:x-cx,y:y-cy,width,height});}
+  if(clipped){const ix=Math.max(cx,x),iy=Math.max(cy,y),ir=Math.min(right,x+width),ib=Math.min(bottom,y+height);this.clipHost.setBounds({x:ix,y:iy,width:ir-ix,height:ib-iy});this.clipHost.setVisible(!this.covered);view.setBounds({x:x-ix,y:y-iy,width,height});}
   else view.setBounds({x,y,width,height});
   const zoom=Math.max(.005,Math.min(3,width/Math.max(1,r.viewport)));
   if(Math.abs(view.webContents.getZoomFactor()-zoom)>0.00001)view.webContents.setZoomFactor(zoom);

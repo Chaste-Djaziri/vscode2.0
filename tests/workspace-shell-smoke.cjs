@@ -249,6 +249,10 @@ async function until(fn,label,timeout=12000){
  wc.debugger.detach();
  await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>950'),'artboard height extended');
  await until(()=>live.executeJavaScript('innerHeight>950&&Math.abs(innerWidth-1440)<15').catch(()=>false),'full native viewport grows without changing width');
+ const clipStage=await js('document.querySelector(".canvas-stage").getBoundingClientRect().toJSON()');
+ const clipHost=await until(()=>win.contentView.children.find(v=>v.children?.includes(view)),'overflow preview is clipped inside stage');
+ const clipBounds=clipHost.getBounds();assert.ok(clipBounds.x>=Math.floor(clipStage.left)&&clipBounds.y>=Math.floor(clipStage.top)&&clipBounds.x+clipBounds.width<=Math.ceil(clipStage.right)&&clipBounds.y+clipBounds.height<=Math.ceil(clipStage.bottom),'native clip host stays inside canvas');
+ assert.ok(view.getBounds().height>clipBounds.height,'clipping must not resize the browser viewport');
  assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');
  await paint('Reset artboard height');
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'reset artboard height');
