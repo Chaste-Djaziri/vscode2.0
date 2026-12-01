@@ -19,7 +19,7 @@ function descriptors(source){
    if(value!==null&&value.trim())attrs[name==='className'?'class':name]=value;
   }
   const rich=richText(p,source),literal=literalText(n);const text=literal?.value.replace(/\s+/g,' ').trim()??null;
-  if(!Object.keys(attrs).length&&!text&&!rich)return;
+  if(!Object.keys(attrs).length&&!text&&!rich?.text)return;
   nodes.push({id:String(n.start),tag:nextLink?'a':o.name.name,attrs,text:text||null,editableText:literal?.value??null,richText:rich,canInsert:canInsert(n),canMove:canMove(p),textParts:textParts(n),parentId:p.parentPath.isJSXElement()?String(p.parentPath.node.start):null});
  }});
  return {revision:hash(source),nodes:nodes.slice(0,1000)};

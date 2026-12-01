@@ -62,3 +62,13 @@ test('rich text rewrites one block, retains inline JSX, and isolates selected fo
  assert.throws(()=>edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[{text:'bad',marks:[],href:'javascript:alert(1)'}]}));
  assert.equal(descriptors('const A=()=> <p className="p">Hello {name}</p>').nodes[0].richText,null);
 });
+
+test('rich text supports explicit line breaks, inline code conversion, and empty anchored blocks',()=>{
+ const {descriptors}=require('../electron/design-mapping.cjs');
+ const s='const A=()=> <h1 className="title">First<br />Second</h1>',d=descriptors(s),n=d.nodes[0];
+ assert.equal(n.richText.text,'First\nSecond');assert.equal(n.richText.domText,'FirstSecond');
+ const next=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:n.richText.runs.map(r=>r.text==='Second'?{...r,code:true}:r)});
+ assert.match(next,/<br \/><code>\{"Second"\}<\/code>/);
+ const empty=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[]});
+ assert.equal(descriptors(empty).nodes[0].richText.text,'');
+});

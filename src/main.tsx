@@ -30,7 +30,7 @@ for(const defaults of [monaco.languages.typescript.typescriptDefaults,monaco.lan
 }
 (globalThis as any).MonacoEnvironment={getWorker:(_:string,label:string)=>label==='typescript'||label==='javascript'?new TsWorker():new EditorWorker()};
 type Destination={kind:'link'|'button'|'convert'|'readonly';value:string|null};
-type RichRun={text:string;marks:string[];styles?:Record<string,string>;href?:string};
+type RichRun={text:string;marks:string[];styles?:Record<string,string>;href?:string;code?:boolean;break?:boolean};
 type Node={richText?:string|null;responsive?:{mobile:Record<string,string>;tablet:Record<string,string>};reference?:{kind:'import'|'local';module?:string;exported?:string;line:number}|null;reusable?:boolean;dynamicAttributes?:string[];newTab?:boolean|null;attributes?:Record<string,string|number|boolean>;destination?:Destination|null;id:string;parentId:string|null;tag:string;line:number;text:string|null;style:Record<string,string|number>};
 export type Problem={message:string;code:string;severity:'error'|'warning'|'info';line:number;column:number;endLine:number;endColumn:number;source:string};
 type DocumentData={source:string;revision:string;nodes:Node[];error?:string};

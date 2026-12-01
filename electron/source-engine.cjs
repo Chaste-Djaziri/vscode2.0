@@ -31,6 +31,7 @@ function richText(p,source){
   for(const q of parent.get('children')){
    const child=q.node,value=renderedText(child);
    if(value!==null){if(value)runs.push({text:value,marks:[...marks]});continue;}
+   if(q.isJSXElement()&&child.openingElement.name.name==='br'&&child.openingElement.selfClosing&&!child.openingElement.attributes.length){runs.push({text:'\n',marks:[...marks],break:true});continue;}
    if(!q.isJSXElement()||!child.closingElement||child.openingElement.name.type!=='JSXIdentifier')return false;
    const o=child.openingElement,name=isNextLink(q)?'a':o.name.name;
    if(!inlineTextTags.has(name)||o.attributes.some(a=>a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier'||/^(on|key$|ref$|id$|dangerouslySetInnerHTML$|contentEditable$)/i.test(a.name.name)||a.value&&a.value.type!=='StringLiteral'&&!(a.value.type==='JSXExpressionContainer'&&(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)||a.name.name==='style'&&a.value.expression.type==='ObjectExpression'&&a.value.expression.properties.every(v=>v.type==='ObjectProperty'&&!v.computed&&v.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(v.value.type))))))return false;
@@ -39,9 +40,10 @@ function richText(p,source){
   }
   return true;
  }
- if(!walk(p,[])||!runs.length||runs.length>200||wrappers.length>100)return null;
- const text=runs.map(r=>r.text).join('');if(!text.trim()||text.length>10000)return null;
- return {runs,wrappers,text,tag};
+ if(!walk(p,[])||runs.length>200||wrappers.length>100)return null;
+ if(!runs.length&&!(root.children.length===1&&renderedText(root.children[0])===''))return null;
+ const text=runs.map(r=>r.text).join('');if(text.length>10000||!text.trim()&&runs.length)return null;
+ return {runs,wrappers,text,domText:runs.filter(r=>!r.break).map(r=>r.text).join(''),tag};
 }
 function validRichRuns(model,runs){
  if(!model||!Array.isArray(runs)||runs.length>500)return false;
@@ -49,6 +51,8 @@ function validRichRuns(model,runs){
  return runs.every(r=>{
   if(!r||typeof r.text!=='string'||(size+=r.text.length)>10000||!Array.isArray(r.marks)||r.marks.length>20)return false;
   if(!r.marks.every((id,i)=>marks.has(id)&&JSON.stringify(marks.get(id).parents)===JSON.stringify(r.marks.slice(0,i))))return false;
+  if(r.break!==undefined&&(r.break!==true||r.text!=='\n'||r.styles||r.href||r.code))return false;
+  if(r.code!==undefined&&r.code!==true)return false;
   if(r.styles!==undefined&&(!r.styles||typeof r.styles!=='object'||Array.isArray(r.styles)||Object.entries(r.styles).some(([k,v])=>!richStyleKeys.includes(k)||typeof v!=='string'||v.length>300)))return false;
   if(r.href!==undefined){if(['a','button','label'].includes(model.tag))return false;try{validDestination(r.href);}catch{return false;}if(r.marks.some(id=>marks.get(id).tag==='a'))return false;}
   return true;
@@ -63,7 +67,8 @@ function serializeRich(model,runs){
   for(let i=active.length-1;i>=common;i--)out+=wrappers.get(active[i]).close;
   for(let i=common;i<run.marks.length;i++)out+=wrappers.get(run.marks[i]).open;
   active=[...run.marks];
-  let content='{'+JSON.stringify(run.text)+'}';
+  let content=run.break?'<br />':'{'+JSON.stringify(run.text)+'}';
+  if(run.code)content='<code>'+content+'</code>';
   if(Object.keys(run.styles??{}).length)content='<span style={{'+Object.entries(run.styles).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}>'+content+'</span>';
   if(run.href)content='<a href={'+JSON.stringify(run.href)+'}>'+content+'</a>';
   out+=content;
