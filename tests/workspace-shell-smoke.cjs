@@ -2,7 +2,7 @@
 // Exercise the real packaged renderer and native preview with isolated user data.
 const {app,BrowserWindow,dialog}=require('electron');
 let chosenAppearanceFile='';
-const nativeDialog=dialog.showOpenDialog;dialog.showOpenDialog=(win,options)=>['Choose appearance image','Choose video background'].includes(options?.title)?Promise.resolve({canceled:false,filePaths:[chosenAppearanceFile]}):nativeDialog.call(dialog,win,options);
+const nativeDialog=dialog.showOpenDialog;dialog.showOpenDialog=(win,options)=>['Choose appearance image','Choose video background','Insert image or video'].includes(options?.title)?Promise.resolve({canceled:false,filePaths:[chosenAppearanceFile]}):nativeDialog.call(dialog,win,options);
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -294,6 +294,16 @@ async function until(fn,label,timeout=12000){
  await js('Array.from(document.querySelectorAll(".motion-actions button")).find(b=>b.textContent==="Remove").click()');
  await until(async()=>!inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.tag==='main').motion,'motion removed from source');
  await paint('Close motion timeline');
+ chosenAppearanceFile=path.join(data,'background.png');
+ await js('document.querySelector("[aria-label=\\"Rectangle tools\\"]").click()');
+ await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Image / video")).click()');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'media tool active');
+ live.debugger.attach('1.3');
+ const mp=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-8,y:r.top+8}})()');
+ await mouse('mousePressed',mp.x,mp.y);await mouse('mouseReleased',mp.x,mp.y);
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.image?.src===fillAsset),'media inserted into JSX');
+ await until(()=>live.executeJavaScript('Array.from(document.querySelectorAll("main img")).some(n=>n.getAttribute("src")==='+JSON.stringify(fillAsset)+'&&n.naturalWidth===1)').catch(()=>false),'inserted image rendered');
+ live.debugger.detach();
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, rich text alignment, image selection/crop/resize/move/import, and responsive previews');

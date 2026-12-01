@@ -128,6 +128,18 @@ app.whenReady().then(()=>{
   try{const source=engine.edit(old,{revision,id,kind:'image-source',value:asset.url});await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
+ handle('project:insert-media',async({rel,id,revision,width})=>{
+  const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
+  const operation=value=>({revision,id,kind:'insert-media',value,styles:width===undefined?undefined:{width:width+'px'}});
+  engine.edit(old,operation('/images/validation.png'));
+  const picked=await dialog.showOpenDialog(win,{title:'Insert image or video',properties:['openFile'],filters:[{name:'Images and videos',extensions:['png','jpg','jpeg','gif','webp','avif','mp4','webm']}]});
+  if(picked.canceled||!picked.filePaths[0])return null;
+  const chosen=picked.filePaths[0],video=/\.(mp4|webm)$/i.test(chosen),bytes=await (video?readChosenVideo:readChosenImage)(chosen);
+  if(root!==activeRoot||await fs.readFile(file,'utf8')!==old)throw Error('Source changed while choosing media.');
+  const asset=await (video?importVideo:importImage)(activeRoot,path.basename(chosen),bytes);
+  try{const source=engine.edit(old,operation(asset.url));await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
+  catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
+ });
  handle('project:background-video',async({rel,id,revision,position})=>{
   const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
   const operation=value=>({revision,id,kind:'background-video',key:position,value});

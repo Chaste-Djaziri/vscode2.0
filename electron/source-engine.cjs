@@ -341,6 +341,14 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
    } else if(kind==='rich-text'){
      const model=richText(p,source);if(!model)throw Error('Dynamic or unsupported rich text is read-only.');
      patch=[n.openingElement.end,n.closingElement.start,serializeRich(model,runs)];
+   } else if(kind==='insert-media'){
+     if(!canInsert(n))throw Error('Select a static container for media.');
+     if(typeof value!=='string'||!/^\/(?:images\/[a-zA-Z0-9_-]+\.(?:png|jpg|gif|webp|avif)|videos\/[a-zA-Z0-9_-]+\.(?:mp4|webm))$/.test(value))throw Error('Invalid local media asset.');
+     const mediaWidth=styles?.width??'320px';
+     if(!/^\d{1,4}px$/.test(mediaWidth)||parseInt(mediaWidth)<1||parseInt(mediaWidth)>8192)throw Error('Invalid media width.');
+     const mediaStyle='style={{display: "block", width: '+JSON.stringify(mediaWidth)+', maxWidth: "100%", height: "auto"}}';
+     const template=value.startsWith('/images/')?'<img src='+JSON.stringify(value)+' alt="" '+mediaStyle+' />':'<video src='+JSON.stringify(value)+' controls playsInline preload="metadata" '+mediaStyle+' />';
+     const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
      let template=['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
