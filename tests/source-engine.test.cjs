@@ -270,3 +270,27 @@ test('layer ordering exposes safe contiguous sibling groups and protects the scr
  assert.match(next,/<p>Text<\/p><div\/>/);
  assert.throws(()=>edit(source,{revision:d.revision,id:button.id,kind:'reorder',targetId:last.id,placement:'after'}),/protected order/);
 });
+
+test('stacking changes only z-index and leaves source order, geometry and content intact',()=>{
+ const source='const App=()=> <main style={{position:"relative"}}><div id="a" style={{position:"absolute",left:"10px",top:"20px",width:"80px"}}/><div id="b" style={{position:"absolute",left:"12px",top:"24px"}}/><div id="c" style={{position:"absolute",left:"15px",top:"25px"}}/></main>';
+ const find=(d,name)=>d.nodes.find(n=>n.attributes.id===name);
+ const stack=(s,id,target,placement,scope)=>{const d=inspect(s);return edit(s,{revision:d.revision,id:find(d,id).id,targetId:find(d,target).id,kind:'stack',placement,scope,tailwind:4});};
+ const original=inspect(source);
+ assert.ok(find(original,'a').stackable);
+ const front=stack(source,'a','c','before');
+ const fd=inspect(front);
+ assert.ok(find(fd,'a').stackOrder.base>find(fd,'c').stackOrder.base);
+ const middle=stack(front,'b','a','before');
+ const md=inspect(middle);
+ assert.ok(find(md,'b').stackOrder.base>find(md,'a').stackOrder.base);
+ const back=stack(middle,'b','c','after');
+ const bd=inspect(back);
+ assert.ok(find(bd,'b').stackOrder.base<=find(bd,'c').stackOrder.base);
+ const layout=d=>d.nodes.map(n=>({tag:n.tag,attributes:n.attributes,text:n.text,style:Object.fromEntries(Object.entries(n.style).filter(([k])=>k!=='zIndex'))}));
+ assert.deepEqual(layout(bd),layout(original));
+ const mobile=inspect(stack(front,'a','b','after','mobile'));
+ assert.equal(find(mobile,'a').stackOrder.desktop,find(fd,'a').stackOrder.desktop);
+ assert.ok(find(mobile,'a').stackOrder.mobile<=find(mobile,'b').stackOrder.mobile);
+ const invalid='const App=()=> <main><div/><section data-studio-paper="section-a"/><div/></main>',d=inspect(invalid);
+ assert.throws(()=>edit(invalid,{revision:d.revision,id:d.nodes[1].id,targetId:d.nodes[3].id,kind:'stack',placement:'before'}),/same editable container/);
+});
