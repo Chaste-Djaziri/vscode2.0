@@ -235,7 +235,15 @@ function canMove(p){
  const obj=a.value?.expression;
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment}){
+function validVectorPoints(points){return Array.isArray(points)&&points.length>=2&&points.length<=512&&points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=32768));}
+function vectorTemplate(points){
+ if(!validVectorPoints(points))throw Error('Invalid vector path.');
+ const minX=Math.min(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxX=Math.max(...points.map(p=>p[0])),maxY=Math.max(...points.map(p=>p[1]));
+ const width=Math.max(4,Math.ceil(maxX-minX+4)),height=Math.max(4,Math.ceil(maxY-minY+4));
+ const d=points.map(([x,y],i)=>(i?'L':'M')+Math.round((x-minX+2)*10)/10+' '+Math.round((y-minY+2)*10)/10).join(' ');
+ return '<svg aria-hidden="true" width={'+width+'} height={'+height+'} viewBox="0 0 '+width+' '+height+'" style={{maxWidth: "100%", height: "auto"}}><path d='+JSON.stringify(d)+' fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>';
+}
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points}){
  if(kind==='background-video'){
   if(hash(source)!==revision||scope)throw Error('Video backgrounds are shared across devices.');
   if(typeof value!=='string'||value&&!/^\/videos\/[a-zA-Z0-9_-]+\.(?:mp4|webm)$/.test(value))throw Error('Choose a local project video.');
@@ -311,7 +319,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      patch=[n.openingElement.end,n.closingElement.start,serializeRich(model,runs)];
    } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
-     let template=Object.hasOwn(templates,value)?templates[value]:null;
+     let template=['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
      if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
       const from=value.slice(10);let candidate;
       traverse(ast,{JSXElement(q){if(String(q.node.start)===from){candidate=q;q.stop();}}});
@@ -407,4 +415,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};
+module.exports={validVectorPoints,inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};

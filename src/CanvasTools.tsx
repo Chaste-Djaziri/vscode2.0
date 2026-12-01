@@ -1,11 +1,12 @@
 // src/CanvasTools.tsx
 import {useEffect,useState} from 'react';
-import {MousePointer2,Hand,Scale,Frame,Square,LayoutPanelTop,Minus,ArrowUpRight,Circle,Triangle,Star,Type,Image as ImageIcon,Braces,Ruler,Component,ChevronDown,Check,AlignLeft} from 'lucide-react';
-export type CanvasTool='move'|'hand'|'scale'|'frame'|'section'|'rectangle'|'line'|'arrow'|'ellipse'|'polygon'|'star'|'heading'|'paragraph'|'image'|'measure';
+import {MousePointer2,Hand,Scale,Frame,Square,LayoutPanelTop,Minus,ArrowUpRight,Circle,Triangle,Star,Type,Image as ImageIcon,Braces,Ruler,Component,ChevronDown,Check,AlignLeft,PenTool,Pencil} from 'lucide-react';
+export type CanvasTool='move'|'hand'|'scale'|'frame'|'section'|'rectangle'|'line'|'arrow'|'ellipse'|'polygon'|'star'|'heading'|'paragraph'|'image'|'measure'|'pen'|'pencil';
 const groups=[
  [{id:'move',label:'Move',key:'V',Icon:MousePointer2},{id:'hand',label:'Hand tool',key:'H',Icon:Hand},{id:'scale',label:'Scale',key:'K',Icon:Scale}],
  [{id:'frame',label:'Frame',key:'F',Icon:Frame},{id:'section',label:'Section',key:'Shift+S',Icon:LayoutPanelTop}],
  [{id:'rectangle',label:'Rectangle',key:'R',Icon:Square},{id:'line',label:'Line',key:'L',Icon:Minus},{id:'arrow',label:'Arrow',key:'Shift+L',Icon:ArrowUpRight},{id:'ellipse',label:'Ellipse',key:'O',Icon:Circle},{id:'polygon',label:'Polygon',key:'',Icon:Triangle},{id:'star',label:'Star',key:'',Icon:Star},{id:'image',label:'Image placeholder',key:'',Icon:ImageIcon}],
+ [{id:'pen',label:'Pen',key:'P',Icon:PenTool},{id:'pencil',label:'Pencil',key:'Shift+P',Icon:Pencil}],
  [{id:'heading',label:'Text heading',key:'T',Icon:Type},{id:'paragraph',label:'Paragraph',key:'',Icon:AlignLeft}],
  [{id:'measure',label:'Measure',key:'Shift+M',Icon:Ruler}]
 ] as const;

@@ -143,3 +143,11 @@ test('canvas creation tools generate normal JSX and preserve existing children',
  for(const value of ['line','arrow','heading','paragraph','image'])assert.ok(inspect(edit(source,{revision:d.revision,id,kind:'insert',value})).nodes.length>2);
  assert.throws(()=>edit(source,{revision:d.revision,id,kind:'insert',value:'rectangle',styles:{width:'9999px',height:'2px'}}));
 });
+
+test('vector drawing creates bounded editable SVG without accepting markup in points',()=>{
+ const source='const App=()=> <main><p>Keep this</p></main>',d=inspect(source);
+ const next=edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'insert',value:'pencil',points:[[10,20],[30,40],[50,15]]});
+ assert.match(next,/viewBox="0 0 44 29"/);assert.match(next,/d="M2 7 L22 27 L42 2"/);
+ assert.match(next,/<p>Keep this<\/p>/);
+ assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'insert',value:'pen',points:[[0,0],['<script>',1]]}));
+});

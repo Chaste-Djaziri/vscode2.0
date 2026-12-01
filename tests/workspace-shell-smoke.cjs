@@ -233,6 +233,22 @@ async function until(fn,label,timeout=12000){
  await mouse('mousePressed',dp.x,dp.y);await mouse('mouseMoved',dp.x+100,dp.y+60);await mouse('mouseReleased',dp.x+100,dp.y+60);
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.style.width==='100px'&&n.style.height==='60px'&&n.style.backgroundColor==='#a9bbff'),'rectangle drawing persists dimensions');
  await until(()=>live.executeJavaScript('Array.from(document.querySelectorAll("main div")).some(n=>n.style.width==="100px"&&n.style.height==="60px")').catch(()=>false),'drawn rectangle rendered');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor!=="crosshair"').catch(()=>false),'move restored after drawing');
+ await js('document.querySelector("[aria-label=\\"Pen tools\\"]").click()');
+ await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Pencil")).click()');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'pencil active');
+ const vp=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-150,y:r.top+100}})()');
+ await mouse('mousePressed',vp.x,vp.y);await mouse('mouseMoved',vp.x+30,vp.y+20);await mouse('mouseMoved',vp.x+60,vp.y-20);await mouse('mouseReleased',vp.x+60,vp.y-20);
+ await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('strokeLinecap="round"'),'pencil SVG saved');
+ await until(()=>live.executeJavaScript('!!document.querySelector("main svg path[stroke-linecap=round]")').catch(()=>false),'pencil SVG rendered');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor!=="crosshair"').catch(()=>false),'move after pencil');
+ await js('document.querySelector("[aria-label=\\"Pen tools\\"]").click()');
+ await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.startsWith("PenP")||b.querySelector("span")?.textContent==="Pen"||b.textContent==="PenP").click()');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'pen active');
+ for(const [x,y] of [[vp.x,vp.y],[vp.x+30,vp.y+20],[vp.x+60,vp.y-20]]){await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);}
+ await live.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ await live.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ await until(async()=> (await fs.readFile(sourceFile,'utf8')).split('strokeLinecap="round"').length===3,'pen SVG saved');
  live.debugger.detach();
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
