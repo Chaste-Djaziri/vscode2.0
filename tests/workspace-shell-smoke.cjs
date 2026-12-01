@@ -258,6 +258,13 @@ async function until(fn,label,timeout=12000){
  const clipBounds=clipHost.getBounds();assert.ok(clipBounds.x>=Math.floor(clipStage.left)&&clipBounds.y>=Math.floor(clipStage.top)&&clipBounds.x+clipBounds.width<=Math.ceil(clipStage.right)&&clipBounds.y+clipBounds.height<=Math.ceil(clipStage.bottom),'native clip host stays inside canvas');
  assert.ok(view.getBounds().height>clipBounds.height,'clipping must not resize the browser viewport');
  assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');
+ const desktopExtended=await js('document.querySelector(".dock-dimensions").textContent');
+ await paint('Mobile');
+ await until(()=>live.executeJavaScript('Math.abs(innerWidth-390)<12&&Math.abs(innerHeight-844)<20').catch(()=>false),'mobile retains independent viewport height');
+ await paint('Tablet');
+ await until(()=>live.executeJavaScript('Math.abs(innerWidth-768)<12&&Math.abs(innerHeight-1024)<20').catch(()=>false),'tablet retains independent viewport height');
+ await paint('Desktop');
+ await until(()=>js('document.querySelector(".dock-dimensions").textContent==='+JSON.stringify(desktopExtended)),'desktop retains its extended height');
  await paint('Reset artboard height');
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'reset artboard height');
 
@@ -345,6 +352,18 @@ async function until(fn,label,timeout=12000){
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='320px'),'new section persisted');
  await until(()=>live.executeJavaScript('!!document.querySelector("main section")').catch(()=>false),'new section rendered');
  await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>=1220'),'artboard extended after section insertion');
+ await paint('Reset artboard height');
+ await paint('Zoom out');await paint('Zoom out');
+ await js('document.querySelector("[aria-label=\\"Frame tools\\"]").click()');
+ await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Section")).click()');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'section tool active');
+ const paperPoint=await js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect(),s=document.querySelector(".canvas-stage").getBoundingClientRect();return {x:r.left+r.width*.25,y:r.bottom+14,end:Math.min(s.bottom-3,r.bottom+94)}})()');
+ assert.ok(paperPoint.end>paperPoint.y+10,'paper has room below artboard');
+ wc.debugger.attach('1.3');
+ for(const [type,x,y,buttons] of [['mousePressed',paperPoint.x,paperPoint.y,1],['mouseMoved',paperPoint.x,paperPoint.end,1],['mouseReleased',paperPoint.x,paperPoint.end,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
+ wc.debugger.detach();
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>n.tag==='section'&&n.style.minHeight).length===2,'paper gesture appends real section');
+ await until(()=>live.executeJavaScript('document.querySelectorAll("main section").length===2').catch(()=>false),'drawn section rendered');
  await paint('Reset artboard height');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
