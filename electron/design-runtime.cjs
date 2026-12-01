@@ -284,7 +284,14 @@ function installDesign(matchElements,snapPosition,cropPosition){
    const family=document.createElement('select');family.title='Font family';for(const name of ['Current font','Arial','Georgia','monospace','system-ui']){const o=document.createElement('option');o.textContent=name;o.value=name==='Current font'?style.fontFamily:name;family.append(o);}family.addEventListener('change',()=>format('fontFamily',family.value));
    const size=document.createElement('input');size.type='number';size.min='1';size.max='300';size.value=String(parseFloat(style.fontSize)||16);size.title='Font size (px)';css(size,{width:'46px'});size.addEventListener('input',()=>{if(+size.value>=1&&+size.value<=300)format('fontSize',size.value+'px');});
    for(const input of [family,size]){css(input,{background:'#24262b',color:'#e5e5e7',border:'1px solid #373941',borderRadius:'3px',font:'inherit',maxWidth:'86px'});tools.append(input);}
-   button('B','Bold',()=>format('fontWeight',Number(currentStyle().fontWeight)>=600||currentStyle().fontWeight==='bold'?'400':'700'));button('I','Italic',()=>format('fontStyle',currentStyle().fontStyle==='italic'?'normal':'italic'));button('U','Underline',()=>format('textDecoration',currentStyle().textDecoration.includes('underline')?'none':'underline'));button('≡','Cycle text alignment',()=>format('textAlign',getComputedStyle(el).textAlign==='left'?'center':getComputedStyle(el).textAlign==='center'?'right':'left'));
+   button('B','Bold',()=>format('fontWeight',Number(currentStyle().fontWeight)>=600||currentStyle().fontWeight==='bold'?'400':'700'));button('I','Italic',()=>format('fontStyle',currentStyle().fontStyle==='italic'?'normal':'italic'));button('U','Underline',()=>format('textDecoration',currentStyle().textDecoration.includes('underline')?'none':'underline'));for(const [align,label] of [['left','Align text left'],['center','Align text center'],['right','Align text right'],['justify','Justify text']]){
+    button('',label,()=>{format('textAlign',align);updateAlignment();});
+    const control=tools.lastElementChild;control.setAttribute('data-alignment',align);control.setAttribute('aria-label',label);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width','16');svg.setAttribute('height','16');svg.setAttribute('viewBox','0 0 16 16');
+    for(let i=0;i<4;i++){const length=i%2===0||align==='justify'?14:8,line=document.createElementNS('http://www.w3.org/2000/svg','line');const x=align==='right'?15-length:align==='center'?(16-length)/2:1;line.setAttribute('x1',x);line.setAttribute('x2',x+length);line.setAttribute('y1',3+i*3.3);line.setAttribute('y2',3+i*3.3);line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','1.4');line.setAttribute('stroke-linecap','round');svg.append(line);}control.append(svg);
+   }
+   function updateAlignment(){const value=getComputedStyle(el).textAlign,current=value==='start'?'left':value==='end'?'right':value;for(const b of tools.querySelectorAll('[data-alignment]')){const active=b.getAttribute('data-alignment')===current;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#343b51':'#24262b';b.style.color=active?'#b5c5ff':'#e5e5e7';}}
+   updateAlignment();
    const color=document.createElement('input');color.type='color';color.title='Text color';const rgb=style.color.match(/\d+/g);if(rgb?.length>=3)color.value='#'+rgb.slice(0,3).map(v=>Math.max(0,Math.min(255,+v)).toString(16).padStart(2,'0')).join('');css(color,{width:'24px',height:'24px',background:'#24262b',border:'0',padding:'2px'});color.addEventListener('input',()=>format('color',color.value));tools.append(color);
    if(c.rich)button('</>','Toggle inline code for selected text',()=>formatRich(c,'code',''));
    if(c.rich&&!['a','button','label'].includes(c.model.tag)){
@@ -296,7 +303,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
     button('×↗','Remove link from selected text',()=>formatRich(c,'href',''));
    }
    button('✓','Save text and formatting',()=>finishText(true));
-   css(tools,{display:'flex',left:Math.max(0,Math.min(r.left,innerWidth-360))+'px',top:Math.max(0,r.top-38)+'px'});
+   css(tools,{display:'flex',left:Math.max(0,Math.min(r.left,innerWidth-470))+'px',top:Math.max(0,r.top-38)+'px'});
   }
   paint();el.focus({preventScroll:true});setTextRange(c,0,c.value.length);
  }
