@@ -296,7 +296,10 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('document.querySelector(".canvas-note-list")?.textContent.includes("Review this layout")'),'note persisted after reopening');
  assert.equal(await fs.readFile(sourceFile,'utf8'),noteSource);
  await paint('Delete note');await paint('Close notes');
+ const beforeMotion=await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())');
  await paint('Motion timeline');
+ await until(()=>js('!!document.querySelector(".canvas-aux-overlay")'),'motion floats above paper');
+ assert.equal(await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())'),beforeMotion);
  await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'motion tool active');
  live.debugger.attach('1.3');
  const motionPoint=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-8,y:r.top+8}})()');

@@ -62,3 +62,6 @@
 
 /* The stage is a paper viewport; artboards can extend beyond its edges. */
 .canvas-stage{position:relative;touch-action:none}.canvas-board{position:relative;max-width:none;flex:none}.artboard-caption{cursor:grab}.artboard-height-handle{position:absolute;z-index:5;left:50%;bottom:-12px;transform:translateX(-50%);width:64px;height:12px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;border:0;background:transparent;padding:0;touch-action:none}.artboard-height-handle span{display:block;width:40px;height:4px;border-radius:4px;background:#a9bbff;box-shadow:0 0 0 1px #17181b}.artboard-height-handle:hover span{background:#dce4ff}
+
+/* Auxiliary tools overlay the paper without taking space from the artboard. */
+.canvas-workbench{position:relative}.canvas-aux-overlay{position:absolute;z-index:18;bottom:104px;left:8px;right:8px;display:flex;justify-content:center;pointer-events:none}.canvas-aux-overlay>*{pointer-events:auto;box-shadow:0 6px 24px #0007}.canvas-overview-error{position:absolute;bottom:4px;left:8px;z-index:21}
