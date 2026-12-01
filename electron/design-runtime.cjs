@@ -31,13 +31,14 @@ function matchElements(nodes,doc){
 function snapPosition(rect,bounds,siblings,dx,dy,threshold=8){
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function axis(start,size,min,max,delta,other){
-  const limit=max-size,raw=clamp(start+delta,min,limit);
+  // Oversized drawn layers can still move between their two edge-aligned positions.
+  const low=Math.min(min,max-size),limit=Math.max(min,max-size),raw=clamp(start+delta,low,limit);
   let result=raw,guide=null,best=threshold+1e-7;
   const points=[min,(min+max)/2,max,...other.flatMap(r=>[r[0],(r[0]+r[1])/2,r[1]])];
   for(const point of points)for(const offset of [0,size/2,size]){
    const candidate=point-offset,dist=Math.abs(candidate-raw);
-   if(candidate<min-1e-6||candidate>limit+1e-6||dist>=best)continue;
-   result=clamp(candidate,min,limit);guide=point;best=dist;
+   if(candidate<low-1e-6||candidate>limit+1e-6||dist>=best)continue;
+   result=clamp(candidate,low,limit);guide=point;best=dist;
   }
   return {delta:result-start,guide};
  }
@@ -84,14 +85,23 @@ function installDesign(matchElements,snapPosition,cropPosition){
   const n=descriptor(source.id),el=source.el,parent=mapped.get(n?.parentId);
   if(!n?.canMove||!parent||el.parentElement!==parent||descriptor(n.parentId)?.richText?.wrappers.some(w=>w.id===n.id))return null;
   const style=getComputedStyle(el),ps=getComputedStyle(parent);
-  const drawn=style.position==='absolute'&&el.hasAttribute('data-studio-drawn')&&el.offsetParent===parent;
+  // Responsive styles can make a mapped parent static at another breakpoint.
+  // The actual CSS containing block may then be an ancestor rather than the
+  // logical JSX parent. Keep the JSX parent for bounds and source identity.
+  const containing=el.offsetParent;
+  const drawn=style.position==='absolute'&&el.hasAttribute('data-studio-drawn')&&!!containing&&containing.contains(parent);
   if(!drawn&&!['static','relative'].includes(style.position)||style.direction!=='ltr'||style.writingMode!=='horizontal-tb'||style.display==='contents'||style.translate!=='none'||el.getClientRects().length!==1)return null;
   for(let a=el;a;a=a.parentElement){const v=getComputedStyle(a);if(v.transform!=='none'||v.scale!=='none'||v.rotate!=='none'||v.translate!=='none'||(v.zoom&&v.zoom!=='1'&&v.zoom!=='normal'))return null;}
   const rect=el.getBoundingClientRect(),pr=parent.getBoundingClientRect(),left=pr.left+parent.clientLeft,top=pr.top+parent.clientTop;
   const bounds={left,top,right:left+parent.clientWidth,bottom:top+parent.clientHeight};
-  if(rect.width<=0||rect.height<=0||rect.width>parent.clientWidth||rect.height>parent.clientHeight||!parent.clientWidth||!parent.clientHeight||ps.display==='contents')return null;
-  const offset=(v,opposite)=>v!=='auto'&&Number.isFinite(parseFloat(v))?parseFloat(v):opposite!=='auto'&&Number.isFinite(parseFloat(opposite))?-parseFloat(opposite):0;
-  return {parent,parentId:n.parentId,rect,bounds,siblings:Array.from(parent.children).filter(e=>e!==el&&e.getClientRects().length===1).map(e=>e.getBoundingClientRect()),drawn,baseX:style.position==='relative'||drawn?offset(style.left,style.right):0,baseY:style.position==='relative'||drawn?offset(style.top,style.bottom):0,oldTranslate:el.style.getPropertyValue('translate'),oldPriority:el.style.getPropertyPriority('translate'),hadStyle:el.hasAttribute('style'),result:null};
+  if(rect.width<=0||rect.height<=0||!drawn&&(rect.width>parent.clientWidth||rect.height>parent.clientHeight)||!parent.clientWidth||!parent.clientHeight||ps.display==='contents')return null;
+  const pixels=v=>/^-?(?:\d+(?:\.\d+)?|\.\d+)px$/.test(v)?parseFloat(v):null;
+  const offset=(v,opposite)=>pixels(v)??(pixels(opposite)===null?0:-pixels(opposite));
+  // Resolved CSS lengths are normally px, but a responsive clamp/percentage
+  // may survive in computed styles. Recover the actual used offset instead
+  // of parseFloat('clamp(...)') or treating percentages as pixels.
+  const drawnOffset=(v,axis)=>{const px=pixels(v);if(px!==null)return px;const cr=containing.getBoundingClientRect(),horizontal=axis==='x';const origin=horizontal?cr.left+containing.clientLeft-containing.scrollLeft:cr.top+containing.clientTop-containing.scrollTop;const margin=pixels(horizontal?style.marginLeft:style.marginTop)??0;return (horizontal?rect.left:rect.top)-origin-margin;};
+  return {parent,parentId:n.parentId,rect,bounds,siblings:Array.from(parent.children).filter(e=>e!==el&&e.getClientRects().length===1).map(e=>e.getBoundingClientRect()),drawn,baseX:drawn?drawnOffset(style.left,'x'):style.position==='relative'?offset(style.left,style.right):0,baseY:drawn?drawnOffset(style.top,'y'):style.position==='relative'?offset(style.top,style.bottom):0,oldTranslate:el.style.getPropertyValue('translate'),oldPriority:el.style.getPropertyPriority('translate'),hadStyle:el.hasAttribute('style'),result:null};
  }
  // A flex cross-axis snap is a responsive relationship, not a pixel offset.
  // Only substitute it when a reversible layout trial matches the exact drop
