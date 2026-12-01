@@ -140,7 +140,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation'];
 // Match common responsive device ranges, not just the preset artboard widths.
 const breakpointPrefix={mobile:'[@media(max-width:767.98px)]:',tablet:'[@media(min-width:768px)_and_(max-width:1023.98px)]:',desktop:'[@media(min-width:1024px)]:'};
 const legacyBreakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
@@ -154,7 +154,7 @@ function responsiveValues(className){
  return result;
 }
 function responsiveClass(className,key,value,scope,major){
- const prefix=Object.hasOwn(breakpointPrefix,scope)?breakpointPrefix[scope]:null;if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>300||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
+ const prefix=Object.hasOwn(breakpointPrefix,scope)?breakpointPrefix[scope]:null;if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>2000||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
  const property=cssName(key),encoded=value.trim().replace(/_/g,'\\_').replace(/ +/g,'_');
  const tokens=String(className??'').split(/\s+/).filter(Boolean).filter(t=>![prefix,legacyBreakpointPrefix[scope]].filter(Boolean).some(p=>t.startsWith(p+'['+property+':')||t.startsWith(p+'!['+property+':')));
  tokens.push(prefix+(major===3?'!':'')+'['+property+':'+encoded+']'+(major===4?'!':''));
@@ -256,7 +256,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   const next=edit(source,{revision,id,kind:'rich-text',runs});return edit(next,{revision:hash(next),id,kind:'style-group',scope,tailwind,styles});
  }
  if(kind==='style-group'){
-  if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>8||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid grouped style edit.');
+  if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>16||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>2000))throw Error('Invalid grouped style edit.');
   let next=source;for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:scope?'responsive-style':'style',key,value,scope,tailwind});return next;
  }
  if(kind==='formatted-text'){
@@ -360,7 +360,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||(!isNextImage(p)&&!/^[a-z]/.test(n.openingElement.name.name)))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');

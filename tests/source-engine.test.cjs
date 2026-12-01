@@ -106,3 +106,17 @@ test('semantic parent alignment replaces only the snapped axis offset',()=>{
  assert.equal(n.responsive.desktop.alignSelf,'center');assert.equal(n.responsive.desktop.left,'0px');assert.equal(n.responsive.desktop.top,'16px');assert.equal(n.style.left,'120px');
  assert.throws(()=>edit(s,{revision:d.revision,id,parentId:d.nodes[0].id,kind:'move',x:10,y:0,alignment:{axis:'x',value:'center'}}));
 });
+
+test('appearance styles persist as grouped source edits and compile for device scopes',async()=>{
+ const source='const App=()=> <section style={{padding:"12px"}}>Hello</section>';
+ const {revision,nodes}=inspect(source);
+ const styles={backgroundColor:'#223344',backgroundImage:'linear-gradient(90deg, #112233 0%, #aabbcc 100%), radial-gradient(circle, #fff 1px, transparent 1px)',backgroundSize:'cover, 16px 16px',backgroundRepeat:'no-repeat, repeat',backgroundPosition:'center, center',borderWidth:'2px',borderStyle:'solid',borderImageSource:'linear-gradient(90deg, #f00, #00f)',borderImageSlice:'1',boxShadow:'inset 0px 2px 6px #0008',backdropFilter:'blur(8px)'};
+ const shared=inspect(edit(source,{revision,id:nodes[0].id,kind:'style-group',styles})).nodes[0];
+ for(const [key,value] of Object.entries(styles))assert.equal(shared.style[key],value);
+ assert.equal(shared.style.padding,'12px');
+ const mobile=inspect(edit(source,{revision,id:nodes[0].id,kind:'style-group',styles,scope:'mobile',tailwind:4})).nodes[0];
+ for(const [key,value] of Object.entries(styles))assert.equal(mobile.responsive.mobile[key],value);
+ const compiler=await require('tailwindcss').compile('@tailwind utilities;');
+ const css=compiler.build(mobile.attributes.className.split(/\s+/));
+ assert.match(css,/background-image: linear-gradient/);assert.match(css,/border-image-source: linear-gradient/);assert.match(css,/backdrop-filter: blur/);
+});
