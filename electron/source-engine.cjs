@@ -103,6 +103,22 @@ function reorder(source,{revision,id,targetId,placement}){
  }});
  if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
 }
+const templates={
+ 'row':'<div style={{display: "flex", gap: "16px"}}>Row</div>',
+ 'column':'<div style={{display: "flex", flexDirection: "column", gap: "16px"}}>Column</div>',
+ 'grid':'<div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px"}}><div>Column 1</div><div>Column 2</div></div>',
+ 'container':'<div style={{padding: "24px"}}><p>Container</p></div>',
+ 'heading':'<h2>New heading</h2>','paragraph':'<p>New paragraph</p>',
+ 'primary':'<button type="button" style={{padding: "10px 18px", backgroundColor: "#253b69", color: "white", borderRadius: "6px"}}>Button</button>',
+ 'secondary':'<button type="button" style={{padding: "10px 18px", border: "1px solid currentColor", borderRadius: "6px"}}>Button</button>',
+ 'link':'<a href="#section">Text link</a>',
+ 'image':'<img alt="Placeholder" width={320} height={180} src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27320%27 height=%27180%27%3E%3Crect width=%27320%27 height=%27180%27 fill=%27%23d4d4d8%27/%3E%3C/svg%3E"/>',
+ 'input':'<label>Label <input type="text" placeholder="Enter text" /></label>',
+ 'navigation':'<nav><a href="/">Home</a></nav>',
+ 'card':'<article style={{padding: "24px", border: "1px solid #ccc", borderRadius: "8px"}}><h3>Card title</h3><p>Card description</p></article>',
+ 'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
+};
+const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment}){
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(kind==='resize'){
@@ -115,7 +131,11 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  let patch;
  traverse(ast,{JSXElement(p){
    const n=p.node;if(String(n.start)!==id)return;
-   if(kind==='text'){
+   if(kind==='insert'){
+     const tag=n.openingElement.name.name;if(!containers.has(tag)||!n.closingElement||n.children.some(c=>c.type!=='JSXElement'&&(c.type!=='JSXText'||c.value.trim())))throw Error('Select a static container without mixed or dynamic content.');
+     if(!Object.hasOwn(templates,value))throw Error('Unknown component template.');
+     const pos=n.closingElement.start;patch=[pos,pos,'\n'+templates[value]+'\n'];
+   } else if(kind==='text'){
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');
      const literal=literalText(n);
      if(!literal)throw Error('Dynamic or mixed text is read-only.');
