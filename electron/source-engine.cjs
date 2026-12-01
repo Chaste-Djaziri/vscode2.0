@@ -140,7 +140,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation','zIndex'];
 // Match common responsive device ranges, not just the preset artboard widths.
 const breakpointPrefix={mobile:'[@media(max-width:767.98px)]:',tablet:'[@media(min-width:768px)_and_(max-width:1023.98px)]:',desktop:'[@media(min-width:1024px)]:'};
 const legacyBreakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
@@ -182,6 +182,26 @@ function reorderGroup(p){
  }
  return String(children[start].start);
 }
+// Static host layers only; stacking never changes position or source order.
+function stackable(p){
+ const o=p.node.openingElement;
+ if(!reorderGroup(p)||(!isNextImage(p)&&!/^[a-z]/.test(o.name.name))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return false;
+ const a=attribute(o,'style'),cls=attribute(o,'className');
+ if(cls&&!stringValue(cls))return false;
+ if(!a)return true;
+ const obj=a.value?.expression;
+ return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(prop.key.name!=='zIndex'||['NumericLiteral','StringLiteral'].includes(prop.value.type)));
+}
+function stackOrder(style,attributes,responsive){
+ let base=0;
+ for(const token of String(attributes.className??'').split(/\s+/)){
+  const match=token.match(/^(-?)z-(\d+|\[-?\d+\])$/);
+  if(match)base=(match[1]?-1:1)*Number(match[2].replace(/[\[\]]/g,''));
+ }
+ const numeric=(value,fallback)=>/^-?\d+$/.test(String(value??''))&&Number.isSafeInteger(Number(value))?Number(value):value==='auto'?0:fallback;
+ base=numeric(style.zIndex,base);
+ return {base,...Object.fromEntries(['desktop','tablet','mobile'].map(scope=>[scope,numeric(responsive[scope]?.zIndex,base)]))};
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -196,9 +216,40 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
+}
+// Stack order is front to back; later DOM siblings paint first in a tie.
+function stackLayer(source,{revision,id,targetId,placement,scope,tailwind}){
+ if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
+ if(!['before','after'].includes(placement)||scope&&!['desktop','tablet','mobile'].includes(scope))throw Error('Invalid stacking operation.');
+ const doc=inspect(source),layer=doc.nodes.find(n=>n.id===id),target=doc.nodes.find(n=>n.id===targetId);
+ if(!layer?.stackable||!target?.stackable||layer.parentId!==target.parentId||layer.reorderGroup!==target.reorderGroup)throw Error('Stack layers within the same editable container.');
+ if(id===targetId)return source;
+ const group=doc.nodes.filter(n=>n.parentId===layer.parentId&&n.reorderGroup===layer.reorderGroup);
+ const z=n=>n.stackOrder[scope??'base'];
+ const sorted=(items,override={})=>[...items].sort((a,b)=>(override[b.id]??z(b))-(override[a.id]??z(a))||Number(b.id)-Number(a.id));
+ const before=sorted(group),desired=before.filter(n=>n.id!==id),index=desired.findIndex(n=>n.id===targetId)+(placement==='after'?1:0);
+ desired.splice(index,0,layer);
+ const signature=items=>items.map(n=>n.id).join(',');
+ if(signature(before)===signature(desired))return source;
+ const upper=desired[index-1],lower=desired[index+1],floor=Math.min(0,...group.map(z));
+ let values={};
+ const candidates=[z(layer),upper?z(upper):z(target)+1,lower?z(lower):z(target)-1,upper?z(upper)-1:z(target)+1,lower?z(lower)+1:z(target)-1];
+ const candidate=candidates.find(v=>Number.isSafeInteger(v)&&v>=floor&&Math.abs(v)<=2147483647&&signature(sorted(group,{[id]:v}))===signature(desired));
+ if(candidate!==undefined)values[id]=candidate;
+ else {
+  if(group.some(n=>!n.stackable))throw Error('Cannot normalize stacking across a read-only layer.');
+  // When integer levels collide, preserve every other layer's relative order.
+  desired.forEach((n,i)=>{values[n.id]=desired.length-i;});
+ }
+ let next=source;
+ for(const n of [...group].sort((a,b)=>Number(b.id)-Number(a.id))){
+  if(values[n.id]===undefined||values[n.id]===z(n))continue;
+  next=edit(next,{revision:hash(next),id:n.id,kind:scope?'responsive-style':'style',key:'zIndex',value:String(values[n.id]),scope,tailwind});
+ }
+ return next;
 }
 // Reorder only direct JSX siblings separated by whitespace. Never move across
 // expressions, fragments, text or component boundaries.
@@ -533,6 +584,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   let next=edit(source,{revision,id,kind:segment===undefined?'text':'text-segment',value,segment});
   for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:scope?'responsive-style':'style',key,value,scope,tailwind});return next;
  }
+ if(kind==='stack')return stackLayer(source,{revision,id,targetId,placement,scope,tailwind});
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(kind==='resize'){
   if(![width,height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192))throw Error('Invalid resize dimensions.');
@@ -646,7 +698,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','alignSelf','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio','backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundBlendMode','borderColor','borderWidth','borderStyle','borderImageSource','borderImageSlice','borderImageRepeat','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','filter','backdropFilter','isolation','zIndex'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||(!isNextImage(p)&&!/^[a-z]/.test(n.openingElement.name.name)))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
