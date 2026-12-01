@@ -82,6 +82,14 @@ function imported(p,name,modules,exported){
  const b=p.scope.getBinding(name);const imp=b?.path;
  return !!imp&&(exported==='default'?imp.isImportDefaultSpecifier():imp.isImportSpecifier()&&imp.node.imported.name===exported)&&modules.includes(imp.parentPath.node.source.value);
 }
+function isNextImage(p){const name=p.node.openingElement.name;return name.type==='JSXIdentifier'&&imported(p,name.name,['next/image'],'default');}
+function imageInfo(p){
+ const o=p.node.openingElement,next=isNextImage(p);
+ if(o.name.name!=='img'&&!next)return null;
+ const src=attribute(o,'src'),alt=attribute(o,'alt'),spread=o.attributes.some(a=>a.type==='JSXSpreadAttribute');
+ const fill=attribute(o,'fill'),fillValue=fill?.value?.expression;
+ return {next,src:stringValue(src)?.value??null,alt:stringValue(alt)?.value??'',replaceable:!spread&&(!src||!!stringValue(src)),altEditable:!spread&&(!alt||!!stringValue(alt)),fill:!!fill&&(!fill.value||fillValue?.value===true),dynamicFill:!!fill&&!!fill.value&&fillValue?.type!=='BooleanLiteral'};
+}
 function isNextLink(p){const name=p.node.openingElement.name;return name.type==='JSXIdentifier'&&imported(p,name.name,['next/link'],'default');}
 function navigationLiteral(p){
  const a=attribute(p.node.openingElement,'onClick'),fn=a?.value?.expression;
@@ -132,7 +140,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'];
 const breakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
 function responsiveValues(className){
@@ -164,7 +172,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -210,7 +218,7 @@ const containers=new Set(['div','main','section','article','header','footer','as
 function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
 function canMove(p){
  const o=p.node.openingElement;
- if(!p.parentPath.isJSXElement()||o.name.type!=='JSXIdentifier'||! /^[a-z][a-z0-9-]*$/.test(o.name.name)||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return false;
+ if(!p.parentPath.isJSXElement()||o.name.type!=='JSXIdentifier'||(!isNextImage(p)&&! /^[a-z][a-z0-9-]*$/.test(o.name.name))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return false;
  const a=attribute(o,'style');if(!a)return true;
  const obj=a.value?.expression;
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
@@ -250,7 +258,13 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  let patch;
  traverse(ast,{JSXElement(p){
    const n=p.node;if(String(n.start)!==id)return;
-   if(kind==='rich-text'){
+   if(kind==='image-source'||kind==='image-alt'){
+     const info=imageInfo(p),o=n.openingElement,key=kind==='image-source'?'src':'alt';
+     if(!info||!(key==='src'?info.replaceable:info.altEditable)||typeof value!=='string'||value.length>4096)throw Error('Image property requires an editable literal.');
+     if(key==='src'){validDestination(value);if(!/^(https?:\/\/|\/(?!\/))/i.test(value))throw Error('Use an HTTP image URL or a project public path.');}
+     const a=attribute(o,key),replacement=key+'={'+JSON.stringify(value)+'}';
+     if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
+   } else if(kind==='rich-text'){
      const model=richText(p,source);if(!model)throw Error('Dynamic or unsupported rich text is read-only.');
      patch=[n.openingElement.end,n.closingElement.start,serializeRich(model,runs)];
    } else if(kind==='insert'){
@@ -281,7 +295,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
    } else if(kind==='responsive-style'){
      const o=n.openingElement;
-     if(!/^[a-z]/.test(o.name.name)||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Responsive edits require a host JSX element without spread props.');
+     if((!isNextImage(p)&&!/^[a-z]/.test(o.name.name))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Responsive edits require a host JSX element without spread props.');
      const a=attribute(o,'className'),literal=stringValue(a);
      if(a&&!literal)throw Error('Responsive edits require a literal className.');
      const classes=responsiveClass(literal?.value??'',key,value,scope,tailwind),replacement='className={'+JSON.stringify(classes)+'}';
@@ -329,8 +343,8 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
-     if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight','objectFit','objectPosition','aspectRatio'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(n.openingElement.name.type!=='JSXIdentifier'||(!isNextImage(p)&&!/^[a-z]/.test(n.openingElement.name.name)))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
      const a=o.attributes.find(a=>a.type==='JSXAttribute'&&a.name.name==='style');
@@ -350,4 +364,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};

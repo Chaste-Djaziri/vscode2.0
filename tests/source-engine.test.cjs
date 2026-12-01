@@ -72,3 +72,15 @@ test('rich text supports explicit line breaks, inline code conversion, and empty
  const empty=edit(s,{revision:d.revision,id:n.id,kind:'rich-text',runs:[]});
  assert.equal(descriptors(empty).nodes[0].richText.text,'');
 });
+
+test('native and imported Next images support literal source, alt, crop and movement edits',()=>{
+ const {descriptors}=require('../electron/design-mapping.cjs');
+ const s='import Picture from "next/image";const A=()=> <main className="frame"><Picture src="/old.png" alt="Old" width={200} height={100}/><img src="/x.png" /></main>';
+ const d=descriptors(s),n=d.nodes[1];assert.equal(n.tag,'img');assert.equal(n.image.next,true);assert.equal(n.canMove,true);
+ let next=edit(s,{revision:d.revision,id:n.id,kind:'image-source',value:'/images/new.png'});let r=inspect(next);assert.equal(r.nodes[1].image.src,'/images/new.png');
+ next=edit(next,{revision:r.revision,id:n.id,kind:'style-group',styles:{objectFit:'cover',objectPosition:'25% 80%',width:'150px',height:'150px'}});r=inspect(next);
+ assert.equal(r.nodes[1].style.objectFit,'cover');assert.equal(r.nodes[1].style.objectPosition,'25% 80%');assert.equal(r.nodes[1].attributes.width,200);
+ next=edit(next,{revision:r.revision,id:n.id,kind:'image-alt',value:'New image'});assert.equal(inspect(next).nodes[1].image.alt,'New image');
+ assert.throws(()=>edit(s,{revision:d.revision,id:n.id,kind:'image-source',value:'javascript:alert(1)'}));
+ const dynamic='const A=()=> <img src={url} alt="image"/>';const a=inspect(dynamic);assert.throws(()=>edit(dynamic,{revision:a.revision,id:a.nodes[0].id,kind:'image-source',value:'/test.png'}));
+});
