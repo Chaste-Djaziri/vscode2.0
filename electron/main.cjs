@@ -9,6 +9,7 @@ const {resolveComponent}=require('./component-definition.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
+const pages=require('./pages.cjs');
 const {contextActions,copiedPath}=require('./explorer-menu.cjs');
 const {LivePreview}=require('./live-preview.cjs');
 const {Worker}=require('node:worker_threads');
@@ -102,6 +103,8 @@ app.whenReady().then(()=>{
  handle('project:close',()=>{preview.stop();terminal.stop();root=undefined;chosenParent=undefined;return true;});
  handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();terminal.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
+ handle('pages:list',async()=>pages.discover(root,await list()));
+ handle('pages:create',async options=>pages.createPage(root,await list(),options));
  handle('explorer:entries',rel=>explorer.entries(root,rel));
  handle('explorer:context-menu',async({rel,allowEdit})=>{
   if(!root||typeof rel!=='string')throw Error('Open a project first.');

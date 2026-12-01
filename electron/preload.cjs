@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('studio',{
  renameEntry:options=>ipcRenderer.invoke('explorer:rename',options),
  trashEntry:rel=>ipcRenderer.invoke('explorer:trash',rel),
  revealEntry:rel=>ipcRenderer.invoke('explorer:reveal',rel),
+ pages:()=>ipcRenderer.invoke('pages:list'),
+ createPage:options=>ipcRenderer.invoke('pages:create',options),
  entries:folder=>ipcRenderer.invoke('explorer:entries',folder),
  list:()=>ipcRenderer.invoke('project:list'),
  diagnostics:(rel,source)=>ipcRenderer.invoke('project:diagnostics',{rel,source}),
