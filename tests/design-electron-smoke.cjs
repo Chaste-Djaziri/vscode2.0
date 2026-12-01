@@ -49,7 +49,9 @@ app.whenReady().then(async()=>{
   config.version=3;await update();
   for(const count of [1,2]){await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:count});}
   await update();
+  assert.equal(await wc.executeJavaScript('document.querySelector(".first").getAttribute("contenteditable")'),'plaintext-only');
   await wc.debugger.sendCommand('Input.insertText',{text:'New & better'});
+  assert.equal(await wc.executeJavaScript('document.querySelector(".first").textContent'),'New & better');
   const tree=await wc.debugger.sendCommand('DOM.getDocument',{depth:-1,pierce:true});
   function findBold(n){const a=n.attributes??[];if(n.nodeName==='BUTTON'&&a[a.indexOf('title')+1]==='Bold')return n;for(const c of [...(n.children??[]),...(n.shadowRoots??[])]){const result=findBold(c);if(result)return result;}}
   const bold=findBold(tree.root);assert.ok(bold,'floating formatting toolbar');
@@ -70,7 +72,7 @@ app.whenReady().then(async()=>{
   await mixUpdate();
   const point=await wc.executeJavaScript('(()=>{const range=document.createRange();range.selectNodeContents(document.querySelector("h1").firstChild);const r=range.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
   for(const count of [1,2]){await input('mousePressed',point.x,point.y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',point.x,point.y,{button:'left',buttons:0,clickCount:count});}
-  await mixUpdate();await wc.debugger.sendCommand('Input.insertText',{text:'Change the'});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await mixUpdate();await wc.debugger.sendCommand('Input.insertText',{text:'Change the'});assert.equal(await wc.executeJavaScript('document.querySelector("h1").textContent'), 'Change the page.tsx file.');assert.equal(await wc.executeJavaScript('document.querySelector("h1 code").textContent'), 'page.tsx');await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   const segment=(await mixUpdate()).find(e=>e.kind==='text-edit');assert.equal(segment?.segment,0);assert.equal(segment?.value,'Change the');assert.ok(edit(mixed,{...segment,kind:'text-segment',revision:mix.revision}).includes('{"Change the "}<code>page.tsx</code>'));
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
   wc.debugger.detach();win.destroy();app.exit(0);
