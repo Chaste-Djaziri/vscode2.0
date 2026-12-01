@@ -75,8 +75,8 @@ function inspect(source){
    if(style?.value?.expression?.type==='ObjectExpression'){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
-   const attributes={};for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;}
-   nodes.push({attributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
+   nodes.push({attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -155,6 +155,19 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(!part)throw Error('Mixed text segment is not editable.');
      const child=n.children[segment],leading=part.value.match(/^\s*/)[0],trailing=part.value.match(/\s*$/)[0];
      patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
+   } else if(kind==='prop'){
+     const o=n.openingElement,tag=o.name.name,custom=/^[A-Z]/.test(tag),a=attribute(o,key);
+     if(typeof key!=='string'||! /^[a-zA-Z][\w-]*$/.test(key)||/^on/i.test(key)||['key','ref','href','target','rel','style','dangerouslySetInnerHTML','children'].includes(key)||(!custom&&!['className','id','title','aria-label','disabled'].includes(key))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Unsupported or dynamic JSX property.');
+     if(typeof value!=='string'||value.length>10000)throw Error('Invalid JSX property value.');
+     const old=a?.value?.type==='JSXExpressionContainer'?a.value.expression:a?.value;
+     if(a&&a.value&&!['StringLiteral','NumericLiteral','BooleanLiteral'].includes(old?.type))throw Error('Dynamic JSX property is read-only.');
+     if(!a&&key!=='disabled')throw Error('Only existing literal properties can be edited.');
+     let literal;
+     if(key==='disabled'||a&&!a.value||old?.type==='BooleanLiteral'){if(!['true','false'].includes(value))throw Error('Enter true or false.');literal='{'+value+'}';}
+     else if(old?.type==='NumericLiteral'){if(!value.trim()||!Number.isFinite(Number(value)))throw Error('Enter a number.');literal='{'+String(Number(value))+'}';}
+     else literal='{'+JSON.stringify(value)+'}';
+     const replacement=key+'='+literal;
+     if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
    } else if(kind==='link-target'){
      if(!['true','false'].includes(value)||linkTarget(p)===null)throw Error('Dynamic or unsupported link target.');
      const o=n.openingElement,existing=attribute(o,'target'),rel=attribute(o,'rel');
