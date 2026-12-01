@@ -1,6 +1,7 @@
 // electron/preload.cjs
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('studio',{
+ onProjectCommand:callback=>{const listener=(_event,action)=>callback(action);ipcRenderer.on('menu:project-command',listener);return ()=>ipcRenderer.removeListener('menu:project-command',listener);},
  terminalStart:(id,cols,rows)=>ipcRenderer.invoke('terminal:start',{id,cols,rows}),
  terminalInput:(id,data)=>ipcRenderer.invoke('terminal:input',{id,data}),
  terminalResize:(id,cols,rows)=>ipcRenderer.invoke('terminal:resize',{id,cols,rows}),

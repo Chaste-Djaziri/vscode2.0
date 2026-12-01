@@ -1,6 +1,7 @@
 // electron/main.cjs
-const {app,BrowserWindow,dialog,ipcMain,shell}=require('electron');
+const {app,BrowserWindow,dialog,ipcMain,shell,Menu}=require('electron');
 const fs=require('node:fs/promises');
+const {applicationMenu}=require('./application-menu.cjs');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
 const {descriptors}=require('./design-mapping.cjs');
@@ -35,6 +36,9 @@ function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!=
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
 app.whenReady().then(()=>{
  win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu(action=>{
+  if(!win.isDestroyed()&&!win.webContents.isDestroyed()&&!win.webContents.isLoadingMainFrame())win.webContents.send('menu:project-command',action);
+ })));
  preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);},event=>{if(!win.isDestroyed())win.webContents.send('preview:design-event',event);});
  terminal=new LocalTerminal(event=>{if(!win.isDestroyed())win.webContents.send('terminal:event',event);});
  win.on('close',()=>{preview.stop(false);terminal.stop();void diagnosticWorker?.terminate();});
