@@ -18,7 +18,7 @@ async function until(fn,label,timeout=12000){
  await fs.symlink(path.join(__dirname,'../node_modules'),path.join(root,'node_modules'),'dir');
  await fs.writeFile(path.join(root,'index.html'),'<html><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
  await fs.writeFile(path.join(root,'src/main.jsx'),'import React from "react";import {createRoot} from "react-dom/client";import App from "./App";createRoot(document.getElementById("root")).render(<App/>);');
- const sourceFile=path.join(root,'src/App.tsx');await fs.writeFile(sourceFile,'import React from "react";export default function App(){return <main className="hero"><h1>Workspace fixture</h1><p>Editable words</p></main>}');
+ const sourceFile=path.join(root,'src/App.tsx');await fs.writeFile(path.join(root,'src/Card.tsx'),'import React from "react";export default function Card(){return <article>Local card</article>}');await fs.writeFile(sourceFile,'import React from "react";import Card from "./Card";export default function App(){return <main className="hero"><h1>Workspace fixture</h1><p>Editable words</p><a href="/about">Read more</a><Card/></main>}');
  await fs.writeFile(path.join(data,'recent-projects.json'),JSON.stringify([root]));
  require('../electron/main.cjs');
  await app.whenReady();
@@ -53,6 +53,19 @@ async function until(fn,label,timeout=12000){
  await until(async()=>{const views=win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc&&v!==view);if(views.length!==3)return false;const widths=await Promise.all(views.map(v=>v.webContents.executeJavaScript('innerWidth').catch(()=>0)));return [1440,768,390].every((w,i)=>Math.abs(w-widths[i])<15);},'three native responsive viewports',20000);
  await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');
  await until(()=>win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc).length===1,'comparison cleanup');
+ await js('document.querySelector(".studio-header .canvas-modes button:nth-child(2)").click()');
+ await until(()=>js('!!document.querySelector(".structure-node-title")'),'structure workspace');
+ await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.textContent.includes("<Card />")).click()');
+ await until(()=>js('Array.from(document.querySelectorAll("button")).some(b=>b.textContent==="Open definition")'),'component definition control');
+ await js('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Open definition").click()');
+ await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.textContent.includes("Card.tsx"))'),'local definition');
+ await js('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Return to importer").click()');
+ await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.textContent.includes("<Card />"))'),'return to importer');
+ await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.textContent.includes("<main />")).click()');
+ await js('document.querySelector(".rail button[title=\\\"Insert components\\\"]").click()');
+ await until(()=>js('!!document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]")'),'insert palette');
+ await js('document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]").click()');
+ await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('<h2>New heading</h2>'),'source-backed insert');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, stacked trees, inspector, undo/redo, Vite artboard and mobile viewport');
