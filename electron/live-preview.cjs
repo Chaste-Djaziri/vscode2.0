@@ -1,5 +1,5 @@
 // electron/live-preview.cjs
-const {WebContentsView}=require('electron');
+const {WebContentsView,View}=require('electron');
 const {spawn}=require('node:child_process');
 const net=require('node:net');
 const fs=require('node:fs/promises');
@@ -22,7 +22,7 @@ function localRoute(origin,route){
  const url=new URL(route,origin);if(url.origin!==origin)throw Error('Only local preview routes are supported.');return url.href;
 }
 class LivePreview{
- constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.covered=false;this.design=null;this.designVersion=0;this.comparison=[];}
+ constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.covered=false;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
@@ -101,8 +101,8 @@ class LivePreview{
    const ids=new Set(config.nodes.map(n=>n.id));
    for(const event of events.slice(0,20)){
     if(!event||event.version!==config.version)continue;
-    if(event.kind==='tool'&&['move','hand','scale','frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image','measure','pen','pencil','comment','annotation'].includes(event.tool)||event.kind==='measure'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isFinite(v)&&v>=0&&v<=100000)||event.kind==='image-crop'&&event.id===config.cropId&&config.nodes.some(n=>n.id===event.id&&n.image)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100)||event.kind==='image-replace'&&config.nodes.some(n=>n.id===event.id&&n.image?.replaceable)||event.kind==='rich-text-edit'&&require('./source-engine.cjs').validRichRuns(config.nodes.find(n=>n.id===event.id)?.richText,event.runs)&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color','backgroundColor'].includes(k)&&typeof v==='string'&&v.length<=300))||event.kind==='move'&&config.dragMode==='free'&&config.nodes.some(n=>n.id===event.id&&n.canMove&&n.parentId===event.parentId)&&ids.has(event.parentId)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768)&&(event.alignment===undefined||event.alignment&&['x','y'].includes(event.alignment.axis)&&['flex-start','center','flex-end'].includes(event.alignment.value)&&event[event.alignment.axis]===0)||event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&((['pen','pencil'].includes(event.value)&&require('./source-engine.cjs').validVectorPoints(event.points))||['frame','rectangle','line','arrow','ellipse','polygon','star','row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable','move-unavailable','crop-unavailable','image-unavailable'].includes(event.kind)){
-     this.emitDesign({...event,file:config.file,revision:config.revision,viewport:config.viewport,scope:config.scope});
+    if(event.kind==='canvas-pan'&&config.tool==='hand'&&[event.x,event.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=32768)||event.kind==='tool'&&['move','hand','scale','frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image','measure','pen','pencil','comment','annotation'].includes(event.tool)||event.kind==='measure'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isFinite(v)&&v>=0&&v<=100000)||event.kind==='image-crop'&&event.id===config.cropId&&config.nodes.some(n=>n.id===event.id&&n.image)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100)||event.kind==='image-replace'&&config.nodes.some(n=>n.id===event.id&&n.image?.replaceable)||event.kind==='rich-text-edit'&&require('./source-engine.cjs').validRichRuns(config.nodes.find(n=>n.id===event.id)?.richText,event.runs)&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color','backgroundColor'].includes(k)&&typeof v==='string'&&v.length<=300))||event.kind==='move'&&config.dragMode==='free'&&config.nodes.some(n=>n.id===event.id&&n.canMove&&n.parentId===event.parentId)&&ids.has(event.parentId)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768)&&(event.alignment===undefined||event.alignment&&['x','y'].includes(event.alignment.axis)&&['flex-start','center','flex-end'].includes(event.alignment.value)&&event[event.alignment.axis]===0)||event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&((['pen','pencil'].includes(event.value)&&require('./source-engine.cjs').validVectorPoints(event.points))||['frame','rectangle','line','arrow','ellipse','polygon','star','row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable','move-unavailable','crop-unavailable','image-unavailable'].includes(event.kind)){
+     this.emitDesign({...event,...(event.kind==='canvas-pan'?{x:event.x*wc.getZoomFactor(),y:event.y*wc.getZoomFactor()}:{}),file:config.file,revision:config.revision,viewport:config.viewport,scope:config.scope});
     }
    }
   }catch(e){if(this.current===run&&this.designVersion===version&&config&&!run.designError){run.designError=true;this.emitDesign({kind:'error',file:config.file,revision:config.revision,message:String(e)});}}
@@ -112,7 +112,7 @@ class LivePreview{
  setComparison(rects){
   if(!Array.isArray(rects)||rects.length===0){this.clearComparison();this.applyBounds();return;}
   const run=this.current;if(!run?.ready||rects.length!==3||!rects.every((r,i)=>r&&['x','y','width','height','viewport'].every(k=>Number.isFinite(r[k]))&&r.viewport===[1440,768,390][i]))throw Error('Invalid comparison bounds.');
-  run.view?.setVisible(false);const [ww,wh]=this.win.getContentSize();
+  run.view?.setVisible(false);this.clipHost?.setVisible(false);const [ww,wh]=this.win.getContentSize();
   if(!this.comparison.length){
    try{for(const r of rects){
     const view=new WebContentsView({webPreferences:{partition:'compare-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
@@ -134,17 +134,33 @@ class LivePreview{
  async cover(open){if(!open){this.covered=false;this.applyBounds();return null;}const run=this.current,wc=run?.view?.webContents;if(!wc||wc.isDestroyed()||!run.pageReady||this.comparison.length)return null;const image=await wc.capturePage();if(this.current!==run||image.isEmpty())return null;this.covered=true;this.applyBounds();return image.toDataURL();}
  async metrics(){const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)throw Error('Preview is not ready.');const height=await wc.executeJavaScriptInIsolatedWorld(1002,[{code:'Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0,innerHeight)'}]);if(!Number.isFinite(height)||height<1)throw Error('Could not measure the page.');return {height};}
  setBounds(rect){
-  if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;
+  if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k]))||rect.width>8192||rect.height>8192||rect.viewport<1||rect.viewport>8192||rect.clip&&(!['x','y','width','height'].every(k=>Number.isFinite(rect.clip[k]))||rect.clip.width<0||rect.clip.height<0))return;
   this.bounds=rect;this.applyBounds();
  }
+ // The native browser keeps the complete artboard viewport even when it extends
+ // beyond the workspace. A parent View clips the off-canvas part without
+ // changing the web page's CSS viewport or leaking over the editor panels.
+ mountPreview(view,clip){
+  if(clip){
+   if(!this.clipHost){this.clipHost=new View();this.clipHost.setBackgroundColor('#00000000');this.win.contentView.removeChildView(view);this.win.contentView.addChildView(this.clipHost);this.clipHost.addChildView(view);}
+  }else if(this.clipHost){
+   this.clipHost.removeChildView(view);this.win.contentView.removeChildView(this.clipHost);this.clipHost=null;this.win.contentView.addChildView(view);
+  }
+ }
  applyBounds(){
-  const view=this.current?.view;if(!view)return;if(this.comparison.length){view.setVisible(false);return;}
-  const r=this.bounds;if(!this.enabled||!r||r.width<=0||r.height<=0||this.win.isDestroyed()){view.setVisible(false);return;}
+  const view=this.current?.view;if(!view)return;
+  const r=this.bounds;if(this.comparison.length||!this.enabled||!r||r.width<=0||r.height<=0||this.win.isDestroyed()){view.setVisible(false);this.clipHost?.setVisible(false);return;}
   const [ww,wh]=this.win.getContentSize();
-  const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
-  if(!width||!height){view.setVisible(false);return;}
-  view.setBounds({x,y,width,height});
-  const zoom=Math.max(.005,Math.min(1,width/Math.max(1,r.viewport)));
+  const clip=r.clip??{x:0,y:0,width:ww,height:wh};
+  const cx=Math.max(0,Math.ceil(clip.x)),cy=Math.max(0,Math.ceil(clip.y)),right=Math.min(ww,Math.floor(clip.x+clip.width)),bottom=Math.min(wh,Math.floor(clip.y+clip.height));
+  const x=Math.round(r.x),y=Math.round(r.y),width=Math.max(1,Math.floor(r.width)),height=Math.max(1,Math.floor(r.height));
+  const visible=right>cx&&bottom>cy&&x+width>cx&&y+height>cy&&x<right&&y<bottom;
+  if(!visible){view.setVisible(false);this.clipHost?.setVisible(false);return;}
+  const clipped=x<cx||y<cy||x+width>right||y+height>bottom;
+  this.mountPreview(view,clipped);
+  if(clipped){this.clipHost.setBounds({x:cx,y:cy,width:right-cx,height:bottom-cy});this.clipHost.setVisible(!this.covered);view.setBounds({x:x-cx,y:y-cy,width,height});}
+  else view.setBounds({x,y,width,height});
+  const zoom=Math.max(.005,Math.min(3,width/Math.max(1,r.viewport)));
   if(Math.abs(view.webContents.getZoomFactor()-zoom)>0.00001)view.webContents.setZoomFactor(zoom);
   view.setVisible(this.current.pageReady===true&&!this.covered);
  }
@@ -154,7 +170,7 @@ class LivePreview{
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();for(const {view} of this.comparison)if(!view.webContents.isDestroyed())view.webContents.reload();}
  stop(notify=true){
   this.clearComparison();this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
-  if(run?.view){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(run.view);if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
+  if(run?.view){try{if(!this.win.isDestroyed()){if(this.clipHost){this.clipHost.removeChildView(run.view);this.win.contentView.removeChildView(this.clipHost);}else this.win.contentView.removeChildView(run.view);}this.clipHost=null;if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');
  }

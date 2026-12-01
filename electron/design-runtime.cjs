@@ -380,7 +380,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
   if(!config?.enabled||!e.isTrusted||e.button!==0)return;
   if(editing){if(e.target===host||insideText(e))return;suppress(e);finishText(true);return;}
   refresh();
-  if(config.tool==='hand'){suppress(e);handGesture={pointer:e.pointerId,x:e.clientX,y:e.clientY,target:scrollTarget(document.elementFromPoint(e.clientX,e.clientY))};paint();return;}
+  if(config.tool==='hand'){suppress(e);handGesture={pointer:e.pointerId,x:e.clientX,y:e.clientY,screenX:e.screenX,screenY:e.screenY,scroll:e.altKey,target:scrollTarget(document.elementFromPoint(e.clientX,e.clientY))};paint();return;}
   if(vectorTools.has(config.tool)){suppress(e);const target=vectorGesture?.target??dragContainer(e);if(!target){emit({kind:'invalid-drop'});return;}if(!vectorGesture)vectorGesture={tool:config.tool,target,points:[],hover:null,pointer:e.pointerId};const g=vectorGesture,p=vectorPoint(g,e);if(g.points.length<512&&(!g.points.length||Math.hypot(p[0]-g.points.at(-1)[0],p[1]-g.points.at(-1)[1])>1))g.points.push(p);g.hover=null;paint();return;}
   if(drawTools.has(config.tool)){suppress(e);const target=dragContainer(e);if(!target){emit({kind:'invalid-drop'});return;}drawGesture={pointer:e.pointerId,target,tool:config.tool,x:e.clientX,y:e.clientY,endX:e.clientX,endY:e.clientY};paint();return;}
   if(['comment','annotation','motion'].includes(config.tool)){suppress(e);const source=hit(e.clientX,e.clientY,true);if(source){config.selected=source.id;emit({kind:'select',id:source.id,computed:computed(source.el)});paint();}return;}
@@ -402,7 +402,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
  window.addEventListener('pointermove',e=>{
   if(!config?.enabled||!e.isTrusted)return;
   if(editing)return;
-  if(handGesture&&handGesture.pointer===e.pointerId){suppress(e);if(handGesture.target===document.scrollingElement)window.scrollBy({left:handGesture.x-e.clientX,top:handGesture.y-e.clientY,behavior:'instant'});else handGesture.target?.scrollBy({left:handGesture.x-e.clientX,top:handGesture.y-e.clientY,behavior:'instant'});handGesture.x=e.clientX;handGesture.y=e.clientY;return;}
+  if(handGesture&&handGesture.pointer===e.pointerId){suppress(e);const g=handGesture;if(g.scroll){if(g.target===document.scrollingElement)window.scrollBy({left:g.x-e.clientX,top:g.y-e.clientY,behavior:'instant'});else g.target?.scrollBy({left:g.x-e.clientX,top:g.y-e.clientY,behavior:'instant'});}else{const dx=e.screenX-g.screenX,dy=e.screenY-g.screenY;if(Number.isFinite(dx)&&Number.isFinite(dy)&&(dx||dy)){const last=events.at(-1);if(last?.kind==='canvas-pan'&&last.version===config.version){last.x+=dx;last.y+=dy;}else emit({kind:'canvas-pan',x:dx,y:dy});}}g.x=e.clientX;g.y=e.clientY;g.screenX=e.screenX;g.screenY=e.screenY;return;}
   if(vectorGesture){suppress(e);const g=vectorGesture,p=vectorPoint(g,e),last=g.points.at(-1);if(g.tool==='pencil'&&e.buttons===1&&g.points.length<512&&Math.hypot(p[0]-last[0],p[1]-last[1])>=2)g.points.push(p);else if(g.tool==='pen')g.hover=p;paint();return;}
   if(drawGesture&&drawGesture.pointer===e.pointerId){suppress(e);const r=drawGesture.target.el.getBoundingClientRect();drawGesture.endX=Math.max(r.left,Math.min(r.right,e.clientX));drawGesture.endY=Math.max(r.top,Math.min(r.bottom,e.clientY));paint();return;}
   hover=hit(e.clientX,e.clientY);

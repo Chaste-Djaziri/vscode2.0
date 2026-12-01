@@ -209,7 +209,7 @@ async function until(fn,label,timeout=12000){
  await until(()=>live.executeJavaScript('(()=>{const v=document.querySelector("video[data-studio-background]");return !!v&&v.readyState>=1&&v.muted&&v.loop&&v.videoWidth===32})()').catch(()=>false),'video metadata loaded');
  await until(()=>js('!!document.querySelector("[title=\\"Remove video fill\\"]:not(:disabled)")'),'video removal ready');
  await paint('Remove video fill');await until(async()=>!inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.tag==='main').backgroundVideo,'video removed');
- // Full-page overview uses document height, and Hand mode scrolls the live document.
+ // Full-page overview uses document height; Hand pans the paper, Option+Hand scrolls the document.
  await paint('Desktop');await until(()=>live.executeJavaScript('Math.abs(innerWidth-1440)<15&&Math.abs(innerHeight-900)<20').catch(()=>false),'desktop before overview');
  await live.executeJavaScript('void (document.querySelector("main").style.minHeight="2400px")');
  await paint('Full page overview');
@@ -226,9 +226,13 @@ async function until(fn,label,timeout=12000){
  await live.executeJavaScript('void (document.querySelector("main").style.minHeight="2400px")');
  await until(()=>live.executeJavaScript('document.scrollingElement.scrollHeight>2000').catch(()=>false),'scrollable document');
  live.debugger.attach('1.3');
- await mouse('mousePressed',300,300);await mouse('mouseMoved',300,100);await mouse('mouseReleased',300,100);
+ for(const [type,x,y,buttons] of [['mousePressed',300,300,1],['mouseMoved',300,100,1],['mouseReleased',300,100,0]])await live.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1,modifiers:1});
  await until(()=>live.executeJavaScript('scrollY>100').catch(()=>false),'hand tool scrolls page');
  await live.executeJavaScript('window.scrollTo(0,0)');
+ const handStart=await js('document.querySelector(".live-frame").getBoundingClientRect().x');
+ await mouse('mousePressed',300,300);await mouse('mouseMoved',350,300);await mouse('mouseReleased',350,300);
+ await until(()=>js('Math.abs(document.querySelector(".live-frame").getBoundingClientRect().x-'+handStart+')>5'),'hand pans from inside preview');
+ await paint('Fit to workspace');
  await paint('Zoom out');await paint('Zoom out');
  await until(()=>js('document.querySelector(".live-frame").getBoundingClientRect().width<document.querySelector(".canvas-stage").clientWidth*.8'),'space around zoomed-out board');
  const startBoard=await js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect(),s=document.querySelector(".canvas-stage").getBoundingClientRect();return {x:r.x,y:r.y,px:s.left+12,py:s.top+s.height/2}})()');
@@ -239,6 +243,16 @@ async function until(fn,label,timeout=12000){
  await until(()=>Math.abs(view.getBounds().x-(startBoard.x+36))<3,'native view follows artboard');
  await paint('Fit to workspace');
  await until(()=>js('document.querySelector(".canvas-board").style.transform==="translate(0px, 0px)"'),'fit resets pan');
+ const heightStart=await js('(()=>{const h=document.querySelector(".artboard-height-handle").getBoundingClientRect(),r=document.querySelector(".live-frame").getBoundingClientRect();return {x:h.x+h.width/2,y:h.y+h.height/2,top:r.top,height:r.height,width:r.width}})()');
+ wc.debugger.attach('1.3');
+ for(const [type,x,y,buttons] of [['mousePressed',heightStart.x,heightStart.y,1],['mouseMoved',heightStart.x,heightStart.y+70,1],['mouseReleased',heightStart.x,heightStart.y+70,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
+ wc.debugger.detach();
+ await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>950'),'artboard height extended');
+ await until(()=>live.executeJavaScript('innerHeight>950&&Math.abs(innerWidth-1440)<15').catch(()=>false),'full native viewport grows without changing width');
+ assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');
+ await paint('Reset artboard height');
+ await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'reset artboard height');
+
  await js('document.querySelector("[aria-label=\\"Rectangle tools\\"]").click()');
  await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Rectangle")).click()');
  await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'rectangle tool active');
