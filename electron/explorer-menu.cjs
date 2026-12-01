@@ -12,7 +12,14 @@ function contextActions(rel,isDirectory,allowEdit,dispatch){
   item('New Folder…','directory',canCreate),
   {type:'separator'},
   item('Reveal in Finder','reveal'),
+  item('Copy Path','copy-path'),
+  item('Copy Relative Path','copy-relative-path'),
   ...(!root?[{type:'separator'},item('Rename…','rename',canChange),item('Move to Trash','trash',canChange)]:[])
  ];
 }
-module.exports={contextActions};
+function copiedPath(root,target,action){
+ if(action==='copy-path')return target;
+ if(action==='copy-relative-path')return path.relative(root,target)||'.';
+ throw Error('Unsupported clipboard action.');
+}
+module.exports={contextActions,copiedPath};

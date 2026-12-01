@@ -1,5 +1,5 @@
 // electron/main.cjs
-const {app,BrowserWindow,dialog,ipcMain,shell,Menu}=require('electron');
+const {app,BrowserWindow,dialog,ipcMain,shell,Menu,clipboard}=require('electron');
 const fs=require('node:fs/promises');
 const {applicationMenu}=require('./application-menu.cjs');
 const path=require('node:path');
@@ -7,7 +7,7 @@ const engine=require('./source-engine.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
-const {contextActions}=require('./explorer-menu.cjs');
+const {contextActions,copiedPath}=require('./explorer-menu.cjs');
 const {LivePreview}=require('./live-preview.cjs');
 const {Worker}=require('node:worker_threads');
 const {LocalTerminal}=require('./terminal.cjs');
@@ -94,7 +94,11 @@ app.whenReady().then(()=>{
   return new Promise(resolve=>{
    let action=null;
    const menu=Menu.buildFromTemplate(contextActions(rel,isDirectory,allowEdit===true,value=>{action=value;}));
-   menu.popup({window:win,callback:()=>resolve(action)});
+   menu.popup({window:win,callback:()=>{
+    if(action==='copy-path'||action==='copy-relative-path'){
+     clipboard.writeText(copiedPath(root,target,action));resolve(null);
+    }else resolve(action);
+   }});
   });
  });
  handle('explorer:create',async({parent,name,type})=>{if(!root)throw Error('Open a project first.');return explorer.create(root,parent,name,type);});
