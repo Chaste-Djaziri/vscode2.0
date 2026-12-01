@@ -1,6 +1,6 @@
 // src/FileExplorer.tsx
 import {Fragment,useEffect,useRef,useState} from 'react';
-import {ChevronRight,ChevronDown,Folder,FolderOpen,File,FileCode,FileJson,FileText,Image,Braces,RefreshCw,ChevronsDownUp,Atom,GitBranch,Settings,FilePlus,FolderPlus,MoreHorizontal,Pencil,Trash2,ExternalLink,X} from 'lucide-react';
+import {ChevronRight,ChevronDown,Folder,FolderOpen,File,FileCode,FileJson,FileText,Image,Braces,RefreshCw,ChevronsDownUp,Atom,GitBranch,Settings,FilePlus,FolderPlus,MoreHorizontal} from 'lucide-react';
 export type ExplorerEntry={name:string;path:string;type:'directory'|'file';generated:boolean;editable:boolean};
 export function FileIcon({name}:{name:string}){
  const n=name.toLowerCase();
@@ -10,7 +10,7 @@ export function FileIcon({name}:{name:string}){
 type Props={root:string;activeFile:string;dirty:boolean;busy:boolean;onOpen:(path:string)=>void;onChanged:(oldPath:string,newPath:string|null)=>Promise<void>};
 export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChanged}:Props){
  const [expanded,setExpanded]=useState<Set<string>>(new Set([''])),[entries,setEntries]=useState<Record<string,ExplorerEntry[]>>({}),[error,setError]=useState(''),[loading,setLoading]=useState<Set<string>>(new Set()),[focus,setFocus]=useState('');
- const [menu,setMenu]=useState<ExplorerEntry|null>(null),[form,setForm]=useState<{type:'file'|'directory'|'rename';parent:string;entry?:ExplorerEntry}|null>(null),[name,setName]=useState(''),[working,setWorking]=useState(false);
+ const [form,setForm]=useState<{type:'file'|'directory'|'rename';parent:string;entry?:ExplorerEntry}|null>(null),[name,setName]=useState(''),[working,setWorking]=useState(false);
  const submissionPending=useRef(false),cancelled=useRef(false);
  const blocked=busy||working||dirty;
  function parentOf(p:string){return p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';}
@@ -24,7 +24,7 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
   const ancestors=['',...parts.map((_,i)=>parts.slice(0,i+1).join('/'))];
   setExpanded(old=>new Set([...old,...ancestors]));
   for(const p of ancestors)if(!entries[p]&&!loading.has(p))void load(p);
-  setMenu(null);setError('');setName(type==='rename'?entry?.name??'':'');setForm({type,parent,entry});
+  setError('');setName(type==='rename'?entry?.name??'':'');setForm({type,parent,entry});
  }
  function cancelInline(){if(submissionPending.current)return;cancelled.current=true;setForm(null);setName('');setError('');}
  async function submit(openCreatedFile=true){
@@ -45,14 +45,14 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
    if(openCreatedFile)setFocus(newPath);
    setExpanded(old=>new Set([...old,'',form.parent]));
    cancelled.current=true;setForm(null);setName('');
-   await load(form.parent);
-  }catch(e){setError(String(e));}
+   await load(form.parent);return true;
+  }catch(e){setError(String(e));return false;}
   finally{submissionPending.current=false;setWorking(false);}
  }
  function finishCreationOnBlur(){if(form&&form.type!=='rename'&&!submissionPending.current&&!cancelled.current){if(name.trim())void submit(false);else cancelInline();}}
 
- async function trash(e:ExplorerEntry){if(blocked)return;setMenu(null);setWorking(true);setError('');try{if(await window.studio.trashEntry(e.path)){await onChanged(e.path,null);setFocus('');await load(parentOf(e.path));}}catch(err){setError(String(err));}finally{setWorking(false);}}
- async function reveal(p:string){setMenu(null);try{await window.studio.revealEntry(p);}catch(e){setError(String(e));}}
+ async function trash(e:ExplorerEntry){if(blocked)return;setWorking(true);setError('');try{if(await window.studio.trashEntry(e.path)){await onChanged(e.path,null);setFocus('');await load(parentOf(e.path));}}catch(err){setError(String(err));}finally{setWorking(false);}}
+ async function reveal(p:string){try{await window.studio.revealEntry(p);}catch(e){setError(String(e));}}
  const generation=useRef(0);const tree=useRef<HTMLDivElement>(null);
  async function load(folder:string,token=generation.current){
   setLoading(old=>new Set(old).add(folder));
@@ -64,7 +64,18 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  useEffect(()=>{if(!activeFile)return;const parts=activeFile.split('/');const ancestors=parts.slice(0,-1).map((_,i)=>parts.slice(0,i+1).join('/'));setExpanded(old=>new Set([...old,'',...ancestors]));for(const p of ancestors)if(!entries[p])void load(p);},[root,activeFile]);
  function toggle(p:string){if(working||submissionPending.current)return;const open=expanded.has(p);if(open&&form&&(p===''||form.parent===p||form.parent.startsWith(p+'/')))setForm(null);setExpanded(old=>{const next=new Set(old);if(open)next.delete(p);else next.add(p);return next;});if(!open&&!entries[p])void load(p);}
  function refresh(){setError('');for(const p of new Set(['',...expanded]))void load(p);}
- function selectRoot(){setFocus('');setMenu(null);}
+ function selectRoot(){setFocus('');}
+ async function openContext(entry?:ExplorerEntry){
+  if(busy||working||submissionPending.current)return;
+  if(form){if(form.type!=='rename'&&name.trim()){if(!await submit(false))return;}else cancelInline();}
+  const rel=entry?.path??'';setFocus(rel);
+  try{const action=await window.studio.explorerMenu({rel,allowEdit:!dirty});
+   if(action==='file'||action==='directory')begin(action,entry,entry?undefined:'');
+   else if(action==='rename'&&entry)begin('rename',entry);
+   else if(action==='trash'&&entry)await trash(entry);
+   else if(action==='reveal')await reveal(rel);
+  }catch(e){setError(String(e));}
+ }
  function collapse(){if(working||submissionPending.current)return;setForm(null);setExpanded(new Set(['']));}
  function inlineInput(depth:number){
   if(!form)return null;
@@ -83,7 +94,7 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  function row(e:ExplorerEntry,depth:number):React.ReactNode{
  const folder=e.type==='directory',open=expanded.has(e.path),active=activeFile===e.path;
  if(form?.type==='rename'&&form.entry?.path===e.path)return inlineInput(depth);
- return <div key={e.path} role="none"><button role="treeitem" aria-expanded={folder?open:undefined} aria-selected={active} className={'explorer-row '+(active?'selected-file ':'')+(e.generated?'generated-entry ':'')+(focus===e.path?'focused-entry':'')} title={e.path+(e.editable||folder?'':' — binary or unsupported file')} style={{paddingLeft:8+depth*15}} disabled={busy||working} onContextMenu={event=>{event.preventDefault();if(submissionPending.current)return;setFocus(e.path);setMenu(e);setForm(null);}} onKeyDown={event=>{if(event.key==='F2'){event.preventDefault();begin('rename',e);}if(event.key==='Delete'||(event.metaKey&&event.key==='Backspace')){event.preventDefault();void trash(e);}}} onFocus={()=>setFocus(e.path)} onClick={()=>{setFocus(e.path);if(folder)toggle(e.path);else if(e.editable)onOpen(e.path);else setError('This asset is not supported by the text editor: '+e.name);}}><span className="tree-chevron">{folder?(open?<ChevronDown size={13}/>:<ChevronRight size={13}/>):null}</span>{folder?(open?<FolderOpen size={16} className="tree-folder"/>:<Folder size={16} className="tree-folder"/>):<FileIcon name={e.name}/>}<span className="tree-label">{e.name}</span>{active&&dirty&&<span className="tree-dirty" title="Unsaved changes"/>}</button>{folder&&open&&<div role="group" className="tree-children">{children(e.path,depth+1)}</div>}</div>;
+ return <div key={e.path} role="none"><button role="treeitem" aria-expanded={folder?open:undefined} aria-selected={active} className={'explorer-row '+(active?'selected-file ':'')+(e.generated?'generated-entry ':'')+(focus===e.path?'focused-entry':'')} title={e.path+(e.editable||folder?'':' — binary or unsupported file')} style={{paddingLeft:8+depth*15}} disabled={busy||working} onContextMenu={event=>{event.preventDefault();event.stopPropagation();void openContext(e);}} onKeyDown={event=>{if(event.key==='F2'){event.preventDefault();begin('rename',e);}if(event.key==='Delete'||(event.metaKey&&event.key==='Backspace')){event.preventDefault();void trash(e);}}} onFocus={()=>setFocus(e.path)} onClick={()=>{setFocus(e.path);if(folder)toggle(e.path);else if(e.editable)onOpen(e.path);else setError('This asset is not supported by the text editor: '+e.name);}}><span className="tree-chevron">{folder?(open?<ChevronDown size={13}/>:<ChevronRight size={13}/>):null}</span>{folder?(open?<FolderOpen size={16} className="tree-folder"/>:<Folder size={16} className="tree-folder"/>):<FileIcon name={e.name}/>}<span className="tree-label">{e.name}</span>{active&&dirty&&<span className="tree-dirty" title="Unsaved changes"/>}</button>{folder&&open&&<div role="group" className="tree-children">{children(e.path,depth+1)}</div>}</div>;
  }
- return <div className={'file-explorer '+(focus===''?'root-selected':'')}><div className="explorer-title" onClick={selectRoot}>Explorer</div><div className="explorer-root"><button className="explorer-root-name" onClick={()=>{selectRoot();toggle('');}} onDoubleClick={e=>{e.preventDefault();selectRoot();begin('file',undefined,'');}} title={root+' — Double-click to create a file'}>{expanded.has('')?<ChevronDown size={15}/>:<ChevronRight size={15}/>}<strong>{root.split('/').pop()}</strong></button><div className="explorer-tools"><button title="New file" aria-label="New file" disabled={blocked} onClick={()=>begin('file')}><FilePlus size={15}/></button><button title="New folder" aria-label="New folder" disabled={blocked} onClick={()=>begin('directory')}><FolderPlus size={15}/></button><button title="Refresh explorer" aria-label="Refresh explorer" onClick={refresh}><RefreshCw size={15}/></button><button title="Collapse folders" aria-label="Collapse folders" onClick={collapse}><ChevronsDownUp size={15}/></button></div></div>{menu&&<div className="explorer-context"><div className="context-title"><span>{menu.name}</span><button aria-label="Close menu" onClick={()=>setMenu(null)}><X size={13}/></button></div><button disabled={blocked} onClick={()=>begin('file',menu)}><FilePlus size={14}/> New file</button><button disabled={blocked} onClick={()=>begin('directory',menu)}><FolderPlus size={14}/> New folder</button><button disabled={blocked} onClick={()=>begin('rename',menu)}><Pencil size={14}/> Rename <small>F2</small></button><button onClick={()=>void reveal(menu.path)}><ExternalLink size={14}/> Reveal in Finder</button><button disabled={blocked} className="context-danger" onClick={()=>void trash(menu)}><Trash2 size={14}/> Move to Trash</button></div>}{dirty&&<div className="tree-hint">Save changes before file operations.</div>}{error&&<div className="explorer-error" role="alert">{error}<button onClick={()=>setError('')}>Dismiss</button></div>}<div ref={tree} className="explorer-tree" role="tree" aria-label="Project files" tabIndex={-1} onClick={e=>{if(e.target===e.currentTarget){selectRoot();e.currentTarget.focus({preventScroll:true});}}} onDoubleClick={e=>{if(e.target===e.currentTarget){e.preventDefault();selectRoot();begin('file',undefined,'');}}}>{expanded.has('')&&children('',0)}</div></div>;
+ return <div className={'file-explorer '+(focus===''?'root-selected':'')}><div className="explorer-title" onClick={selectRoot} onContextMenu={e=>{e.preventDefault();void openContext();}}>Explorer</div><div className="explorer-root" onContextMenu={e=>{e.preventDefault();void openContext();}}><button className="explorer-root-name" onClick={()=>{selectRoot();toggle('');}} onDoubleClick={e=>{e.preventDefault();selectRoot();begin('file',undefined,'');}} title={root+' — Double-click to create a file'}>{expanded.has('')?<ChevronDown size={15}/>:<ChevronRight size={15}/>}<strong>{root.split('/').pop()}</strong></button><div className="explorer-tools"><button title="New file" aria-label="New file" disabled={blocked} onClick={()=>begin('file')}><FilePlus size={15}/></button><button title="New folder" aria-label="New folder" disabled={blocked} onClick={()=>begin('directory')}><FolderPlus size={15}/></button><button title="Refresh explorer" aria-label="Refresh explorer" onClick={refresh}><RefreshCw size={15}/></button><button title="Collapse folders" aria-label="Collapse folders" onClick={collapse}><ChevronsDownUp size={15}/></button></div></div>{dirty&&<div className="tree-hint">Save changes before file operations.</div>}{error&&<div className="explorer-error" role="alert">{error}<button onClick={()=>setError('')}>Dismiss</button></div>}<div ref={tree} className="explorer-tree" role="tree" aria-label="Project files" tabIndex={-1} onContextMenu={e=>{if(e.target instanceof Element&&!e.target.closest(".explorer-row,.explorer-inline")){e.preventDefault();void openContext();}}} onClick={e=>{if(e.target===e.currentTarget){selectRoot();e.currentTarget.focus({preventScroll:true});}}} onDoubleClick={e=>{if(e.target===e.currentTarget){e.preventDefault();selectRoot();begin('file',undefined,'');}}}>{expanded.has('')&&children('',0)}</div></div>;
 }

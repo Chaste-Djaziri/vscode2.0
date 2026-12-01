@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('studio',{
  close:()=>ipcRenderer.invoke('project:close'),
  open:()=>ipcRenderer.invoke('project:open'),
  demo:()=>ipcRenderer.invoke('project:demo'),
+ explorerMenu:options=>ipcRenderer.invoke('explorer:context-menu',options),
  createEntry:options=>ipcRenderer.invoke('explorer:create',options),
  renameEntry:options=>ipcRenderer.invoke('explorer:rename',options),
  trashEntry:rel=>ipcRenderer.invoke('explorer:trash',rel),

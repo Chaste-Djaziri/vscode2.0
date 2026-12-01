@@ -1,0 +1,15 @@
+// tests/explorer-menu.test.cjs
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {contextActions}=require('../electron/explorer-menu.cjs');
+const items=(rel,dir,edit=true,dispatch=()=>{})=>contextActions(rel,dir,edit,dispatch).filter(x=>x.click);
+test('root and directory menus create in the selected context and protect the root',()=>{
+ const actions=[];const root=items('',true,true,a=>actions.push(a));
+ assert.deepEqual(root.map(x=>x.label),['New File…','New Folder…','Reveal in Finder']);
+ root[0].click();root[1].click();assert.deepEqual(actions,['file','directory']);
+ assert.ok(items('src',true).find(x=>x.label==='Rename…').enabled);
+});
+test('read-only and generated directories cannot be mutated',()=>{
+ for(const item of items('node_modules/pkg',true))if(item.label!=='Reveal in Finder')assert.equal(item.enabled,false);
+ assert.equal(items('src/page.tsx',false,false)[0].enabled,false);
+});

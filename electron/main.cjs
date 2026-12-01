@@ -7,6 +7,7 @@ const engine=require('./source-engine.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
+const {contextActions}=require('./explorer-menu.cjs');
 const {LivePreview}=require('./live-preview.cjs');
 const {Worker}=require('node:worker_threads');
 const {LocalTerminal}=require('./terminal.cjs');
@@ -86,6 +87,16 @@ app.whenReady().then(()=>{
  handle('project:demo',async()=>{const dest=path.join(app.getPath('userData'),'demo');await fs.mkdir(dest,{recursive:true});try{await fs.copyFile(path.join(__dirname,'../examples/demo/App.tsx'),path.join(dest,'App.tsx'),require('node:fs').constants.COPYFILE_EXCL);}catch(e){if(e.code!=='EEXIST')throw e;}preview.stop();terminal.stop();root=await fs.realpath(dest);return {root,files:await list()};});
  handle('project:list',()=>list());
  handle('explorer:entries',rel=>explorer.entries(root,rel));
+ handle('explorer:context-menu',async({rel,allowEdit})=>{
+  if(!root||typeof rel!=='string')throw Error('Open a project first.');
+  const target=rel?await explorer.resolve(root,rel):root;
+  const isDirectory=(await fs.stat(target)).isDirectory();
+  return new Promise(resolve=>{
+   let action=null;
+   const menu=Menu.buildFromTemplate(contextActions(rel,isDirectory,allowEdit===true,value=>{action=value;}));
+   menu.popup({window:win,callback:()=>resolve(action)});
+  });
+ });
  handle('explorer:create',async({parent,name,type})=>{if(!root)throw Error('Open a project first.');return explorer.create(root,parent,name,type);});
  handle('explorer:rename',async({rel,name})=>explorer.rename(root,rel,name));
  handle('explorer:trash',async rel=>{const target=await explorer.resolve(root,explorer.mutable(rel));const result=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Move to Trash'],defaultId:0,cancelId:0,message:'Move '+path.basename(target)+' to Trash?',detail:'You can recover the item from the macOS Trash.'});if(result.response!==1)return false;await shell.trashItem(target);return true;});
