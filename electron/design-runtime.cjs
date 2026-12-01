@@ -170,7 +170,7 @@ function installDesign(matchElements){
  function dragContainer(e){let target=hit(e.clientX,e.clientY);while(target&&!descriptor(target.id)?.canInsert){const parent=descriptor(target.id)?.parentId,el=mapped.get(parent);target=el?{id:parent,el}:null;}return target;}
  window.addEventListener('dragover',e=>{if(!config?.enabled||!e.isTrusted||!Array.from(e.dataTransfer?.types??[]).includes(mime))return;suppress(e);refresh();insertTarget=dragContainer(e);e.dataTransfer.dropEffect=insertTarget?'copy':'none';paint();},true);
  window.addEventListener('dragleave',e=>{if(!config?.enabled||!insertTarget)return;if(e.relatedTarget===null){insertTarget=null;paint();}},true);
- window.addEventListener('drop',e=>{if(!config?.enabled||!e.isTrusted||!Array.from(e.dataTransfer?.types??[]).includes(mime))return;suppress(e);refresh();const target=dragContainer(e),value=e.dataTransfer.getData(mime);insertTarget=null;if(target&&/^[a-z]{1,30}$/.test(value))emit({kind:'insert',id:target.id,value});else emit({kind:'invalid-drop'});paint();},true);
+ window.addEventListener('drop',e=>{if(!config?.enabled||!e.isTrusted||!Array.from(e.dataTransfer?.types??[]).includes(mime))return;suppress(e);refresh();const target=dragContainer(e),value=e.dataTransfer.getData(mime);insertTarget=null;if(target&&/^(?:[a-z]{1,30}|component:\d+)$/.test(value))emit({kind:'insert',id:target.id,value});else emit({kind:'invalid-drop'});paint();},true);
  window.addEventListener('dragstart',e=>{if(config?.enabled&&e.isTrusted)suppress(e);},true);
  window.addEventListener('keydown',e=>{if(config?.enabled&&!editing&&e.key==='Escape'){gesture=null;hover=null;paint();}},true);
  window.addEventListener('scroll',()=>{if(config?.enabled)paint();},true);

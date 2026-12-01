@@ -62,6 +62,14 @@ function validDestination(value){
  return value;
 }
 function linkTarget(p){const d=destination(p),o=p.node.openingElement;if(d?.kind!=='link')return null;const target=attribute(o,'target'),rel=attribute(o,'rel');if(target&&!stringValue(target)||rel&&!stringValue(rel))return null;return stringValue(target)?.value==='_blank';}
+function reusableComponent(p){
+ const n=p.node,o=n.openingElement,name=o.name.name;
+ if(o.name.type!=='JSXIdentifier'||! /^[A-Z]/.test(name)||!o.selfClosing)return false;
+ const binding=p.scope.getBinding(name);if(!binding)return false;
+ if(binding.path.isImportDefaultSpecifier()||binding.path.isImportSpecifier()){const mod=binding.path.parentPath.node.source.value;if(!mod.startsWith('.')&&!mod.startsWith('@/'))return false;}
+ else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
+ return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -76,7 +84,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -140,8 +148,17 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
    const n=p.node;if(String(n.start)!==id)return;
    if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
-     if(!Object.hasOwn(templates,value))throw Error('Unknown component template.');
-     const pos=n.closingElement.start;patch=[pos,pos,'\n'+templates[value]+'\n'];
+     let template=Object.hasOwn(templates,value)?templates[value]:null;
+     if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
+      const from=value.slice(10);let candidate;
+      traverse(ast,{JSXElement(q){if(String(q.node.start)===from){candidate=q;q.stop();}}});
+      if(!candidate||!reusableComponent(candidate))throw Error('Component is not a reusable static instance.');
+      const name=candidate.node.openingElement.name.name;
+      if(p.scope.getBinding(name)!==candidate.scope.getBinding(name))throw Error('Component is not accessible in this scope.');
+      template=source.slice(candidate.node.start,candidate.node.end);
+     }
+     if(!template)throw Error('Unknown component template.');
+     const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='text'){
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');
      const literal=literalText(n);
