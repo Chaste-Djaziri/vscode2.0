@@ -71,6 +71,7 @@ app.whenReady().then(()=>{
  handle('preview:stop',()=>preview.stop());
  handle('preview:motion',options=>preview.motion(options));
  handle('preview:metrics',()=>preview.metrics());
+ handle('preview:focus-paper',name=>preview.focusPaper(name));
  handle('preview:cover',open=>preview.cover(open===true));
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:comparison',rects=>preview.setComparison(rects));

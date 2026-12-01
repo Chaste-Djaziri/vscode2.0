@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('studio',{
  previewComparison:rects=>ipcRenderer.invoke('preview:comparison',rects),
  previewMotion:options=>ipcRenderer.invoke('preview:motion',options),
  previewMetrics:()=>ipcRenderer.invoke('preview:metrics'),
+ previewFocusPaper:name=>ipcRenderer.invoke('preview:focus-paper',name),
  previewCover:open=>ipcRenderer.invoke('preview:cover',open),
  previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),
  previewPaper:enabled=>ipcRenderer.invoke('preview:paper',enabled),

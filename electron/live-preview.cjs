@@ -150,6 +150,23 @@ class LivePreview{
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:'globalThis.__studioDesign?.motion('+JSON.stringify(payload)+')'}]);
  }
  async cover(open){const generation=++this.coverGeneration;if(!open){this.covered=false;this.applyBounds();return null;}const run=this.current,wc=run?.view?.webContents;if(!wc||wc.isDestroyed()||!run.pageReady||this.comparison.length)return null;const image=await wc.capturePage();if(generation!==this.coverGeneration||this.current!==run||image.isEmpty()||this.comparison.length||!this.enabled)return null;this.covered=true;this.applyBounds();return image.toDataURL();}
+ async focusPaper(name){
+  if(typeof name!=='string'||!/^(original|section-[a-z0-9-]+)$/.test(name))throw Error('Invalid section identifier.');
+  const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)return false;
+  const code='('+function(name){
+   const el=document.querySelector('[data-studio-paper="'+name+'"]');
+   if(!el){if(name==='original'&&!document.querySelector('[data-studio-paper="page"]')){window.scrollTo(0,0);return true;}return false;}
+   const track=el.parentElement,run=track?.parentElement;
+   if(run?.getAttribute('data-studio-paper')?.startsWith('run-')&&track?.getAttribute('data-studio-paper')?.startsWith('track-')&&getComputedStyle(track).position==='sticky'){
+    const panels=Array.from(track.children).filter(n=>n.matches('[data-studio-paper]')),index=panels.indexOf(el);
+    if(index<0||panels.length<2)return false;
+    const top=window.scrollY+run.getBoundingClientRect().top,range=Math.max(0,run.offsetHeight-innerHeight);
+    window.scrollTo({top:top+range*index/(panels.length-1),behavior:'instant'});
+   }else el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+   return true;
+  }.toString()+')('+JSON.stringify(name)+')';
+  return !!await wc.executeJavaScriptInIsolatedWorld(1002,[{code}]);
+ }
  async metrics(){const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)throw Error('Preview is not ready.');const height=await wc.executeJavaScriptInIsolatedWorld(1002,[{code:'Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0,innerHeight)'}]);if(!Number.isFinite(height)||height<1)throw Error('Could not measure the page.');return {height};}
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k]))||rect.width>8192||rect.height>8192||rect.viewport<1||rect.viewport>8192||rect.clip&&(!['x','y','width','height'].every(k=>Number.isFinite(rect.clip[k]))||rect.clip.width<0||rect.clip.height<0))return;
