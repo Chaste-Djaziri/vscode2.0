@@ -178,7 +178,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -225,7 +225,8 @@ const templates={
  'input':'<label>Label <input type="text" placeholder="Enter text" /></label>',
  'navigation':'<nav><a href="/">Home</a></nav>',
  'card':'<article style={{padding: "24px", border: "1px solid #ccc", borderRadius: "8px"}}><h3>Card title</h3><p>Card description</p></article>',
- 'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
+ 'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>',
+ 'page-section':'<section style={{width: "100%", maxWidth: "100%", minHeight: "320px", flexShrink: 0, boxSizing: "border-box", padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
 // A managed background is a normal native JSX video, never executable code.
@@ -362,6 +363,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      }
      if(!template)throw Error('Unknown component template.');
      if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
+     if(value==='page-section'&&styles){const h=String(styles.height);if(!/^\d{1,4}px$/.test(h)||parseInt(h)<120||parseInt(h)>8192)throw Error('Invalid section height.');template=template.replace('minHeight: "320px"','minHeight: '+JSON.stringify(h));}
      const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='text'){
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');

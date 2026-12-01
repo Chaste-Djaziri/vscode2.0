@@ -169,3 +169,12 @@ test('media insertion uses project assets and preserves natural aspect ratio',()
  const clip=edit(source,{revision:d.revision,id,kind:'insert-media',value:'/videos/clip-123.webm'});assert.match(clip,/<video src="\/videos\/clip-123.webm" controls playsInline/);
  assert.throws(()=>edit(source,{revision:d.revision,id,kind:'insert-media',value:'https://example.com/image.png'}));
 });
+
+test('page extension appends a responsive section without replacing existing content',()=>{
+ const source='const App=()=> <main><p>Keep this</p></main>',d=inspect(source),id=d.nodes[0].id;
+ assert.equal(d.nodes[0].canInsert,true);
+ const next=edit(source,{revision:d.revision,id,kind:'insert',value:'page-section',styles:{height:'540px'}});
+ const section=inspect(next).nodes.find(n=>n.tag==='section');
+ assert.equal(section.parentId,id);assert.equal(section.style.width,'100%');assert.equal(section.style.minHeight,'540px');assert.equal(section.style.flexShrink,0);assert.match(next,/<p>Keep this<\/p>/);
+ assert.throws(()=>edit(source,{revision:d.revision,id,kind:'insert',value:'page-section',styles:{height:'9000px'}}));
+});

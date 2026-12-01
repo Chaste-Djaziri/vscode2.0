@@ -65,3 +65,5 @@
 
 /* Auxiliary tools overlay the paper without taking space from the artboard. */
 .canvas-workbench{position:relative}.canvas-aux-overlay{position:absolute;z-index:18;bottom:104px;left:8px;right:8px;display:flex;justify-content:center;pointer-events:none}.canvas-aux-overlay>*{pointer-events:auto;box-shadow:0 6px 24px #0007}.canvas-overview-error{position:absolute;bottom:4px;left:8px;z-index:21}
+
+.artboard-add-section{position:absolute;top:calc(100% + 15px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px 8px;background:#202126;border:1px dashed #626f98;color:#b5c5ff;border-radius:4px;font-size:10px;white-space:nowrap;cursor:pointer;z-index:5}.artboard-add-section:hover{background:#343b51}.artboard-add-section:disabled{opacity:.5}.paper-section-ghost{position:absolute;top:calc(100% + 12px);left:0;right:0;border:1px dashed #a9bbff;background:#a9bbff18;display:flex;align-items:center;justify-content:center;color:#b5c5ff;font-size:11px;pointer-events:none}

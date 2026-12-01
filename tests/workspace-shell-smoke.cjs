@@ -337,6 +337,11 @@ async function until(fn,label,timeout=12000){
  await mouse('mousePressed',devPoint.x,devPoint.y);await mouse('mouseReleased',devPoint.x,devPoint.y);live.debugger.detach();
  await until(()=>js('document.querySelector(".dev-measurements")?.textContent.includes("Rendered box")'),'developer box metrics');
  assert.equal(await js('document.querySelector(".inspector-tabs button:nth-child(2)").getAttribute("aria-selected")'),'true');
+ await paint('Add section below');
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='320px'),'new section persisted');
+ await until(()=>live.executeJavaScript('!!document.querySelector("main section")').catch(()=>false),'new section rendered');
+ await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>=1220'),'artboard extended after section insertion');
+ await paint('Reset artboard height');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, rich text alignment, image selection/crop/resize/move/import, and responsive previews');
