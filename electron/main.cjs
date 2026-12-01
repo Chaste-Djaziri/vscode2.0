@@ -67,6 +67,8 @@ app.whenReady().then(()=>{
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:show',visible=>preview.show(visible));
  handle('preview:reload',()=>preview.reload());
+ handle('preview:navigate',route=>preview.navigate(route));
+ handle('preview:browser',()=>shell.openExternal(preview.browserURL()));
  handle('preview:design',async options=>{
   if(!options?.enabled){preview.setDesign(null);return 0;}
   if(typeof options.file!=='string'||! /\.(tsx|jsx|js)$/.test(options.file))throw Error('Select a JSX source file for Design mode.');

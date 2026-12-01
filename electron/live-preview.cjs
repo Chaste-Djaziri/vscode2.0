@@ -17,9 +17,13 @@ function devCommand(pkg,port){
 function freePort(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});}
 function listening(port){return new Promise(resolve=>{const s=net.connect({host:'127.0.0.1',port});let done=false;const finish=v=>{if(done)return;done=true;s.destroy();resolve(v);};s.setTimeout(500);s.once('connect',()=>finish(true));s.once('error',()=>finish(false));s.once('timeout',()=>finish(false));});}
 function cleanOutput(s){return String(s).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\r/g,'\n');}
+function localRoute(origin,route){
+ if(typeof route!=='string'||route.length>4096||!route.startsWith('/')||route.startsWith('//')||/[\\\x00-\x20\x7f]/.test(route))throw Error('Enter a local route beginning with /.');
+ const url=new URL(route,origin);if(url.origin!==origin)throw Error('Only local preview routes are supported.');return url.href;
+}
 class LivePreview{
  constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.design=null;this.designVersion=0;}
- send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',...extra});}
+ send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
   const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
@@ -30,7 +34,7 @@ class LivePreview{
   const env={...process.env,PATH:[process.env.PATH,'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin'].filter(Boolean).join(path.delimiter),NEXT_TELEMETRY_DISABLED:'1',FORCE_COLOR:'0'};
   delete env.ELECTRON_RUN_AS_NODE;
   const child=spawn('npm',args,{cwd:root,env,detached:process.platform!=='win32',shell:false,stdio:['ignore','pipe','pipe']});
-  const run={child,origin,port,view:null,ready:false,logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
+  const run={child,origin,port,view:null,ready:false,route:'/',logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
   this.send('starting',{url:origin,logs:'$ npm '+args.join(' ')+'\n'});
   const output=chunk=>{if(this.current!==run)return;run.logs=(run.logs+cleanOutput(chunk)).slice(-24000);this.send(run.ready?'ready':'starting',{url:origin,logs:run.logs});};
   child.stdout.on('data',output);child.stderr.on('data',output);
@@ -58,6 +62,8 @@ class LivePreview{
   wc.setWindowOpenHandler(()=>({action:'deny'}));
   const guard=(event,details)=>{const url=typeof details==='string'?details:details?.url??event.url;try{if(new URL(url).origin!==run.origin)event.preventDefault();}catch{event.preventDefault();}};
   wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+  const trackRoute=()=>{if(this.current!==run||wc.isDestroyed())return;try{const u=new URL(wc.getURL());if(u.origin!==run.origin)return;run.route=u.pathname+u.search+u.hash;this.send('ready',{url:run.origin,logs:run.logs});}catch{}};
+  wc.on('did-navigate',trackRoute);wc.on('did-navigate-in-page',trackRoute);
   wc.on('console-message',details=>{
    if(this.current!==run||typeof details.message!=='string')return;
    const source=String(details.sourceId??'').slice(0,300);
@@ -111,6 +117,8 @@ class LivePreview{
   view.webContents.setZoomFactor(Math.max(.05,Math.min(1,width/Math.max(1,r.viewport))));view.setVisible(true);
  }
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
+ async navigate(route){const run=this.current,wc=run?.view?.webContents;if(!run?.ready||!wc||wc.isDestroyed())throw Error('Start preview first.');const url=localRoute(run.origin,route);await wc.loadURL(url);}
+ browserURL(){const run=this.current;if(!run?.ready)throw Error('Start preview first.');return localRoute(run.origin,run.route);}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
  stop(notify=true){
   const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
@@ -119,4 +127,4 @@ class LivePreview{
   if(notify)this.send('idle');
  }
 }
-module.exports={LivePreview,devCommand};
+module.exports={LivePreview,devCommand,localRoute};

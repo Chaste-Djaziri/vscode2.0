@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('studio',{
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
  previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),
  previewShow:visible=>ipcRenderer.invoke('preview:show',visible),
+ previewNavigate:route=>ipcRenderer.invoke('preview:navigate',route),
+ previewBrowser:()=>ipcRenderer.invoke('preview:browser'),
  previewReload:()=>ipcRenderer.invoke('preview:reload'),
  onPreview:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:state',listener);return ()=>ipcRenderer.removeListener('preview:state',listener);},
  recent:()=>ipcRenderer.invoke('project:recent'),
