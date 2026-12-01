@@ -1,0 +1,15 @@
+/* src/pages.css */
+.pages-panel{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.pages-count{font-size:10px;color:#777b86;margin-left:4px;letter-spacing:0}
+.pages-tree{min-height:0;flex:1;overflow:auto;padding:2px 6px 12px}
+.pages-row{display:flex;align-items:center;gap:3px;min-width:0;border-left:2px solid transparent;border-radius:4px;padding-right:3px}
+.pages-row:hover{background:#24262c}.pages-current{background:#232833}.pages-selected{background:#30394f!important;border-left-color:#8da5ff;color:#c5d2ff}
+.pages-page-row{min-height:37px}.pages-children{margin-left:17px;border-left:1px solid #353840;padding:3px 0 5px 5px}
+.pages-section-row{min-height:27px}.pages-name,.pages-chevron,.pages-action{border:0;background:transparent;color:inherit;display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border-radius:4px}
+.pages-name{flex:1;text-align:left;font-size:12px;line-height:1.35}.pages-name svg{flex-shrink:0;color:#969eaf}.pages-name>span{display:flex;flex-direction:column;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.pages-name strong{font-weight:550;overflow:hidden;text-overflow:ellipsis}.pages-name small{font-size:10px;color:#858b99;overflow:hidden;text-overflow:ellipsis}
+.pages-chevron{width:17px;flex-shrink:0;padding:2px;color:#858b99}.pages-action{color:#969eaf;flex-shrink:0}.pages-action:hover,.pages-chevron:hover{background:#353b48;color:#d4defc}
+.pages-form{margin:0 10px 8px;padding:10px;background:#1f2229;border:1px solid #363b46;border-radius:7px;display:grid;gap:8px;font-size:11px}
+.pages-form label{display:grid;gap:4px;color:#b9bdc9}.pages-form input,.pages-form select{min-width:0;width:100%;border:1px solid #414654;border-radius:4px;background:#17191e;color:#e3e7f2;padding:7px 8px;font-size:12px}.pages-form small,.pages-note{font-size:11px;color:#9da2af;margin:0;overflow-wrap:anywhere}
+.pages-form-actions{display:flex;justify-content:flex-end;gap:5px}.pages-form-actions button{border:1px solid #3c4250;border-radius:4px;background:#292d36;color:#cdd3e0;font-size:11px;padding:5px 8px}.pages-form-actions button[type=submit]{background:#52639b;color:white;border-color:#6375af}
+.pages-footer{border-top:1px solid #2e3138;padding:8px 11px;color:#868b98;font-size:10px;display:grid;gap:4px}.pages-footer small{font-size:10px}.pages-error{color:#f1a4a4;margin:4px 11px;font-size:11px;overflow-wrap:anywhere}.pages-note{padding:5px 9px}
+.stacked-sidebar.focus-pages .explorer-section{flex-basis:var(--explorer-ratio,50%)}

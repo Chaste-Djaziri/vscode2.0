@@ -139,7 +139,26 @@ async function until(fn,label,timeout=12000){
  await js('document.querySelector(".live-primary").click()');
  await until(()=>js('document.querySelector(".paper-path-steps")?.children.length===6'),'directional chain restored from JSX');
  assert.equal(await fs.readFile(sourceFile,'utf8'),directionalSource);
+ // Pages panel uses the actual project route, names, selection and source-backed append.
+ await paint('Pages');
+ await until(()=>js('document.querySelectorAll(".pages-section-row").length===6'),'page tree restores all sections');
+ await paint('Open section Home');
+ await until(()=>js('document.querySelector(".paper-path-step:first-child button")?.getAttribute("aria-pressed")==="true"'),'page tree selects Home');
+ await paint('Rename section Home');
+ const typeValue=async value=>js('(()=>{const input=document.querySelector(".pages-form input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,'+JSON.stringify(value)+');input.dispatchEvent(new Event("input",{bubbles:true}));})()');
+ const submitPageForm=async()=>js('document.querySelector(".pages-form button[type=submit]").click()');
+ await typeValue('Hero');await submitPageForm();
+ await until(()=>js('!!document.querySelector(\'[title="Open section Hero"]\')'),'renamed section displayed in tree');
+ await until(()=>js('!!document.querySelector(\'[title="Focus Hero"]\')'),'renamed section displayed on canvas');
+ assert.equal(inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.attributes['data-studio-paper']==='original').attributes['data-studio-section-name'],'Hero');
+ await paint('Add section to page');await typeValue('Contact');await submitPageForm();
+ await until(()=>js('document.querySelectorAll(".pages-section-row").length===7&&!!document.querySelector(\'[title="Open section Contact"]\')'),'named section appended from Pages panel');
+ const named=inspect(await fs.readFile(sourceFile,'utf8')).nodes.filter(n=>String(n.attributes['data-studio-paper']).startsWith('section-')).at(-1);
+ assert.equal(named.attributes['data-studio-section-name'],'Contact');assert.equal(named.attributes['data-studio-direction']??'down','down');
+ await paint('Open section Contact');
+ await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"'),'new section selected from tree');
+ assert.ok(await js('document.querySelector(\'[title="New page"]\').disabled'),'Vite route creation is disabled without a supported file router');
 
- console.log('PASS: directional scroll path');
+ console.log('PASS: directional scroll path and Pages panel');
  win.close();app.exit(0);
 })().catch(error=>{console.error(error);for(const win of BrowserWindow.getAllWindows())win.close();app.exit(1);});

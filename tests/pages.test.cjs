@@ -22,7 +22,7 @@ test('create a real Next page, retain source hierarchy, reject duplicate paths a
   const first=await discover(root,files);assert.equal(first.router,'app');assert.equal(first.pages[0].label,'Home');
   const result=await createPage(root,files,{route:'/services/design'});
   assert.equal(result.file,'app/services/design/page.tsx');assert.equal(result.sections[0].label,'Services / Design');
-  const source=await fs.readFile(path.join(root,result.file),'utf8');assert.equal(inspect(source).nodes[1].attributes['data-studio-paper'],'original');
+  const source=await fs.readFile(path.join(root,result.file),'utf8');assert.equal(inspect(source).nodes[1].attributes['data-studio-paper'],'original');assert.equal(inspect(source).nodes[1].canInsert,true,'new page starts with an editable container');
   await assert.rejects(createPage(root,[...files,result.file],{route:'/services/design'}),/already exists/);
   await assert.rejects(createPage(root,files,{route:'/../escape'}),/lowercase route/);
   await fs.symlink(os.tmpdir(),path.join(root,'app/escape'));

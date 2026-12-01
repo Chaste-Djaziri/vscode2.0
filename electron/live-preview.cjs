@@ -46,17 +46,18 @@ const paperCode=name=>'('+paperPanel.toString()+')('+JSON.stringify(name)+')';
 class LivePreview{
  constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.paperMode=false;this.paperFocus=null;this.covered=false;this.coverGeneration=0;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',partition:this.current?.partition,...extra});}
- async start(root){
+ async start(root,route='/'){
   this.stop(false);this.enabled=true;
   const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
   const port=await freePort(),args=devCommand(pkg,port);
   const local=path.join(root,'node_modules','.bin',pkg.dependencies?.next||pkg.devDependencies?.next?'next':'vite');
   try{await fs.access(local);}catch{throw Error('Project dependencies are missing. Run npm install in this project first.');}
   const origin='http://127.0.0.1:'+port;
+  const initialRoute=new URL(localRoute(origin,route));
   const env={...process.env,PATH:[process.env.PATH,'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin'].filter(Boolean).join(path.delimiter),NEXT_TELEMETRY_DISABLED:'1',FORCE_COLOR:'0'};
   delete env.ELECTRON_RUN_AS_NODE;
   const child=spawn('npm',args,{cwd:root,env,detached:process.platform!=='win32',shell:false,stdio:['ignore','pipe','pipe']});
-  const run={child,origin,port,partition:'preview-'+crypto.randomUUID(),view:null,ready:false,route:'/',logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
+  const run={child,origin,port,partition:'preview-'+crypto.randomUUID(),view:null,ready:false,route:initialRoute.pathname+initialRoute.search+initialRoute.hash,logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
   this.send('starting',{url:origin,logs:'$ npm '+args.join(' ')+'\n'});
   const output=chunk=>{if(this.current!==run)return;run.logs=(run.logs+cleanOutput(chunk)).slice(-24000);this.send(run.ready?'ready':'starting',{url:origin,logs:run.logs});};
   child.stdout.on('data',output);child.stderr.on('data',output);

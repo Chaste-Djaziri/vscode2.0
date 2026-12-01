@@ -67,7 +67,7 @@ async function createPage(root,files,{route}){
   parent=next;
  }
  const directory=await explorer.resolve(root,parent);
- const source='export default function Page() {\n  return (\n    <main data-studio-paper="page" style={{ width: "100%", minWidth: 0 }}>\n      <section\n        data-studio-paper="original"\n        style={{\n          width: "100%",\n          height: "100vh",\n          backgroundColor: "#ffffff",\n          color: "#171717",\n          position: "relative",\n          boxSizing: "border-box",\n        }}\n      />\n    </main>\n  );\n}\n';
+ const source='export default function Page() {\n  return (\n    <main data-studio-paper="page" style={{ width: "100%", minWidth: 0 }}>\n      <section\n        data-studio-paper="original"\n        style={{\n          width: "100%",\n          height: "100vh",\n          backgroundColor: "#ffffff",\n          color: "#171717",\n          position: "relative",\n          boxSizing: "border-box",\n        }}\n      >\n      </section>\n    </main>\n  );\n}\n';
  await fs.writeFile(path.join(directory,path.posix.basename(rel)),source,{flag:'wx'});
  return {file:rel,route,label:title(route),sections:outline(engine.inspect(source).nodes,title(route))};
 }

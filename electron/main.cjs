@@ -68,7 +68,7 @@ app.whenReady().then(()=>{
    worker.once('exit',()=>{clearTimeout(timer);if(diagnosticWorker===worker)diagnosticWorker=undefined;resolve([]);});
   });
  });
- handle('preview:start',async()=>{if(!root)throw Error('Open a project first.');try{return await preview.start(root);}catch(e){preview.send('error',{message:e.message});throw e;}});
+ handle('preview:start',async(route='/')=>{if(!root)throw Error('Open a project first.');try{return await preview.start(root,route);}catch(e){preview.send('error',{message:e.message});throw e;}});
  handle('preview:stop',()=>preview.stop());
  handle('preview:motion',options=>preview.motion(options));
  handle('preview:metrics',()=>preview.metrics());

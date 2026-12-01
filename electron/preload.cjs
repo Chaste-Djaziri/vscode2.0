@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('studio',{
  onTerminal:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('terminal:event',listener);return ()=>ipcRenderer.removeListener('terminal:event',listener);},
  previewDesign:options=>ipcRenderer.invoke('preview:design',options),
  onDesign:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:design-event',listener);return ()=>ipcRenderer.removeListener('preview:design-event',listener);},
- previewStart:()=>ipcRenderer.invoke('preview:start'),
+ previewStart:route=>ipcRenderer.invoke('preview:start',route),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
  previewComparison:rects=>ipcRenderer.invoke('preview:comparison',rects),
  previewMotion:options=>ipcRenderer.invoke('preview:motion',options),
