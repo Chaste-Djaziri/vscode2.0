@@ -23,7 +23,7 @@ function matchElements(nodes,doc){
 function installDesign(matchElements){
  if(globalThis.__studioDesign)return;
  let config=null,mapped=new Map(),events=[],hover=null,gesture=null,host=null,boxes=null,editing=null,externalSelection='';
- const keys=['display','flexDirection','alignItems','justifyContent','padding','gap','width','height','margin','backgroundColor','color','fontSize','fontWeight','borderRadius','textAlign'];
+ const keys=['display','flexDirection','alignItems','justifyContent','padding','gap','width','height','margin','backgroundColor','color','fontSize','fontWeight','borderRadius','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
  const css=(e,style)=>Object.assign(e.style,style);
  function overlay(){
   if(host?.isConnected)return;
