@@ -35,6 +35,12 @@ app.whenReady().then(async()=>{
   await input('mouseReleased',corner.x+40,corner.y+20,{button:'left',buttons:0,clickCount:1});
   const resized=await update();assert.equal(resized[0]?.kind,'resize');assert.equal(resized[0]?.width,260);assert.equal(resized[0]?.height,80);
   const resizedSource=edit(source,{...resized[0],revision:data.revision});assert.ok(resizedSource.includes('width: "260px"')&&resizedSource.includes('height: "80px"'));
+  // Shift constrains the original aspect ratio during a corner resize.
+  await update();
+  await input('mousePressed',corner.x,corner.y,{button:'left',buttons:1,clickCount:1});
+  await input('mouseMoved',corner.x+44,corner.y+2,{button:'left',buttons:1,modifiers:8});
+  await input('mouseReleased',corner.x+44,corner.y+2,{button:'left',buttons:0,clickCount:1,modifiers:8});
+  const proportional=(await update()).find(e=>e.kind==='resize');assert.equal(proportional?.width,264);assert.equal(proportional?.height,72);
   config.version=3;await update();
   for(const count of [1,2]){await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:count});}
   await update();
