@@ -142,7 +142,9 @@ class LivePreview{
   try{
    const events=await wc.executeJavaScriptInIsolatedWorld(1001,[{code:designScript(config,paper)}]);
    run.designInstalled=!!config||paper;
-   if(this.current!==run||!this.enabled||!Array.isArray(events))return;
+   // The design configuration, not the legacy native-view visibility flag,
+   // authorizes events from the active DOM-backed guest.
+   if(this.current!==run||run.view?.webContents!==wc||!Array.isArray(events))return;
    if(paper&&this.paperMode)for(const e of events.filter(v=>v?.kind==='canvas-wheel').slice(0,20)){if([e.x,e.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=32768)&&typeof e.zoom==='boolean')this.emitDesign({kind:'canvas-wheel',x:e.x,y:e.y,zoom:e.zoom,file:config?.file??'',revision:config?.revision??''});}
    if(this.designVersion!==version||!config)return;
    const ids=new Set(config.nodes.map(n=>n.id));

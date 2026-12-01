@@ -49,6 +49,25 @@ async function until(fn,label,timeout=12000){
  const originalGuest=await until(async()=>{try{const id=await js('document.querySelector(\'[data-paper-panel="original"] webview\').getWebContentsId()');const guest=webContents.fromId(id);return guest&&await guest.executeJavaScript('!!document.querySelector("h1")&&document.querySelector("h1").getBoundingClientRect().width>0&&getComputedStyle(document.querySelector(\'[data-studio-paper="original"]\')).visibility==="visible"')?guest:null;}catch{return null;}},'original hero visible in its own preview');
  assert.ok(originalGuest);
  console.log('scroll path: right ready');
+ // A directional section must be a real editable JSX container.
+ const activeGuest=await until(async()=>{try{const id=await js('document.querySelector(".paper-active-board webview").getWebContentsId()');const g=webContents.fromId(id);return g&&await g.executeJavaScript('!!document.querySelector("[data-studio-direction=right]")&&getComputedStyle(document.querySelector("[data-studio-direction=right]")).visibility==="visible"')?g:null;}catch{return null;}},'active directional guest');
+ await js('document.querySelector("[aria-label=\\"Rectangle tools\\"]").click()');
+ await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Rectangle")).click()');
+ await until(()=>activeGuest.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'section rectangle tool');
+ await delay(250);
+ activeGuest.focus();activeGuest.debugger.attach('1.3');
+ for(const [type,x,y,buttons] of [['mousePressed',240,180,1],['mouseMoved',420,300,1],['mouseReleased',420,300,0]]){await activeGuest.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});await delay(100);}
+ activeGuest.debugger.detach();
+ await until(async()=>{const doc=inspect(await fs.readFile(sourceFile,'utf8'));const panel=doc.nodes.find(n=>n.attributes['data-studio-direction']==='right');return doc.nodes.some(n=>n.parentId===panel.id&&n.style.width==='180px'&&n.style.height==='120px');} ,'rectangle saved inside right section');
+ await until(()=>activeGuest.executeJavaScript('!!document.querySelector("[data-studio-direction=right] [data-studio-drawn]")').catch(()=>false),'rectangle rendered inside right section');
+ await paint('Focus Section 4');
+ await paint('Insert components');
+ await until(()=>js('!!document.querySelector(".insert-panel")'),'insert panel open');
+ await paint('Insert Primary button into selected container');
+ await until(async()=>{const doc=inspect(await fs.readFile(sourceFile,'utf8'));const panel=doc.nodes.find(n=>n.attributes['data-studio-direction']==='right');return doc.nodes.some(n=>n.parentId===panel.id&&n.tag==='button');},'button saved inside right section');
+ await until(()=>activeGuest.executeJavaScript('!!document.querySelector("[data-studio-direction=right] button")').catch(()=>false),'button rendered inside right section');
+ await paint('Close insert panel');
+
  await paint('Add section to the left');
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.attributes['data-studio-direction']==='left'),'left section saved');
  await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&document.querySelector(".paper-path-steps")?.children.length===5'),'left section focused');
