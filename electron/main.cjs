@@ -4,6 +4,7 @@ const fs=require('node:fs/promises');
 const {applicationMenu}=require('./application-menu.cjs');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
+const {importImage,readChosenImage,MAX_IMAGE_BYTES}=require('./image-assets.cjs');
 const {resolveComponent}=require('./component-definition.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
@@ -113,6 +114,18 @@ app.whenReady().then(()=>{
  handle('project:definition',async({rel,id,revision})=>{const file=await resolveFile(rel),source=await fs.readFile(file,'utf8');if(engine.hash(source)!==revision)throw Error('Source changed on disk; reload first.');const node=engine.inspect(source).nodes.find(n=>n.id===id);if(!node?.reference)throw Error('No static component definition.');return resolveComponent(root,file,node.reference);});
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});
+ handle('project:image-import',async({rel,id,revision,upload})=>{
+  const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
+  // Validate source target before showing a dialog or creating an asset.
+  engine.edit(old,{revision,id,kind:'image-source',value:'/images/validation.png'});
+  let name,bytes;
+  if(upload!==undefined){if(typeof upload.name!=='string'||!(upload.bytes instanceof Uint8Array)||upload.bytes.byteLength>MAX_IMAGE_BYTES)throw Error('Invalid image upload.');name=upload.name;bytes=upload.bytes;}
+  else {const result=await dialog.showOpenDialog(win,{title:'Replace image',properties:['openFile'],filters:[{name:'Images',extensions:['png','jpg','jpeg','gif','webp','avif']}]});if(result.canceled||!result.filePaths[0])return null;name=path.basename(result.filePaths[0]);bytes=await readChosenImage(result.filePaths[0]);}
+  if(root!==activeRoot||await fs.readFile(file,'utf8')!==old)throw Error('Source changed while choosing the image.');
+  const asset=await importImage(activeRoot,name,bytes);
+  try{const source=engine.edit(old,{revision,id,kind:'image-source',value:asset.url});await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
+  catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
+ });
  handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.kind==='style-group'&&operation.scope)operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
  const dev=process.env.STUDIO_DEV==='1';
  if(dev)win.loadURL('http://127.0.0.1:5173');else win.loadFile(path.join(__dirname,'../dist/index.html'));
