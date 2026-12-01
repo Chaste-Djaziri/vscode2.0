@@ -14,18 +14,19 @@ async function until(fn,label,timeout=12000){
 }
 (async()=>{
  const root=path.join(data,'fixture');await fs.mkdir(path.join(root,'src'),{recursive:true});
- await fs.writeFile(path.join(root,'package.json'),JSON.stringify({name:'studio-shell-fixture',private:true,scripts:{dev:'vite'},dependencies:{react:'19','react-dom':'19'},devDependencies:{vite:'6'}}));
+ await fs.writeFile(path.join(root,'package.json'),JSON.stringify({name:'studio-shell-fixture',private:true,scripts:{dev:'vite'},dependencies:{react:'19','react-dom':'19'},devDependencies:{vite:'6',tailwindcss:'^4.0.0'}}));
  await fs.symlink(path.join(__dirname,'../node_modules'),path.join(root,'node_modules'),'dir');
  await fs.mkdir(path.join(root,'public'));await fs.writeFile(path.join(root,'public','wide.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect width="300" height="100" fill="red"/><rect x="100" width="100" height="100" fill="blue"/></svg>');
  await fs.writeFile(path.join(root,'index.html'),'<html><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
- await fs.writeFile(path.join(root,'src/main.jsx'),'import React from "react";import {createRoot} from "react-dom/client";import App from "./App";createRoot(document.getElementById("root")).render(<App/>);');
+ await fs.writeFile(path.join(root,'src/responsive.css'),'.hero{flex-wrap:wrap}\n');
+ await fs.writeFile(path.join(root,'src/main.jsx'),'import React from "react";import {createRoot} from "react-dom/client";import App from "./App";import "./responsive.css";createRoot(document.getElementById("root")).render(<App/>);');
  const sourceFile=path.join(root,'src/App.tsx');await fs.writeFile(path.join(root,'src/Card.tsx'),'import React from "react";export default function Card(){return <article>Local card</article>}');await fs.writeFile(sourceFile,'import React from "react";import Card from "./Card";export default function App(){return <main className="hero"><h1>Workspace <code>fixture</code></h1><p>Editable words</p><a href="/about">Read more</a><Card/><div className="image-frame" style={{width:"260px",height:"200px",flexShrink:0}}><img src="/wide.svg" alt="Test photo" style={{display:"block",width:"100px",height:"100px",objectFit:"cover"}}/></div></main>}');
  await fs.writeFile(path.join(data,'recent-projects.json'),JSON.stringify([root]));
  require('../electron/main.cjs');
  await app.whenReady();
  const win=await until(()=>BrowserWindow.getAllWindows()[0],'application window');
  const wc=win.webContents;
- const js=code=>wc.executeJavaScript(code);
+ const js=code=>wc.executeJavaScript(code).catch(e=>{throw Error(code+': '+e.message);});
  await until(()=>js('!!document.querySelector(".recent-item")'),'recent project');
  await js('document.querySelector(".recent-item").click()');
  await until(()=>js('!!document.querySelector(".layer-row")'),'layers');
@@ -35,7 +36,9 @@ async function until(fn,label,timeout=12000){
  await js('document.querySelector(".inspector-tabs button:nth-child(2)").click()');
  await until(()=>js('!!document.querySelector(".source-details")'),'Source tab');
  await js('document.querySelector(".inspector-tabs button:first-child").click()');
- await js('document.querySelector(".layout-segment button:nth-child(2)").click()');
+ await until(()=>js('document.querySelector(".responsive-scope button:nth-child(2)").getAttribute("aria-pressed")==="true"'),'desktop scope defaults automatically');
+ await js('document.querySelector(".responsive-scope button:first-child").click()');
+ await js('document.querySelector(".layout-section .layout-segment button:nth-child(2)").click()');
  await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('display: "flex"'),'source-backed display change');
  await until(()=>js('!document.querySelector(".header-history button:first-child").disabled'),'undo available');
  await js('document.querySelector(".header-history button:first-child").click()');
@@ -99,6 +102,37 @@ async function until(fn,label,timeout=12000){
  const asset=await until(async()=>{const t=await fs.readFile(sourceFile,'utf8');return t.match(/\/images\/replacement-[0-9a-f]{12}\.png/)?.[0];},'image replacement saved through IPC');
  assert.deepEqual(await fs.readFile(path.join(root,'public',asset)),Buffer.from(png,'base64'));
  await until(()=>live.executeJavaScript('document.querySelector(".image-frame img").getAttribute("src")==='+JSON.stringify(asset)+'&&document.querySelector(".image-frame img").naturalWidth===1').catch(()=>false),'uploaded image renders');
+ // Compile real Tailwind utility CSS from the current JSX, rather than
+ // approximating media-query behavior with a hand-written test stylesheet.
+ const {compile}=require('tailwindcss'),{inspect}=require('../electron/source-engine.cjs');
+ async function compileResponsive(){
+  const nodes=inspect(await fs.readFile(sourceFile,'utf8')).nodes;
+  const compiler=await compile('@tailwind utilities;');
+  const css=compiler.build(nodes.flatMap(n=>String(n.attributes.className??'').split(/\s+/).filter(Boolean)));
+  await fs.writeFile(path.join(root,'src/responsive.css'),'.hero{flex-wrap:wrap}\n'+css);
+ }
+ await js('document.querySelector(".dock-devices button:first-child").click()');
+ await until(()=>js('document.querySelector(".responsive-scope button:nth-child(2)").getAttribute("aria-pressed")==="true"'),'desktop scope reselected');
+ await delay(400);
+ const base=await live.executeJavaScript('parseFloat(getComputedStyle(document.querySelector(".image-frame img")).left)');
+ ir=await imageRect();
+ await mouse('mousePressed',ir.x+ir.w/2,ir.y+ir.h/2);await mouse('mouseMoved',ir.x+ir.w/2+40,ir.y+ir.h/2);await mouse('mouseReleased',ir.x+ir.w/2+40,ir.y+ir.h/2);
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.image)?.responsive.desktop.left,'desktop-only drag saved');
+ const desktop=inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.image);
+ assert.equal(parseFloat(desktop.style.left),base);assert.notEqual(parseFloat(desktop.responsive.desktop.left),base);
+ await compileResponsive();
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector(".image-frame img")).left==='+JSON.stringify(desktop.responsive.desktop.left)).catch(()=>false),'compiled desktop movement applied');
+ await js('document.querySelector(".dock-devices button:nth-child(3)").click()');
+ await until(()=>live.executeJavaScript('Math.abs(innerWidth-390)<12').catch(()=>false),'mobile width before editing');
+ await until(()=>js('document.querySelector(".responsive-scope button:nth-child(4)").getAttribute("aria-pressed")==="true"'),'mobile scope selected automatically');
+ await until(()=>live.executeJavaScript('parseFloat(getComputedStyle(document.querySelector(".image-frame img")).left)==='+base).catch(()=>false),'desktop movement does not leak to mobile');
+ // Explicitly recover legacy shared movement on the phone only.
+ await js('window.confirm=()=>true;document.querySelector(".device-reset").click()');
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.find(n=>n.image)?.responsive.mobile.left==='0px','mobile offset recovery saved');
+ await compileResponsive();
+ await until(()=>live.executeJavaScript('getComputedStyle(document.querySelector(".image-frame img")).left==="0px"').catch(()=>false),'compiled mobile offset reset');
+ await js('document.querySelector(".dock-devices button:first-child").click()');
+ await until(()=>live.executeJavaScript('Math.abs(innerWidth-1440)<12&&getComputedStyle(document.querySelector(".image-frame img")).left==='+JSON.stringify(desktop.responsive.desktop.left)).catch(()=>false),'desktop placement preserved after mobile recovery');
  live.debugger.detach();
  await js('document.querySelector(".dock-devices button:nth-child(3)").click()');
  await until(()=>view.webContents.executeJavaScript('Math.abs(innerWidth-390)<12').catch(()=>false),'mobile viewport');
