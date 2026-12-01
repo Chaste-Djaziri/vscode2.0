@@ -74,7 +74,14 @@ function App(){
  const [leftWidth,setLeftWidth]=useState(238),[rightWidth,setRightWidth]=useState(254),[explorerRatio,setExplorerRatio]=useState(50),[inspectorVisible,setInspectorVisible]=useState(true);
  const [design,setDesign]=useState(true),[designCount,setDesignCount]=useState(0),[designMessage,setDesignMessage]=useState(''),[computed,setComputed]=useState<Record<string,string>>({});
  const [preview,setPreview]=useState<PreviewState>({state:'idle'}),[canvasMode,setCanvasMode]=useState<CanvasMode>('live');
- useEffect(()=>window.studio.onPreview(setPreview),[]);
+ const lastPreviewRoute=useRef<{url?:string;route:string}>({route:'/'});
+ useEffect(()=>window.studio.onPreview(next=>{
+  const before=lastPreviewRoute.current,route=next.route??'/';
+  if(next.url&&next.url===before.url&&route.split('#')[0]!==before.route.split('#')[0]){
+   setDesign(false);setComputed({});setDesignMessage('Route changed. Select the corresponding JSX file before enabling Design.');
+  }
+  lastPreviewRoute.current={url:next.url,route};setPreview(next);
+ }),[]);
  function startPreview(){setCanvasMode('live');setPreview({state:'starting'});void window.studio.previewStart().catch(e=>setPreview({state:'error',message:String(e)}));}
  function stopPreview(){void window.studio.previewStop();}
  function changeCanvas(mode:CanvasMode){setCanvasMode(mode);if(mode!=='live')void window.studio.previewShow(false);}

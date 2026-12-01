@@ -62,7 +62,7 @@ class LivePreview{
   wc.setWindowOpenHandler(()=>({action:'deny'}));
   const guard=(event,details)=>{const url=typeof details==='string'?details:details?.url??event.url;try{if(new URL(url).origin!==run.origin)event.preventDefault();}catch{event.preventDefault();}};
   wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
-  const trackRoute=()=>{if(this.current!==run||wc.isDestroyed())return;try{const u=new URL(wc.getURL());if(u.origin!==run.origin)return;run.route=u.pathname+u.search+u.hash;this.send('ready',{url:run.origin,logs:run.logs});}catch{}};
+  const trackRoute=()=>{if(this.current!==run||wc.isDestroyed())return;try{const u=new URL(wc.getURL());if(u.origin!==run.origin)return;const next=u.pathname+u.search+u.hash;if(run.route.split('#')[0]!==next.split('#')[0])this.setDesign(null);run.route=next;this.send('ready',{url:run.origin,logs:run.logs});}catch{}};
   wc.on('did-navigate',trackRoute);wc.on('did-navigate-in-page',trackRoute);
   wc.on('console-message',details=>{
    if(this.current!==run||typeof details.message!=='string')return;
