@@ -202,6 +202,13 @@ function reorder(source,{revision,id,targetId,placement}){
  if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
 }
 const templates={
+ 'frame':'<div style={{width: "100%", minHeight: "120px", display: "flex", flexDirection: "column", gap: "12px"}}></div>',
+ 'rectangle':'<div style={{width: "160px", height: "100px", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
+ 'ellipse':'<div style={{width: "120px", height: "120px", borderRadius: "50%", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
+ 'line':'<div aria-hidden="true" style={{width: "160px", height: "2px", backgroundColor: "currentColor", maxWidth: "100%"}}></div>',
+ 'arrow':'<svg aria-hidden="true" width="160" height="32" viewBox="0 0 160 32" style={{maxWidth: "100%"}}><path d="M2 16H156M144 4L156 16L144 28" fill="none" stroke="currentColor" strokeWidth="2"/></svg>',
+ 'polygon':'<div aria-hidden="true" style={{width: "120px", height: "120px", clipPath: "polygon(50% 0%, 100% 100%, 0% 100%)", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
+ 'star':'<div aria-hidden="true" style={{width: "120px", height: "120px", clipPath: "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 94%, 50% 72%, 21% 94%, 32% 57%, 2% 35%, 39% 35%)", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
  'row':'<div style={{display: "flex", gap: "16px"}}>Row</div>',
  'column':'<div style={{display: "flex", flexDirection: "column", gap: "16px"}}>Column</div>',
  'grid':'<div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px"}}><div>Column 1</div><div>Column 2</div></div>',
@@ -314,6 +321,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
       template=source.slice(candidate.node.start,candidate.node.end);
      }
      if(!template)throw Error('Unknown component template.');
+     if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
      const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='text'){
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');

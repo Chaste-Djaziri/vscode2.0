@@ -133,3 +133,13 @@ test('video fills insert, replace and remove only the managed decorative video',
  assert.throws(()=>edit(source,{revision:d.revision,id,kind:'background-video',value:'https://example.com/v.mp4',key:'static'}));
  assert.throws(()=>edit(source,{revision:d.revision,id,kind:'background-video',value:'/videos/v.mp4',key:'static',scope:'mobile'}));
 });
+
+test('canvas creation tools generate normal JSX and preserve existing children',()=>{
+ const source='const App=()=> <main><p>Keep this</p></main>',d=inspect(source),id=d.nodes[0].id;
+ for(const value of ['frame','section','rectangle','ellipse','polygon','star']){
+  const next=edit(source,{revision:d.revision,id,kind:'insert',value,styles:{width:'145px',height:'72px'}});
+  const result=inspect(next);assert.equal(result.nodes[2].style.width,'145px');assert.equal(result.nodes[2].style.height,'72px');assert.equal(result.nodes[2].style.maxWidth,'100%');assert.match(next,/<p>Keep this<\/p>/);
+ }
+ for(const value of ['line','arrow','heading','paragraph','image'])assert.ok(inspect(edit(source,{revision:d.revision,id,kind:'insert',value})).nodes.length>2);
+ assert.throws(()=>edit(source,{revision:d.revision,id,kind:'insert',value:'rectangle',styles:{width:'9999px',height:'2px'}}));
+});
