@@ -55,7 +55,12 @@ class LivePreview{
  }
  attach(run){
   const view=new WebContentsView({webPreferences:{partition:'preview-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
-  run.view=view;const wc=view.webContents;
+  run.view=view;run.pageReady=false;view.setVisible(false);const wc=view.webContents;
+  // Chromium restores origin-specific page zoom on navigation. The initial
+  // artboard bounds may arrive before that reset, so reapply them after the
+  // document commits and before revealing its first rendered frame.
+  wc.on('dom-ready',()=>{if(this.current===run)this.applyBounds();});
+  wc.on('did-finish-load',()=>{if(this.current===run){run.pageReady=true;this.applyBounds();}});
   wc.session.setPermissionRequestHandler((_w,_permission,callback)=>callback(false));
   wc.session.setPermissionCheckHandler(()=>false);
   wc.session.on('will-download',event=>event.preventDefault());
@@ -130,7 +135,9 @@ class LivePreview{
   const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
   if(!width||!height){view.setVisible(false);return;}
   view.setBounds({x,y,width,height});
-  view.webContents.setZoomFactor(Math.max(.05,Math.min(1,width/Math.max(1,r.viewport))));view.setVisible(true);
+  const zoom=Math.max(.05,Math.min(1,width/Math.max(1,r.viewport)));
+  if(Math.abs(view.webContents.getZoomFactor()-zoom)>0.00001)view.webContents.setZoomFactor(zoom);
+  view.setVisible(this.current.pageReady===true);
  }
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
  async navigate(route){const run=this.current,wc=run?.view?.webContents;if(!run?.ready||!wc||wc.isDestroyed())throw Error('Start preview first.');const url=localRoute(run.origin,route);await wc.loadURL(url);}

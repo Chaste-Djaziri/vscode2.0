@@ -48,6 +48,12 @@ async function until(fn,label,timeout=12000){
  const view=await until(()=>win.contentView.children.find(v=>v.webContents&&v.webContents!==wc&&v.webContents.getURL().startsWith('http://127.0.0.1:')),'native browser view',25000);
  await until(()=>view.webContents.executeJavaScript('document.body?.textContent?.includes("Workspace fixture")').catch(()=>false),'rendered Vite website',20000);
  await until(()=>js('!!document.querySelector(".canvas-dock")&&document.querySelector(".live-frame").getBoundingClientRect().width>100'),'framed artboard');
+ // The first page load must already use the selected desktop viewport, not
+ // the native WebContentsView's smaller physical bounds at zoom 1.
+ await until(()=>!view.webContents.isLoadingMainFrame(),'initial document load');
+ await delay(350);
+ const initialViewport=await view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight})');
+ assert.ok(Math.abs(initialViewport.width-1440)<12&&Math.abs(initialViewport.height-900)<12,'Initial desktop viewport: '+JSON.stringify(initialViewport)+'; zoom='+view.webContents.getZoomFactor());
  // Exercise rich-text editing through the real Electron IPC and Vite project.
  const live=view.webContents;
  await until(()=>live.executeJavaScriptInIsolatedWorld(1001,[{code:'!!globalThis.__studioDesign'}]).catch(()=>false),'design runtime');
