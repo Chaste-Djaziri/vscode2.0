@@ -281,6 +281,13 @@ async function until(fn,label,timeout=12000){
  assert.equal(await js('getComputedStyle(document.querySelector(".canvas-stage")).overflow'),'hidden');
  assert.ok(await js('document.querySelector(".live-frame").getBoundingClientRect().height>document.querySelector(".canvas-guest-clip").getBoundingClientRect().height'),'extra blank paper below device viewport');
  assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');
+ await paint('Fit to workspace');
+ const blankPoint=await js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect(),g=document.querySelector(".canvas-guest-clip").getBoundingClientRect();return {x:r.left+12,y:(g.bottom+r.bottom)/2,boardX:r.x,boardY:r.y}})()');
+ wc.debugger.attach('1.3');
+ for(const [type,x,y,buttons] of [['mousePressed',blankPoint.x,blankPoint.y,1],['mouseMoved',blankPoint.x+24,blankPoint.y-20,1],['mouseReleased',blankPoint.x+24,blankPoint.y-20,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
+ wc.debugger.detach();
+ await until(()=>js('Math.abs(document.querySelector(".live-frame").getBoundingClientRect().x-'+(blankPoint.boardX+24)+')<3'),'hand pans white paper extension');
+ await paint('Fit to workspace');
  const desktopExtended=await js('document.querySelector(".dock-dimensions").textContent');
  await paint('Mobile');
  await until(()=>live.executeJavaScript('Math.abs(innerWidth-390)<12&&Math.abs(innerHeight-844)<20').catch(()=>false),'mobile retains independent viewport height');
