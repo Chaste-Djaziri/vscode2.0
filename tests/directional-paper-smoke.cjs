@@ -71,6 +71,11 @@ async function until(fn,label,timeout=12000){
  await scrollRun(.75);frames=await positions();assert.ok(frames[1].x>frames[1].w*.3&&frames[2].x<-frames[2].w*.3,'left successor enters from left: '+JSON.stringify(frames));
  await scrollRun(1);frames=await positions();assert.ok(Math.abs(frames[2].x)<20&&frames[2].visibility==='visible','last horizontal section fully visible');
  assert.ok(await sw.executeJavaScript('document.documentElement.scrollWidth<=innerWidth+2'),'no horizontal document scrollbar');
+ await sw.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await until(()=>sw.executeJavaScript('innerWidth===390&&innerHeight===844'),'mobile viewport');
+ await scrollRun(.5);frames=await positions();assert.ok(Math.abs(frames[1].x)<3&&frames[1].visibility==='visible','mobile horizontal section centered');
+ assert.equal(await sw.executeJavaScript('getComputedStyle(document.querySelector("[data-studio-direction=right]")).minHeight'),'844px');
+ assert.ok(await sw.executeJavaScript('document.documentElement.scrollWidth<=innerWidth+2'),'mobile has no horizontal scrollbar');
  await sw.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await until(()=>sw.executeJavaScript('getComputedStyle(document.querySelector("[data-studio-paper^=track-]")).position!=="sticky"'),'reduced-motion vertical fallback');
  assert.ok(await sw.executeJavaScript('(()=>{const n=Array.from(document.querySelector("[data-studio-paper^=track-]").children);return n.every((e,i)=>!i||e.getBoundingClientRect().top>=n[i-1].getBoundingClientRect().bottom-1)})()'),'fallback preserves section order');

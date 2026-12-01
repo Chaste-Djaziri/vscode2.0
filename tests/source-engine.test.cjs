@@ -210,7 +210,7 @@ test('directional page sections form one ordered chain with vertical fallback an
  assert.match(a,/view-timeline-name/);assert.match(a,/prefers-reduced-motion/);assert.match(a,/translate: 100% 0/);
  assert.throws(()=>append(a,'left','original'),/already has a successor/);
  const b=append(a,'left',last),c=append(b,'down',get(b).at(-1).attributes['data-studio-paper']);
- const panels=get(c);assert.equal(panels.length,4);assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
+ const panels=get(c);assert.equal(panels.length,4);assert.equal(panels[1].style.minHeight,'100vh');assert.equal(panels[2].style.minHeight,'100vh');assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
  const d=inspect(c),extended=edit(c,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'space',height:400});assert.equal(get(extended).length,4);assert.match(extended,/data-studio-paper="space"/);
  assert.throws(()=>append(c,'up',panels.at(-1).attributes['data-studio-paper']),/Invalid section direction/);
 });

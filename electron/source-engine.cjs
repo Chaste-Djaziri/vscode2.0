@@ -317,7 +317,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from}){
  const marker=n=>stringValue(attribute(n.openingElement,'data-studio-paper'))?.value;
  const elements=n=>n.children.filter(c=>c.type==='JSXElement');
  const plain=n=>n.children.every(c=>c.type==='JSXText'&&!c.value.trim());
- const section=(name,h,dir='down')=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", minHeight: "'+h+'px", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
+ const section=(name,h,dir='down')=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", minHeight: "'+(dir==='down'?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
  let root;
  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(p.findParent(q=>q.isJSXElement()||q.isJSXFragment()))throw Error('Select the page root.');root=p.node;p.stop();}}});
  if(!root||!['main','div','section','article'].includes(root.openingElement.name.name)||!root.closingElement)throw Error('Choose a supported page root.');
