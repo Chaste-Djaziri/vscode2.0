@@ -143,13 +143,14 @@ async function until(fn,label,timeout=12000){
  await until(()=>webContents.getAllWebContents().filter(v=>v.getType()==='webview').length===1,'comparison cleanup');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(2)").click()');
  await until(()=>js('!!document.querySelector(".structure-node-title")'),'structure workspace');
- await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.textContent.includes("<Card />")).click()');
+ assert.ok(await js('!document.querySelector(".structure-classes")&&Array.from(document.querySelectorAll(".designer-name strong")).some(n=>n.textContent==="Main content")'),'designer structure uses friendly labels and hides class lists');
+ await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.dataset.tag==="Card").click()');
  await until(()=>js('Array.from(document.querySelectorAll("button")).some(b=>b.textContent==="Open definition")'),'component definition control');
  await js('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Open definition").click()');
- await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.textContent.includes("Card.tsx"))'),'local definition');
+ await until(()=>js('document.querySelector(".layer-file")?.textContent.includes("Card.tsx")'),'local definition');
  await js('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Return to importer").click()');
- await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.textContent.includes("<Card />"))'),'return to importer');
- await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.textContent.includes("<main />")).click()');
+ await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.dataset.tag==="Card")'),'return to importer');
+ await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.dataset.tag==="main").click()');
  await js('document.querySelector(".rail button[title=\\\"Insert components\\\"]").click()');
  await until(()=>js('!!document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]")'),'insert palette');
  await js('document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]").click()');
