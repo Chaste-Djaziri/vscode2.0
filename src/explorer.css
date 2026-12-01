@@ -5,3 +5,6 @@
 
 /* Inline creation and rename occupy the same tree row as their target. */
 .explorer-inline{display:flex;align-items:center;gap:6px;height:25px;padding-right:6px;min-width:0;background:#202229}.explorer-inline input{flex:1;min-width:0;width:0;height:22px;border:1px solid #6b94cb;border-radius:3px;outline:none;background:#262a32;color:#e8ebf3;padding:1px 5px;font:inherit;font-size:12px;user-select:text}.explorer-inline input:focus{border-color:#8da5ff;box-shadow:0 0 0 1px #8da5ff33}.explorer-inline input:disabled{opacity:.6}
+
+/* Root selection is independent of the file currently open in the editor. */
+.file-explorer.root-selected .explorer-root{background:#292c35}.file-explorer.root-selected .selected-file:not(.focused-entry){background:#222832;border-color:transparent}.explorer-tree:focus{outline:none}.explorer-tree:focus-visible{outline:1px solid #536e9a;outline-offset:-1px}
