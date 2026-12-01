@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('studio',{
  definition:options=>ipcRenderer.invoke('project:definition',options),
  read:path=>ipcRenderer.invoke('project:read',path),
  write:(path,source,revision)=>ipcRenderer.invoke('project:write',{path,source,revision}),
+ importBackgroundVideo:options=>ipcRenderer.invoke('project:background-video',options),
  importAppearanceImage:options=>ipcRenderer.invoke('project:appearance-image',options),
  importImage:options=>ipcRenderer.invoke('project:image-import',options),
  edit:(path,operation)=>ipcRenderer.invoke('project:edit',{path,operation})

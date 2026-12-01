@@ -4,7 +4,7 @@ const fs=require('node:fs/promises');
 const {applicationMenu}=require('./application-menu.cjs');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
-const {importImage,readChosenImage,MAX_IMAGE_BYTES}=require('./image-assets.cjs');
+const {importImage,readChosenImage,MAX_IMAGE_BYTES,importVideo,readChosenVideo}=require('./image-assets.cjs');
 const {resolveComponent}=require('./component-definition.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
@@ -124,6 +124,18 @@ app.whenReady().then(()=>{
   if(root!==activeRoot||await fs.readFile(file,'utf8')!==old)throw Error('Source changed while choosing the image.');
   const asset=await importImage(activeRoot,name,bytes);
   try{const source=engine.edit(old,{revision,id,kind:'image-source',value:asset.url});await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
+  catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
+ });
+ handle('project:background-video',async({rel,id,revision,position})=>{
+  const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
+  const operation=value=>({revision,id,kind:'background-video',key:position,value});
+  engine.edit(old,operation('/videos/validation.mp4'));
+  const picked=await dialog.showOpenDialog(win,{title:'Choose video background',properties:['openFile'],filters:[{name:'Video',extensions:['mp4','webm']}]});
+  if(picked.canceled||!picked.filePaths[0])return null;
+  const chosen=picked.filePaths[0],bytes=await readChosenVideo(chosen);
+  if(root!==activeRoot||await fs.readFile(file,'utf8')!==old)throw Error('Source changed while choosing the video.');
+  const asset=await importVideo(activeRoot,path.basename(chosen),bytes);
+  try{const source=engine.edit(old,operation(asset.url));await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
  handle('project:appearance-image',async({rel,id,revision,scope,styles})=>{

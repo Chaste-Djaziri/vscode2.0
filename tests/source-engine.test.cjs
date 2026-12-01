@@ -120,3 +120,16 @@ test('appearance styles persist as grouped source edits and compile for device s
  const css=compiler.build(mobile.attributes.className.split(/\s+/));
  assert.match(css,/background-image: linear-gradient/);assert.match(css,/border-image-source: linear-gradient/);assert.match(css,/backdrop-filter: blur/);
 });
+
+test('video fills insert, replace and remove only the managed decorative video',()=>{
+ const source='const App=()=> <section><h1>Title</h1><video src="/authored.mp4" controls /></section>';
+ const d=inspect(source),id=d.nodes[0].id;
+ const next=edit(source,{revision:d.revision,id,kind:'background-video',value:'/videos/demo-123.mp4',key:'static'});
+ const n=inspect(next);assert.equal(n.nodes[0].backgroundVideo,'/videos/demo-123.mp4');assert.equal(n.nodes[0].style.position,'relative');assert.equal(n.nodes[0].style.isolation,'isolate');assert.match(next,/autoPlay muted loop playsInline/);assert.match(next,/<h1>Title<\/h1>/);
+ const replaced=edit(next,{revision:n.revision,id,kind:'background-video',value:'/videos/other.webm'});
+ assert.equal(inspect(replaced).nodes[0].backgroundVideo,'/videos/other.webm');assert.equal((replaced.match(/data-studio-background/g)||[]).length,1);
+ const removed=edit(replaced,{revision:inspect(replaced).revision,id,kind:'background-video',value:''});
+ assert.equal(inspect(removed).nodes[0].backgroundVideo,null);assert.match(removed,/<video src="\/authored.mp4" controls/);
+ assert.throws(()=>edit(source,{revision:d.revision,id,kind:'background-video',value:'https://example.com/v.mp4',key:'static'}));
+ assert.throws(()=>edit(source,{revision:d.revision,id,kind:'background-video',value:'/videos/v.mp4',key:'static',scope:'mobile'}));
+});

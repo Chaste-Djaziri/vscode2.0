@@ -174,7 +174,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -217,6 +217,9 @@ const templates={
  'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
+// A managed background is a normal native JSX video, never executable code.
+function managedVideo(n){return n.children.find(c=>c.type==='JSXElement'&&c.openingElement.name.type==='JSXIdentifier'&&c.openingElement.name.name==='video'&&stringValue(attribute(c.openingElement,'data-studio-background'))?.value==='video');}
+function videoBackground(n){const child=managedVideo(n);return child?stringValue(attribute(child.openingElement,'src'))?.value??null:null;}
 function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
 function canMove(p){
  const o=p.node.openingElement;
@@ -226,6 +229,21 @@ function canMove(p){
  return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
 }
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment}){
+ if(kind==='background-video'){
+  if(hash(source)!==revision||scope)throw Error('Video backgrounds are shared across devices.');
+  if(typeof value!=='string'||value&&!/^\/videos\/[a-zA-Z0-9_-]+\.(?:mp4|webm)$/.test(value))throw Error('Choose a local project video.');
+  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let target;
+  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){target=p.node;p.stop();}}});
+  if(!target||!canInsert(target)||target.openingElement.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Video fills require a static JSX container.');
+  const existing=managedVideo(target);
+  if(!value){if(!existing)return source;return source.slice(0,existing.start)+source.slice(existing.end);}
+  if(existing){const src=stringValue(attribute(existing.openingElement,'src'));if(!src)throw Error('Dynamic video source is read-only.');const next=source.slice(0,src.start)+JSON.stringify(value)+source.slice(src.end);inspect(next);return next;}
+  if(!['static','relative','absolute','fixed','sticky'].includes(key))throw Error('Select the rendered container before adding a video.');
+  const video='<video data-studio-background="video" src='+JSON.stringify(value)+' autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit",zIndex:-1,pointerEvents:"none"}} />';
+  const pos=target.openingElement.end;
+  const next=source.slice(0,pos)+'\n'+video+'\n'+source.slice(pos);
+  return edit(next,{revision:hash(next),id,kind:'style-group',styles:{position:key==='static'?'relative':key,isolation:'isolate'}});
+ }
  if(kind==='reset-device-position'){
   if(hash(source)!==revision||!Object.hasOwn(breakpointPrefix,scope)||![3,4].includes(tailwind))throw Error('Choose a supported device breakpoint.');
   // Work backwards: source offsets of earlier JSX nodes remain stable. Only
