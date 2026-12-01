@@ -1,5 +1,5 @@
 // src/AppearanceInspector.tsx
-import {useState,useRef,type PointerEvent,type CSSProperties} from 'react';
+import {useState,useRef,useEffect,type PointerEvent,type CSSProperties} from 'react';
 import {Plus,Minus,X,ChevronDown,ChevronUp,Square,Image as ImageIcon,Grid2X2,Blend,Upload,SlidersHorizontal,Video} from 'lucide-react';
 import './appearance.css';
 
@@ -50,21 +50,23 @@ function ColorPicker({value,onChange,disabled}:{value:string;onChange:(c:string)
  </div>;
 }
 function CommitField({label,value,disabled,onCommit,placeholder}:{label:string;value:string;disabled:boolean;onCommit:(v:string)=>void;placeholder?:string}){
- const [draft,setDraft]=useState(value),cancel=useRef(false);return <label className="studio-field"><span>{label}</span><input aria-label={label} disabled={disabled} value={draft} placeholder={placeholder} onChange={e=>setDraft(e.target.value)} onBlur={()=>{if(cancel.current){cancel.current=false;return;}if(draft.trim()&&draft.trim()!==value)onCommit(draft.trim());else if(!draft.trim())setDraft(value);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();if(e.key==='Escape'){cancel.current=true;setDraft(value);e.currentTarget.value=value;e.currentTarget.blur();}}}/></label>;
+ const [draft,setDraft]=useState(value),cancel=useRef(false);useEffect(()=>setDraft(value),[value]);return <label className="studio-field"><span>{label}</span><input aria-label={label} disabled={disabled} value={draft} placeholder={placeholder} onChange={e=>setDraft(e.target.value)} onBlur={()=>{if(cancel.current){cancel.current=false;return;}if(draft.trim()&&draft.trim()!==value)onCommit(draft.trim());else if(!draft.trim())setDraft(value);}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();if(e.key==='Escape'){cancel.current=true;setDraft(value);e.currentTarget.value=value;e.currentTarget.blur();}}}/></label>;
 }
 function normalizedLength(v:string){return /^\d+(\.\d+)?$/.test(v)?v+'px':v;}
-function layerKind(image:string):FillKind{if(/^url\(/i.test(image))return 'Image';if(/^repeating-linear-gradient|^conic-gradient\(.*from 90deg|^radial-gradient\(circle,.*transparent 1px/i.test(image))return 'Pattern';if(/gradient\(/.test(image))return 'Gradient';return 'Solid';}
+function solidLayerColor(image:string):string|null{const match=image.match(/^linear-gradient\((.*)\)$/i);if(!match)return null;const colors=splitCssList(match[1]);return colors.length===2&&colors[0]===colors[1]&&colorValid(colors[0])?colors[0]:null;}
+function patternLayerColor(image:string):string|null{const parts=splitCssList(image.slice(image.indexOf('(')+1,-1));const color=parts[1]?.replace(/\s+(?:0 2px|1px|25%)$/,'');return color&&colorValid(color)?color:null;}
+function layerKind(image:string):FillKind{if(solidLayerColor(image))return 'Solid';if(/^url\(/i.test(image))return 'Image';if(/^repeating-linear-gradient|^conic-gradient\(.*from 90deg|^radial-gradient\(circle,.*transparent 1px/i.test(image))return 'Pattern';if(/gradient\(/.test(image))return 'Gradient';return 'Solid';}
 function imageAddress(image:string){return image.match(/^url\(["']?(.*?)["']?\)$/i)?.[1]??'';}
 function safeUrl(s:string){return /^(?:\/(?!\/)|https?:\/\/)[^\s"'(){};<>\\\[\]]+$/i.test(s);}
 function gradientStops(image:string):Stop[]{const m=image.match(/^(?:linear|radial)-gradient\((.*)\)$/i);if(!m)return [{color:'#A9BBFF',position:0},{color:'#343B51',position:100}];const p=splitCssList(m[1]);const found=p.flatMap((s,i)=>{const a=s.match(/^(.*)\s+(-?\d+(?:\.\d+)?)%$/);const color=a?a[1]:s;if(!colorValid(color))return [];return [{color,position:a?clamp(Number(a[2])):Math.round(i/Math.max(1,p.length-1)*100)}];});if(found.length===2&&!p[0].includes('%')&&colorValid(p[0])){found[0].position=0;found[1].position=100;}return found.length>=2?found.slice(0,10):[{color:'#A9BBFF',position:0},{color:'#343B51',position:100}];}
 function PaintEditor({initial,base,stroke,disabled,onClose,onApply,onImport}:{initial?:Layer;base?:string;stroke?:boolean;disabled:boolean;onClose:()=>void;onApply:(layer:Layer,color?:string)=>void;onImport:(layer:Layer)=>void}){
  const [kind,setKind]=useState<FillKind>(base!==undefined?'Solid':initial?layerKind(initial.image):'Solid');
- const [color,setColor]=useState(base??(initial&&layerKind(initial.image)==='Solid'?initial.image:'#A9BBFF'));
+ const [color,setColor]=useState(base??(initial?(solidLayerColor(initial.image)??(layerKind(initial.image)==='Pattern'?patternLayerColor(initial.image):null)??'#A9BBFF'):'#A9BBFF'));
  const [stops,setStops]=useState(()=>gradientStops(initial?.image??'')),[stop,setStop]=useState(0);
  const [gradient,setGradient]=useState(initial?.image.startsWith('radial-gradient')?'Radial':'Linear');
  const [angle,setAngle]=useState(Number(initial?.image.match(/linear-gradient\(([\d.]+)deg/)?.[1]??90));
  const [pattern,setPattern]=useState(initial?.image.startsWith('radial')?'Dots':initial?.image.startsWith('conic')?'Checker':'Stripes');
- const [scale,setScale]=useState(Number.parseFloat(initial?.size??'')||16);
+ const [scale,setScale]=useState(Number.parseFloat(initial?.size??'')||Number(initial?.image.match(/transparent 2px (\d+)px/)?.[1])||16);
  const [address,setAddress]=useState(initial?imageAddress(initial.image):'');
  const [fit,setFit]=useState(initial?.size==='contain'?'contain':initial?.size==='100% 100%'?'100% 100%':'cover');
  const [position,setPosition]=useState(initial?.position||'center');
@@ -80,7 +82,7 @@ function PaintEditor({initial,base,stroke,disabled,onClose,onApply,onImport}:{in
   if(kind==='Pattern'){const image=pattern==='Dots'?'radial-gradient(circle, '+color+' 1px, transparent 1px)':pattern==='Checker'?'conic-gradient(from 90deg, '+color+' 25%, transparent 0 50%, '+color+' 0 75%, transparent 0)':'repeating-linear-gradient(45deg, '+color+' 0 2px, transparent 2px '+Math.max(4,scale)+'px)';return {image,size:pattern==='Stripes'?'auto':scale+'px '+scale+'px',position:'center',repeat:'repeat'};}
   return {image:'url("'+url+'")',size:repeat?scale+'px auto':fit,position,repeat:repeat?'repeat':'no-repeat'};
  }
- function save(){const l=!changed&&initial?initial:build();if(kind==='Image'&&!safeUrl(address)){setError('Use a project path or an HTTPS image address, or upload a file.');return;}if(!CSS.supports('background-image',l.image)){setError('Invalid fill value.');return;}onApply(l,kind==='Solid'?color:undefined);}
+ function save(){const l=!changed&&initial?initial:build();if(kind==='Image'&&changed&&!safeUrl(address)){setError('Use a project path or an HTTPS image address, or upload a file.');return;}if(!CSS.supports('background-image',l.image)){setError('Invalid fill value.');return;}onApply(l,kind==='Solid'?color:undefined);}
  const sample=build().image;
  return <div className="paint-editor" aria-label={stroke?'Stroke editor':'Fill editor'}><div className="paint-editor-heading"><strong>{stroke?'Stroke paint':'Fill paint'}</strong><button title="Close paint editor" onClick={onClose}><X size={14}/></button></div>
   <div className="paint-tabs">{([{name:'Solid',Icon:Square},{name:'Gradient',Icon:Blend},{name:'Pattern',Icon:Grid2X2},{name:'Image',Icon:ImageIcon}] as const).map(({name,Icon})=><button key={name} title={name+' paint'} aria-pressed={kind===name} disabled={disabled} onClick={()=>{setKind(name);setChanged(true);setError('');}}><Icon size={15}/><span>{name}</span></button>)}</div>
@@ -103,7 +105,7 @@ export default function AppearanceInspector({value,disabled,onApply,onImport,vid
  function saveLayer(l:Layer,c?:string,upload=false){if(editing==='base'&&c!==undefined){finish({backgroundColor:c});return;}
   if(editing==='stroke'){const style:AppearanceStyles={borderWidth:hasBorder?borderWidth:'1px',borderStyle:hasBorder?borderStyle:'solid'};if(c!==undefined){style.borderColor=c;style.borderImageSource='none';}else{style.borderImageSource=l.image;style.borderImageSlice=layerKind(l.image)==='Image'?'30':'1';style.borderImageRepeat=layerKind(l.image)==='Image'?'stretch':'repeat';}finish(style,upload);return;}
   if(editing==='new'&&c!==undefined&&base==='transparent'&&!layers.length){finish({backgroundColor:c});return;}
-  const next=[...layers];if(typeof editing==='number')next[editing]=l;else next.unshift(l);finish(layerStyles(next),upload);
+  const next=[...layers];if(editing==='base'){next.push(l);finish({...layerStyles(next),backgroundColor:'transparent'},upload);return;}if(typeof editing==='number')next[editing]=l;else next.unshift(l);finish(layerStyles(next),upload);
  }
  function moveLayer(i:number,by:number){const next=[...layers];if(i+by<0||i+by>=next.length)return;[next[i],next[i+by]]=[next[i+by],next[i]];apply(layerStyles(next));}
  const boxShadows=splitCssList(value('boxShadow')).filter(s=>s!=='none'),filter=value('filter')||'none',backdrop=value('backdropFilter')||'none';
