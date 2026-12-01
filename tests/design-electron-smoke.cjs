@@ -27,6 +27,11 @@ app.whenReady().then(async()=>{
   const dropped=await update();assert.equal(dropped[0]?.kind,'reorder');assert.equal(dropped[0]?.targetId,data.nodes[2].id);assert.equal(dropped[0]?.placement,'after');
   const reordered=edit(source,{...dropped[0],revision:data.revision,kind:'reorder'});assert.ok(reordered.indexOf('Second')<reordered.indexOf('First'));
   const styled=edit(source,{revision:data.revision,id:selected[0].id,kind:'style',key:'color',value:'red'});assert.ok(styled.includes('style={{color: "red"}}'));
+  const dragData={items:[{mimeType:'application/x-studio-component',data:'heading'}],dragOperationsMask:1};
+  await wc.debugger.sendCommand('Input.dispatchDragEvent',{type:'dragEnter',x:rects[0].x,y:rects[0].y,data:dragData});
+  await wc.debugger.sendCommand('Input.dispatchDragEvent',{type:'dragOver',x:rects[0].x,y:rects[0].y,data:dragData});
+  await wc.debugger.sendCommand('Input.dispatchDragEvent',{type:'drop',x:rects[0].x,y:rects[0].y,data:dragData});
+  const inserted=(await update()).find(e=>e.kind==='insert');assert.equal(inserted?.id,data.nodes[0].id);assert.equal(inserted?.value,'heading');assert.match(edit(source,{...inserted,revision:data.revision}),/<h2>New heading<\/h2>/);
   // The selected element's corner is an interactive resize handle.
   config.version=2;config.selected=data.nodes[1].id;await update();
   const corner=await wc.executeJavaScript('(()=>{const r=document.querySelector(".first").getBoundingClientRect();return {x:r.right,y:r.bottom}})()');

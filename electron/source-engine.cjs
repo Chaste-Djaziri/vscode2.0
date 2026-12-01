@@ -119,6 +119,7 @@ const templates={
  'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
+function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles}){
  if(kind==='formatted-text'){
   const allowed=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'];
@@ -138,7 +139,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  traverse(ast,{JSXElement(p){
    const n=p.node;if(String(n.start)!==id)return;
    if(kind==='insert'){
-     const tag=n.openingElement.name.name;if(!containers.has(tag)||!n.closingElement||n.children.some(c=>c.type!=='JSXElement'&&(c.type!=='JSXText'||c.value.trim())))throw Error('Select a static container without mixed or dynamic content.');
+     if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
      if(!Object.hasOwn(templates,value))throw Error('Unknown component template.');
      const pos=n.closingElement.start;patch=[pos,pos,'\n'+templates[value]+'\n'];
    } else if(kind==='text'){
@@ -205,4 +206,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert};
