@@ -108,7 +108,7 @@ class LivePreview{
   const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
   if(!width||!height){view.setVisible(false);return;}
   view.setBounds({x,y,width,height});
-  view.webContents.setZoomFactor(Math.max(.25,Math.min(1,width/Math.max(1,r.viewport))));view.setVisible(true);
+  view.webContents.setZoomFactor(Math.max(.05,Math.min(1,width/Math.max(1,r.viewport))));view.setVisible(true);
  }
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
