@@ -217,7 +217,10 @@ async function until(fn,label,timeout=12000){
  await until(()=>live.executeJavaScript('innerHeight>=2300').catch(()=>false),'full page fits vertically');
  await paint('Full page overview');
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'normal viewport restored');
+ const beforeMenu=await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
+ await until(()=>js('!!document.querySelector(".canvas-menu-snapshot")'),'menu snapshot overlay');
+ assert.equal(await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())'),beforeMenu);
  await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Hand tool")).click()');
  await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="grab"').catch(()=>false),'hand tool active');
  await live.executeJavaScript('void (document.querySelector("main").style.minHeight="2400px")');
@@ -281,6 +284,8 @@ async function until(fn,label,timeout=12000){
  const motionPoint=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-8,y:r.top+8}})()');
  await mouse('mousePressed',motionPoint.x,motionPoint.y);await mouse('mouseReleased',motionPoint.x,motionPoint.y);live.debugger.detach();
  await until(()=>js('document.querySelector(".motion-panel .canvas-aux-header small")?.textContent==="main"'),'motion target');
+ await until(()=>js('!document.querySelector(".canvas-menu-snapshot")'),'live page restored before motion');
+ await delay(350);
  await paint('Play motion');
  await until(()=>live.executeJavaScript('document.querySelector("main").getAnimations().some(a=>a.playState==="running")').catch(()=>false),'motion preview playing');
  await paint('Reset motion');

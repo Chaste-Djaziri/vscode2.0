@@ -56,3 +56,6 @@
 .canvas-stage.canvas-hand{cursor:grab}.canvas-stage.canvas-panning{cursor:grabbing;user-select:none}.canvas-stage.canvas-hand .artboard-caption{cursor:grab}.canvas-stage.canvas-panning .artboard-caption{cursor:grabbing}
 
 .canvas-tool-bar button.dev-tool.active{background:#234d3e;color:#a1e5c4}.dev-measurements{display:flex;flex-direction:column;gap:5px;padding:8px;background:#202925;border:1px solid #354c40;border-radius:5px;font-size:11px;color:#c5e0d1}.dev-measurements small{color:#a6a8b2;font-size:10px}
+
+/* Menus are overlays, not part of the artboard layout. Native preview is covered by its captured frame only while a menu is open. */
+.canvas-tools{position:relative;z-index:20}.canvas-tool-menu{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:30;max-height:min(260px,50vh)}.canvas-menu-snapshot{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
