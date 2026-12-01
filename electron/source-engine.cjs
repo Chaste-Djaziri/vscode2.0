@@ -288,8 +288,8 @@ function renderPaperRuns(panels){
   const name='run-'+group[0].name,track='track-'+group[0].name,timeline='--studio-'+name,count=group.length-1;
   const r='[data-studio-paper="'+name+'"]',t=r+' > [data-studio-paper="'+track+'"]';
   let css='@supports (animation-timeline: view()) and (overflow: clip) {\n@media (prefers-reduced-motion: no-preference) {\n';
-  css+=r+' { position: relative; view-timeline-name: '+timeline+'; view-timeline-axis: block; padding-bottom: '+(count*100)+'vh; }\n';
-  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; overflow: clip; isolation: isolate; }\n';
+  css+=r+' { position: relative; view-timeline-name: '+timeline+'; view-timeline-axis: block; height: '+((count+1)*100)+'vh; box-sizing: border-box; }\n';
+  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; height: 100vh; overflow: clip; isolation: isolate; }\n';
   group.forEach((p,i)=>{
    // Translate the managed panel itself using the independent translate property,
    // keeping authored transform and animation on its children intact.
@@ -302,11 +302,11 @@ function renderPaperRuns(panels){
    if(i){add(0,enter,false);add(i-1,enter,false);}
    add(i,0,true);
    if(i<count){add(i+1,exit,false);add(count,exit,false);}else add(count,0,true);
-   css+=sel+' { grid-area: 1 / 1; align-self: stretch; min-width: 0; min-height: 100vh; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain; }\n';
+   css+=sel+' { grid-area: 1 / 1; align-self: stretch; min-width: 0; min-height: 100vh; max-height: 100vh; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain; }\n';
    css+='@keyframes '+anim+' { '+[...frames].map(([at,v])=>at+' { '+v+' }').join(' ')+' }\n';
   });
   css+='}}\n';
-  return '<div data-studio-paper="'+name+'">\n<style data-studio-paper-css="'+name+'">{'+JSON.stringify(css)+'}</style>\n<div data-studio-paper="'+track+'">\n'+group.map(p=>p.raw).join('\n')+'\n</div>\n</div>';
+  return '<div data-studio-paper="'+name+'">\n<style data-studio-paper-css="'+name+'" data-studio-paper-version="2">{'+JSON.stringify(css)+'}</style>\n<div data-studio-paper="'+track+'">\n'+group.map(p=>p.raw).join('\n')+'\n</div>\n</div>';
  }).join('\n');
 }
 function pagePaper(source,{revision,id,value,height,direction='down',from}){
@@ -329,9 +329,9 @@ function pagePaper(source,{revision,id,value,height,direction='down',from}){
   if(space&&!plain(space))throw Error('Blank extension contains content; use Code or the Inspector to resize it.');
   const old=space?Number(inspect(source).nodes.find(n=>n.id===String(space.start))?.style.minHeight?.replace?.('px','')):0;
   if(!Number.isFinite(old)||old<0)throw Error('Blank extension height is not a static pixel value.');
-  if(value==='repair')return source;
+  if(value==='repair'&&!panels.some(p=>p.dir!=='down'))return source;
   if(value==='append'&&from!==undefined&&from!==panels.at(-1).name)throw Error('This section already has a successor. Continue from the final section.');
-  const blank=value==='space'?height:direction==='down'?Math.max(0,old-height):old;
+  const blank=value==='space'?height:value==='repair'?old:direction==='down'?Math.max(0,old-height):old;
   if(value==='append'){
    const name='section-'+hash(source).slice(0,12);
    panels.push({name,dir:direction,raw:section(name,height,direction)});

@@ -71,11 +71,11 @@ async function until(fn,label,timeout=12000){
  sw.debugger.attach('1.3');await sw.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
  await until(()=>sw.executeJavaScript('!!document.querySelector("[data-studio-paper^=run-]")&&getComputedStyle(document.querySelector("[data-studio-paper^=track-]")).position==="sticky"'),'ordinary browser horizontal run');
  const scrollRun=async fraction=>{await sw.executeJavaScript('(()=>{const r=document.querySelector("[data-studio-paper^=run-]");window.scrollTo(0,scrollY+r.getBoundingClientRect().top+(r.offsetHeight-innerHeight)*'+fraction+');})()');await delay(200);};
- const positions=()=>sw.executeJavaScript('Array.from(document.querySelector("[data-studio-paper^=track-]").children).map(n=>({x:n.getBoundingClientRect().left,w:n.getBoundingClientRect().width,visibility:getComputedStyle(n).visibility}))');
+ const positions=()=>sw.executeJavaScript('Array.from(document.querySelector("[data-studio-paper^=track-]").children).map(n=>({x:n.getBoundingClientRect().left,y:n.getBoundingClientRect().top,w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height,visibility:getComputedStyle(n).visibility}))');
  console.log('scroll path: run ready');
- await scrollRun(.25);let frames=await positions();assert.ok(frames[0].x<-frames[0].w*.3&&frames[1].x>frames[1].w*.3,'right successor enters from right during vertical scroll: '+JSON.stringify(frames));
+ await scrollRun(.25);let frames=await positions();assert.ok(Math.abs(frames[0].y)<3&&Math.abs(frames[1].y)<3,'horizontal scroll must keep both panels vertically pinned: '+JSON.stringify(frames));assert.ok(frames[0].x<-frames[0].w*.3&&frames[1].x>frames[1].w*.3,'right successor enters from right during vertical scroll: '+JSON.stringify(frames));
  await scrollRun(.75);frames=await positions();assert.ok(frames[1].x>frames[1].w*.3&&frames[2].x<-frames[2].w*.3,'left successor enters from left: '+JSON.stringify(frames));
- await scrollRun(1);frames=await positions();assert.ok(Math.abs(frames[2].x)<20&&frames[2].visibility==='visible','last horizontal section fully visible');
+ await scrollRun(1);frames=await positions();assert.ok(Math.abs(frames[2].y)<3&&Math.abs(frames[2].h-await sw.executeJavaScript('innerHeight'))<3,'final panel fills viewport without sliding upwards: '+JSON.stringify(frames));assert.ok(Math.abs(frames[2].x)<20&&frames[2].visibility==='visible','last horizontal section fully visible');
  assert.ok(await sw.executeJavaScript('document.documentElement.scrollWidth<=innerWidth+2'),'no horizontal document scrollbar');
  await sw.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
  await until(()=>sw.executeJavaScript('innerWidth===390&&innerHeight===844'),'mobile viewport');

@@ -213,4 +213,10 @@ test('directional page sections form one ordered chain with vertical fallback an
  const panels=get(c);assert.equal(panels.length,4);assert.equal(panels[1].style.minHeight,'100vh');assert.equal(panels[2].style.minHeight,'100vh');assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
  const d=inspect(c),extended=edit(c,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'space',height:400});assert.equal(get(extended).length,4);assert.match(extended,/data-studio-paper="space"/);
  assert.throws(()=>append(c,'up',panels.at(-1).attributes['data-studio-paper']),/Invalid section direction/);
+ assert.match(a,/height: 200vh; box-sizing: border-box/);
+ assert.match(a,/data-studio-paper-version="2"/);
+ // Repair previously generated scroll CSS without changing panel contents or saved white space.
+ const older=extended.replace(/ data-studio-paper-version="2"/g,'').replace(/height: 300vh; box-sizing: border-box;/,'padding-bottom: 200vh;');
+ const legacyDoc=inspect(older),repaired=edit(older,{revision:legacyDoc.revision,id:legacyDoc.nodes[0].id,kind:'page-paper',value:'repair',height:0});
+ assert.equal(repaired,extended);
 });
