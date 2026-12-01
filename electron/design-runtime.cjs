@@ -80,7 +80,9 @@ function installDesign(matchElements){
   overlay();config.selected=target.id;gesture=null;hover=null;editing={...target,initial,segment,styles:{}};
   const e=boxes.editor,style=getComputedStyle(el);
   e.value=initial;e.maxLength=10000;
-  css(e,{display:'block',left:Math.max(0,r.left)+'px',top:Math.max(0,r.top)+'px',width:Math.min(Math.max(100,r.width),Math.max(100,innerWidth-r.left-4))+'px',height:Math.max(36,r.height+8)+'px',fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,textAlign:style.textAlign,color:style.color,background:style.backgroundColor==='rgba(0, 0, 0, 0)'?'#ffffff':style.backgroundColor,fontStyle:style.fontStyle,textDecoration:style.textDecoration});
+  let backdrop=style.backgroundColor;for(let parent=el.parentElement;parent&&(backdrop==='transparent'||backdrop==='rgba(0, 0, 0, 0)');parent=parent.parentElement)backdrop=getComputedStyle(parent).backgroundColor;
+  if(backdrop==='transparent'||backdrop==='rgba(0, 0, 0, 0)')backdrop='#ffffff';
+  css(e,{display:'block',left:Math.max(0,r.left)+'px',top:Math.max(0,r.top)+'px',width:Math.min(Math.max(100,r.width),Math.max(100,innerWidth-r.left-4))+'px',height:Math.max(36,r.height+8)+'px',fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,textAlign:style.textAlign,color:style.color,background:backdrop,fontStyle:style.fontStyle,textDecoration:style.textDecoration});
   if(segment===undefined&&n.tag!=='a'){
    const tools=boxes.tools;tools.replaceChildren();
    const format=(key,value)=>{if(!editing)return;editing.styles[key]=value;e.style[key]=value;};
@@ -88,8 +90,10 @@ function installDesign(matchElements){
    const family=document.createElement('select');family.title='Font family';for(const name of ['Current font','Arial','Georgia','monospace','system-ui']){const o=document.createElement('option');o.textContent=name;o.value=name==='Current font'?style.fontFamily:name;family.append(o);}family.addEventListener('change',()=>format('fontFamily',family.value));
    const size=document.createElement('input');size.type='number';size.min='1';size.max='300';size.value=String(parseFloat(style.fontSize)||16);size.title='Font size (px)';css(size,{width:'46px'});size.addEventListener('input',()=>{if(+size.value>=1&&+size.value<=300)format('fontSize',size.value+'px');});
    for(const input of [family,size]){css(input,{background:'#24262b',color:'#e5e5e7',border:'1px solid #373941',borderRadius:'3px',font:'inherit',maxWidth:'86px'});tools.append(input);}
-   button('B','Bold',()=>format('fontWeight',Number(e.style.fontWeight)>=600||e.style.fontWeight==='bold'?'400':'700'));button('I','Italic',()=>format('fontStyle',e.style.fontStyle==='italic'?'normal':'italic'));button('U','Underline',()=>format('textDecoration',e.style.textDecoration.includes('underline')?'none':'underline'));button('≡','Cycle text alignment',()=>format('textAlign',e.style.textAlign==='left'?'center':e.style.textAlign==='center'?'right':'left'));button('✓','Save text and formatting',()=>finishText(true));
-   css(tools,{display:'flex',left:Math.max(0,Math.min(r.left,innerWidth-300))+'px',top:Math.max(0,r.top-38)+'px'});
+   button('B','Bold',()=>format('fontWeight',Number(e.style.fontWeight)>=600||e.style.fontWeight==='bold'?'400':'700'));button('I','Italic',()=>format('fontStyle',e.style.fontStyle==='italic'?'normal':'italic'));button('U','Underline',()=>format('textDecoration',e.style.textDecoration.includes('underline')?'none':'underline'));button('≡','Cycle text alignment',()=>format('textAlign',e.style.textAlign==='left'?'center':e.style.textAlign==='center'?'right':'left'));
+   const color=document.createElement('input');color.type='color';color.title='Text color';const rgb=style.color.match(/\d+/g);if(rgb?.length>=3)color.value='#'+rgb.slice(0,3).map(v=>Math.max(0,Math.min(255,+v)).toString(16).padStart(2,'0')).join('');css(color,{width:'24px',height:'24px',background:'#24262b',border:'0',padding:'2px'});color.addEventListener('input',()=>format('color',color.value));tools.append(color);
+   button('✓','Save text and formatting',()=>finishText(true));
+   css(tools,{display:'flex',left:Math.max(0,Math.min(r.left,innerWidth-360))+'px',top:Math.max(0,r.top-38)+'px'});
   }
   paint();e.focus();e.select();
  }

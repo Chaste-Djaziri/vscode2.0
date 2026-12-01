@@ -50,9 +50,15 @@ app.whenReady().then(async()=>{
   for(const count of [1,2]){await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:count});}
   await update();
   await wc.debugger.sendCommand('Input.insertText',{text:'New & better'});
+  const tree=await wc.debugger.sendCommand('DOM.getDocument',{depth:-1,pierce:true});
+  function findBold(n){const a=n.attributes??[];if(n.nodeName==='BUTTON'&&a[a.indexOf('title')+1]==='Bold')return n;for(const c of [...(n.children??[]),...(n.shadowRoots??[])]){const result=findBold(c);if(result)return result;}}
+  const bold=findBold(tree.root);assert.ok(bold,'floating formatting toolbar');
+  const model=await wc.debugger.sendCommand('DOM.getBoxModel',{nodeId:bold.nodeId});const q=model.model.border,bx=(q[0]+q[4])/2,by=(q[1]+q[5])/2;
+  await input('mousePressed',bx,by,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',bx,by,{button:'left',buttons:0,clickCount:1});
+
   await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  const textEdit=(await update()).find(e=>e.kind==='text-edit');assert.equal(textEdit?.value,'New & better');
+  const textEdit=(await update()).find(e=>e.kind==='text-edit');assert.equal(textEdit?.value,'New & better');assert.equal(textEdit?.styles?.fontWeight,'700');
   assert.ok(edit(source,{...textEdit,revision:data.revision,kind:'text'}).includes('{"New & better"}'));
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
   await input('mousePressed',rects[0].x,rects[0].y,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rects[0].x,rects[0].y,{button:'left',buttons:0,clickCount:1});
