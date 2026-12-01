@@ -244,3 +244,17 @@ test('managed section heights can shrink and grow independently by device; old c
  assert.equal(panel(inspect(repaired)).style.minHeight,'0px');
  assert.equal(panel(inspect(repaired)).style.height,'268px');assert.match(repaired,/<h1>Keep<\/h1>/);
 });
+
+test('section names persist in source across page extension and repair',()=>{
+ const source='const App=()=> <main><h1>Keep</h1></main>';
+ const d=inspect(source),named=edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'section-name',value:'Hero'});
+ const nd=inspect(named);assert.equal(nd.nodes[0].attributes['data-studio-section-name'],'Hero');
+ const extended=edit(named,{revision:nd.revision,id:nd.nodes[0].id,kind:'page-paper',value:'append',height:900,direction:'right',viewportSized:true,sectionLabel:'Features & Pricing'});
+ const en=inspect(extended),home=en.nodes.find(n=>n.attributes['data-studio-paper']==='original'),section=en.nodes.find(n=>String(n.attributes['data-studio-paper']).startsWith('section-'));
+ assert.equal(home.attributes['data-studio-section-name'],'Hero');assert.equal(section.attributes['data-studio-section-name'],'Features & Pricing');
+ const renamed=edit(extended,{revision:en.revision,id:section.id,kind:'section-name',value:'Our Services'});
+ const rn=inspect(renamed),fixed=edit(renamed,{revision:rn.revision,id:rn.nodes[0].id,kind:'page-paper',value:'repair',height:0});
+ assert.equal(inspect(fixed).nodes.find(n=>n.attributes['data-studio-paper']===section.attributes['data-studio-paper']).attributes['data-studio-section-name'],'Our Services');
+ assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[1].id,kind:'section-name',value:'Not a section'}),/Select a page section/);
+ assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'section-name',value:'   '}),/section name/);
+});

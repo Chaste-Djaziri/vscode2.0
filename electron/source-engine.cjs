@@ -359,16 +359,19 @@ function renderPaperRuns(panels,indent='  '){
   return indent+'<div data-studio-paper="'+name+'">\n'+child+'<style data-studio-paper-css="'+name+'" data-studio-paper-version="5">{'+String.fromCharCode(96)+'\n'+readableCss+'\n'+child+String.fromCharCode(96)+'}</style>\n'+child+'<div data-studio-paper="'+track+'">\n'+group.map(p=>p.fresh?generatedJsx(p.raw,panelIndent):panelIndent+p.raw).join('\n')+'\n'+child+'</div>\n'+indent+'</div>';
  }).join('\n');
 }
-function pagePaper(source,{revision,id,value,height,direction='down',from,viewportSized=false}){
+function sectionName(value){if(typeof value!=='string'||!value.trim()||value.trim().length>80||/[\x00-\x1f\x7f]/.test(value))throw Error('Enter a section name of 1–80 characters.');return value.trim();}
+function pagePaper(source,{revision,id,value,height,direction='down',from,viewportSized=false,sectionLabel}){
  if(hash(source)!==revision)throw Error('Source changed; reload before extending the page.');
  if(!['down','left','right'].includes(direction)||value!=='append'&&direction!=='down')throw Error('Invalid section direction.');
  if(typeof viewportSized!=='boolean'||viewportSized&&value!=='append')throw Error('Invalid viewport section size.');
+ const label=sectionLabel===undefined?'':sectionName(sectionLabel);
+ if(label&&value!=='append')throw Error('Names are only supported when adding sections.');
  if(!['append','space','repair'].includes(value)||value!=='repair'&&(!Number.isInteger(height)||height<0||height>8192||value==='append'&&height<120))throw Error('Invalid page extension.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const marker=n=>stringValue(attribute(n.openingElement,'data-studio-paper'))?.value;
  const elements=n=>n.children.filter(c=>c.type==='JSXElement');
  const plain=n=>n.children.every(c=>c.type==='JSXText'&&!c.value.trim());
- const section=(name,h,dir='down',viewport=false)=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", '+(name==='space'?'minHeight':'height')+': "'+(dir==='down'&&!viewport?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
+ const section=(name,h,dir='down',viewport=false)=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+(name!=='space'&&label?' data-studio-section-name={'+JSON.stringify(label)+'}':'')+' style={{width: "100%", '+(name==='space'?'minHeight':'height')+': "'+(dir==='down'&&!viewport?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
  let root;
  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(p.findParent(q=>q.isJSXElement()||q.isJSXFragment()))throw Error('Select the page root.');root=p.node;p.stop();}}});
  if(!root||!['main','div','section','article'].includes(root.openingElement.name.name)||!root.closingElement)throw Error('Choose a supported page root.');
@@ -403,7 +406,8 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
   let previous=source.slice(root.start,root.end);
   for(const n of [...legacy].reverse())previous=previous.slice(0,n.start-root.start)+previous.slice(n.end-root.start);
   const recovered=legacy.map((n,i)=>({name:'section-legacy-'+i,dir:'down',raw:source.slice(n.start,n.end).replace(/^<section\b/,'<section data-studio-paper="section-legacy-'+i+'"')}));
-  const panels=[{name:'original',dir:'down',raw:'<div data-studio-paper="original" style={{width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column"}}>\n'+previous+'\n</div>'},...recovered];
+  const originalLabel=stringValue(attribute(root.openingElement,'data-studio-section-name'))?.value;
+  const panels=[{name:'original',dir:'down',raw:'<div data-studio-paper="original"'+(originalLabel?' data-studio-section-name={'+JSON.stringify(originalLabel)+'}':'')+' style={{width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column"}}>\n'+previous+'\n</div>'},...recovered];
   if(value==='append'){
    if(from!==undefined&&from!==panels.at(-1).name)throw Error('This section already has a successor. Continue from the final section.');
    const name='section-'+hash(source).slice(0,12);
@@ -416,8 +420,8 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
  }
  inspect(result);return result;
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized}){
- if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized});
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized,sectionLabel}){
+ if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized,sectionLabel});
  if((kind==='style'||kind==='responsive-style')&&key==='height'){
   const d=inspect(source),n=d.nodes.find(n=>n.id===id),name=String(n?.attributes?.['data-studio-paper']??'');
   if(d.revision===revision&&(name==='original'||name.startsWith('section-'))){
@@ -573,6 +577,13 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(a&&!literal)throw Error('Responsive edits require a literal className.');
      const classes=responsiveClass(literal?.value??'',key,value,scope,tailwind),replacement='className={'+JSON.stringify(classes)+'}';
      if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
+   } else if(kind==='section-name'){
+     const o=n.openingElement,marker=stringValue(attribute(o,'data-studio-paper'))?.value;
+     const first=!marker&&!p.findParent(q=>q.isJSXElement()||q.isJSXFragment())&&['main','div','section','article'].includes(o.name.name);
+     if(!(marker==='original'||marker?.startsWith('section-')||first)||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Select a page section.');
+     const label=sectionName(value),existing=attribute(o,'data-studio-section-name'),replacement='data-studio-section-name={'+JSON.stringify(label)+'}';
+     if(existing&&!stringValue(existing))throw Error('Dynamic section names are read-only.');
+     if(existing)patch=[existing.start,existing.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
    } else if(kind==='prop'){
      const o=n.openingElement,tag=o.name.name,custom=/^[A-Z]/.test(tag),a=attribute(o,key);
      if(typeof key!=='string'||! /^[a-zA-Z][\w-]*$/.test(key)||/^on/i.test(key)||['key','ref','href','target','rel','style','dangerouslySetInnerHTML','children'].includes(key)||(!custom&&!['className','id','title','aria-label','disabled'].includes(key))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Unsupported or dynamic JSX property.');
