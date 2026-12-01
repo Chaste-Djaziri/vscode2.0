@@ -205,6 +205,43 @@ function reorder(source,{revision,id,targetId,placement}){
  }});
  if(result===undefined)throw Error('Drag source not found.');inspect(result);return result;
 }
+// Format only IDE-generated markup. Authored JSX and reused components remain verbatim.
+function generatedJsx(template,indent=''){
+ const root=parse(template,{sourceType:'module',plugins:['jsx','typescript']}).program.body[0]?.expression;
+ if(root?.type!=='JSXElement')return indent+template;
+ const raw=n=>template.slice(n.start,n.end);
+ function render(n,pad){
+  const o=n.openingElement,name=raw(o.name),attrPad=pad+'  ';
+  const attrs=o.attributes.map(a=>{
+   const obj=a.name?.name==='style'&&a.value?.expression;
+   if(obj?.type!=='ObjectExpression'||obj.properties.length<2)return raw(a);
+   return 'style={{\n'+obj.properties.map(prop=>attrPad+'  '+raw(prop)+',').join('\n')+'\n'+attrPad+'}}';
+  });
+  const short='<'+name+(attrs.length?' '+attrs.join(' '):'')+(o.selfClosing?' />':'>');
+  const multiline=short.includes('\n')||short.length+pad.length>100;
+  const opening=multiline?pad+'<'+name+'\n'+attrs.map(a=>attrPad+a).join('\n')+'\n'+pad+(o.selfClosing?'/>':'>'):pad+short;
+  if(o.selfClosing)return opening;
+  const closing='</'+name+'>',children=n.children;
+  if(!children.length)return opening+closing;
+  if(children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim())&&children.some(c=>c.type==='JSXElement')){
+   return opening+'\n'+children.filter(c=>c.type==='JSXElement').map(c=>render(c,attrPad)).join('\n')+'\n'+pad+closing;
+  }
+  return opening+template.slice(o.end,n.closingElement.start)+closing;
+ }
+ return render(root,indent);
+}
+function sourceIndent(source,node){return source.slice(source.lastIndexOf('\n',node.start-1)+1,node.start).match(/^[ \t]*/)?.[0]??'';}
+function generatedCss(css){
+ // All selectors and values here are produced by renderPaperRuns, not user CSS.
+ let level=0,pending='',lines=[];
+ for(const token of css.split(/([{};])/)){
+  if(token==='{'){lines.push('  '.repeat(level)+pending.trim()+' {');pending='';level++;}
+  else if(token===';'){lines.push('  '.repeat(level)+pending.trim()+';');pending='';}
+  else if(token==='}'){if(pending.trim())lines.push('  '.repeat(level)+pending.trim());pending='';level--;lines.push('  '.repeat(level)+'}');}
+  else pending+=token;
+ }
+ return lines.join('\n');
+}
 const templates={
  'frame':'<div style={{width: "100%", minHeight: "120px", display: "flex", flexDirection: "column", gap: "12px"}}></div>',
  'rectangle':'<div style={{width: "160px", height: "100px", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
@@ -280,11 +317,11 @@ function paperRuns(source,root,marker,elements){
  if(panels[0]?.name!=='original'||new Set(panels.map(p=>p.name)).size!==panels.length||panels.slice(1).some(p=>p.name==='original'))throw Error('Invalid page section sequence.');
  return panels;
 }
-function renderPaperRuns(panels){
+function renderPaperRuns(panels,indent='  '){
  const groups=[];
  for(const p of panels){if(p.dir==='down'||!groups.length)groups.push([p]);else groups.at(-1).push(p);}
  return groups.map(group=>{
-  if(group.length===1)return group[0].raw;
+  if(group.length===1)return group[0].fresh?generatedJsx(group[0].raw,indent):indent+group[0].raw;
   const name='run-'+group[0].name,track='track-'+group[0].name,timeline='--studio-'+name,count=group.length-1;
   const r='[data-studio-paper="'+name+'"]',t=r+' > [data-studio-paper="'+track+'"]';
   let css='@supports (animation-timeline: view()) and (overflow: clip) {\n@media (prefers-reduced-motion: no-preference) {\n';
@@ -306,7 +343,9 @@ function renderPaperRuns(panels){
    css+='@keyframes '+anim+' { '+[...frames].map(([at,v])=>at+' { '+v+' }').join(' ')+' }\n';
   });
   css+='}}\n';
-  return '<div data-studio-paper="'+name+'">\n<style data-studio-paper-css="'+name+'" data-studio-paper-version="3">{'+JSON.stringify(css)+'}</style>\n<div data-studio-paper="'+track+'">\n'+group.map(p=>p.raw).join('\n')+'\n</div>\n</div>';
+  const child=indent+'  ',panelIndent=child+'  ';
+  const readableCss=generatedCss(css).split('\n').map(line=>child+'  '+line).join('\n');
+  return indent+'<div data-studio-paper="'+name+'">\n'+child+'<style data-studio-paper-css="'+name+'" data-studio-paper-version="4">{'+String.fromCharCode(96)+'\n'+readableCss+'\n'+child+String.fromCharCode(96)+'}</style>\n'+child+'<div data-studio-paper="'+track+'">\n'+group.map(p=>p.fresh?generatedJsx(p.raw,panelIndent):panelIndent+p.raw).join('\n')+'\n'+child+'</div>\n'+indent+'</div>';
  }).join('\n');
 }
 function pagePaper(source,{revision,id,value,height,direction='down',from,viewportSized=false}){
@@ -335,10 +374,11 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
   const blank=value==='space'?height:value==='repair'?old:direction==='down'?Math.max(0,old-height):old;
   if(value==='append'){
    const name='section-'+hash(source).slice(0,12);
-   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized)});
+   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized),fresh:true});
   }
-  const insert=[renderPaperRuns(panels),blank?section('space',blank):''].filter(Boolean).join('\n');
-  result=source.slice(0,root.openingElement.end)+'\n'+insert+'\n'+source.slice(root.closingElement.start);
+  const pad=sourceIndent(source,root),indent=pad+'  ';
+  const insert=[renderPaperRuns(panels,indent),blank?generatedJsx(section('space',blank),indent):''].filter(Boolean).join('\n');
+  result=source.slice(0,root.openingElement.end)+'\n'+insert+'\n'+pad+source.slice(root.closingElement.start);
  }else{
   // Recover the old editor's recognizable section template without touching
   // unrelated hand-authored children. Preserve its content verbatim.
@@ -356,9 +396,11 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
   if(value==='append'){
    if(from!==undefined&&from!==panels.at(-1).name)throw Error('This section already has a successor. Continue from the final section.');
    const name='section-'+hash(source).slice(0,12);
-   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized)});
+   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized),fresh:true});
   }
-  const wrapped='<div data-studio-paper="page" style={{width: "100%", minWidth: 0, display: "block", flexShrink: 0}}>\n'+renderPaperRuns(panels)+(value==='space'&&height?'\n'+section('space',height):'')+'\n</div>';
+  const pad=sourceIndent(source,root),indent=pad+'  ';
+  const opening=generatedJsx('<div data-studio-paper="page" style={{width: "100%", minWidth: 0, display: "block", flexShrink: 0}}></div>',pad).slice(pad.length,-6);
+  const wrapped=opening+'\n'+renderPaperRuns(panels,indent)+(value==='space'&&height?'\n'+generatedJsx(section('space',height),indent):'')+'\n'+pad+'</div>';
   result=source.slice(0,root.start)+wrapped+source.slice(root.end);
  }
  inspect(result);return result;
@@ -489,7 +531,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
      if(drawBox)template=placeDrawnTemplate(template,drawBox,'drawn-'+hash(source).slice(0,12)+'-'+id);
      if(value==='page-section'&&styles){const h=String(styles.height);if(!/^\d{1,4}px$/.test(h)||parseInt(h)<120||parseInt(h)>8192)throw Error('Invalid section height.');template=template.replace('minHeight: "320px"','minHeight: '+JSON.stringify(h));}
-     const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
+     const pos=n.closingElement.start,pad=sourceIndent(source,n);patch=[pos,pos,'\n'+(Object.hasOwn(templates,value)||['pen','pencil'].includes(value)?generatedJsx(template,pad+'  '):pad+'  '+template)+'\n'+pad];
    } else if(kind==='text'){
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid text edit.');
      const literal=literalText(n);

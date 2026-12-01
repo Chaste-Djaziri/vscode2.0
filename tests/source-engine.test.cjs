@@ -184,7 +184,7 @@ test('free drawing creates a uniquely mapped responsive positioned JSX element',
  const box={x:150,y:60,width:100,height:60,parentWidth:500,parentHeight:300,position:'static'};
  const next=edit(source,{revision:doc.revision,id:doc.nodes[0].id,kind:'insert',value:'rectangle',styles:{width:'100px',height:'60px'},drawBox:box});
  const data=inspect(next),drawn=data.nodes.find(n=>n.attributes['data-studio-drawn']);
- assert.equal(data.nodes[0].style.position,'relative');assert.equal(drawn.style.position,'absolute');assert.match(drawn.style.left,/30%/);assert.match(drawn.style.top,/20%/);assert.equal(drawn.style.width,'100px');assert.match(next,/<p>Keep this<\/p>/);
+ assert.equal(data.nodes[0].style.position,'relative');assert.equal(drawn.style.position,'absolute');assert.match(drawn.style.left,/30%/);assert.match(drawn.style.top,/20%/);assert.equal(drawn.style.width,'100px');assert.match(next,/style=\{\{\n\s+position: "absolute",/);assert.match(next,/<p>Keep this<\/p>/);
  const mapped=require('../electron/design-mapping.cjs').descriptors(next).nodes.find(n=>n.id===drawn.id);assert.equal(mapped.attrs['data-studio-drawn'],drawn.attributes['data-studio-drawn']);
  const moved=edit(next,{revision:data.revision,id:drawn.id,kind:'move',parentId:data.nodes[0].id,x:40,y:20});assert.equal(inspect(moved).nodes.find(n=>n.attributes['data-studio-drawn']).style.position,'absolute');
  assert.throws(()=>edit(source,{revision:doc.revision,id:doc.nodes[0].id,kind:'insert',value:'rectangle',drawBox:{...box,x:490}}));
@@ -214,10 +214,10 @@ test('directional page sections form one ordered chain with vertical fallback an
  const panels=get(c);assert.equal(panels.length,4);assert.equal(panels[1].style.minHeight,'100vh');assert.equal(panels[2].style.minHeight,'100vh');assert.deepEqual(panels.slice(1).map(n=>n.attributes['data-studio-direction']??'down'),['right','left','down']);assert.equal(panels[0].parentId,panels[2].parentId);assert.notEqual(panels[2].parentId,panels[3].parentId);assert.match(c,/<main><h1>Original<\/h1><\/main>/);
  const d=inspect(c),extended=edit(c,{revision:d.revision,id:d.nodes[0].id,kind:'page-paper',value:'space',height:400});assert.equal(get(extended).length,4);assert.match(extended,/data-studio-paper="space"/);
  assert.throws(()=>append(c,'up',panels.at(-1).attributes['data-studio-paper']),/Invalid section direction/);
- assert.match(a,/height: 200vh; box-sizing: border-box/);
- assert.match(a,/data-studio-paper-version="3"/);
+ assert.match(a,/height: 200vh;\s+box-sizing: border-box/);assert.match(a,/\{`\n\s+@supports/);
+ assert.match(a,/data-studio-paper-version="4"/);
  // Repair previously generated scroll CSS without changing panel contents or saved white space.
- const older=extended.replace(/ data-studio-paper-version="3"/g,'').replace(/height: 300vh; box-sizing: border-box;/,'padding-bottom: 200vh;');
+ const older=extended.replace(/ data-studio-paper-version="4"/g,'').replace(/height: 300vh;\s+box-sizing: border-box;/,'padding-bottom: 200vh;');
  const legacyDoc=inspect(older),repaired=edit(older,{revision:legacyDoc.revision,id:legacyDoc.nodes[0].id,kind:'page-paper',value:'repair',height:0});
  assert.equal(repaired,extended);
 });
