@@ -119,7 +119,13 @@ const templates={
  'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles}){
+ if(kind==='formatted-text'){
+  const allowed=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'];
+  if(!styles||typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>!allowed.includes(k)||typeof v!=='string'||v.length>300))throw Error('Unsupported text formatting.');
+  let next=edit(source,{revision,id,kind:segment===undefined?'text':'text-segment',value,segment});
+  for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:'style',key,value});return next;
+ }
  if(kind==='reorder')return reorder(source,{revision,id,targetId,placement});
  if(kind==='resize'){
   if(![width,height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192))throw Error('Invalid resize dimensions.');
@@ -178,7 +184,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
