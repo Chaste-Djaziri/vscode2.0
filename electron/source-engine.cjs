@@ -76,7 +76,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
 const breakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
 function responsiveValues(className){
@@ -153,6 +153,10 @@ const templates={
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
 function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind}){
+ if(kind==='style-group'){
+  if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>8||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid grouped style edit.');
+  let next=source;for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:scope?'responsive-style':'style',key,value,scope,tailwind});return next;
+ }
  if(kind==='formatted-text'){
   const allowed=['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'];
   if(!styles||typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>!allowed.includes(k)||typeof v!=='string'||v.length>300))throw Error('Unsupported text formatting.');
@@ -246,7 +250,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
