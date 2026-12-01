@@ -22,7 +22,7 @@ function localRoute(origin,route){
  const url=new URL(route,origin);if(url.origin!==origin)throw Error('Only local preview routes are supported.');return url.href;
 }
 class LivePreview{
- constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.covered=false;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
+ constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.covered=false;this.coverGeneration=0;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
@@ -131,7 +131,7 @@ class LivePreview{
   if(options?.settings){const {validMotion,keyframes}=require('./motion.cjs'),s=options.settings;if(this.design?.tool!=='motion'||!this.design.nodes.some(n=>n.id===options.id)||!validMotion(s)||!Number.isFinite(options.time)||options.time<0||options.time>s.duration+s.delay||typeof options.playing!=='boolean')throw Error('Select a rendered element and valid motion settings.');payload={id:options.id,frames:keyframes(s),duration:s.duration,delay:s.delay,easing:s.easing,loop:s.loop,time:options.time,playing:options.playing};}
   await wc.executeJavaScriptInIsolatedWorld(1001,[{code:'globalThis.__studioDesign?.motion('+JSON.stringify(payload)+')'}]);
  }
- async cover(open){if(!open){this.covered=false;this.applyBounds();return null;}const run=this.current,wc=run?.view?.webContents;if(!wc||wc.isDestroyed()||!run.pageReady||this.comparison.length)return null;const image=await wc.capturePage();if(this.current!==run||image.isEmpty())return null;this.covered=true;this.applyBounds();return image.toDataURL();}
+ async cover(open){const generation=++this.coverGeneration;if(!open){this.covered=false;this.applyBounds();return null;}const run=this.current,wc=run?.view?.webContents;if(!wc||wc.isDestroyed()||!run.pageReady||this.comparison.length)return null;const image=await wc.capturePage();if(generation!==this.coverGeneration||this.current!==run||image.isEmpty()||this.comparison.length||!this.enabled)return null;this.covered=true;this.applyBounds();return image.toDataURL();}
  async metrics(){const wc=this.current?.view?.webContents;if(!wc||wc.isDestroyed()||!this.current.pageReady)throw Error('Preview is not ready.');const height=await wc.executeJavaScriptInIsolatedWorld(1002,[{code:'Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0,innerHeight)'}]);if(!Number.isFinite(height)||height<1)throw Error('Could not measure the page.');return {height};}
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k]))||rect.width>8192||rect.height>8192||rect.viewport<1||rect.viewport>8192||rect.clip&&(!['x','y','width','height'].every(k=>Number.isFinite(rect.clip[k]))||rect.clip.width<0||rect.clip.height<0))return;
@@ -169,7 +169,7 @@ class LivePreview{
  browserURL(){const run=this.current;if(!run?.ready)throw Error('Start preview first.');return localRoute(run.origin,run.route);}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();for(const {view} of this.comparison)if(!view.webContents.isDestroyed())view.webContents.reload();}
  stop(notify=true){
-  this.clearComparison();this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
+  this.clearComparison();this.coverGeneration++;this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
   if(run?.view){try{if(!this.win.isDestroyed()){if(this.clipHost){this.clipHost.removeChildView(run.view);this.win.contentView.removeChildView(this.clipHost);}else this.win.contentView.removeChildView(run.view);}this.clipHost=null;if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');

@@ -219,6 +219,10 @@ async function until(fn,label,timeout=12000){
  await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20').catch(()=>false),'normal viewport restored');
  const beforeMenu=await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
+ await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
+ await delay(350);
+ assert.equal(view.getVisible(),true,'rapid menu dismissal restores the native page');
+ await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
  await until(()=>js('!!document.querySelector(".canvas-menu-snapshot")'),'menu snapshot overlay');
  assert.equal(await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())'),beforeMenu);
  await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Hand tool")).click()');
