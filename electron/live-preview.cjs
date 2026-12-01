@@ -22,7 +22,7 @@ function localRoute(origin,route){
  const url=new URL(route,origin);if(url.origin!==origin)throw Error('Only local preview routes are supported.');return url.href;
 }
 class LivePreview{
- constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.design=null;this.designVersion=0;}
+ constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.design=null;this.designVersion=0;this.comparison=[];}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
@@ -62,7 +62,7 @@ class LivePreview{
   wc.setWindowOpenHandler(()=>({action:'deny'}));
   const guard=(event,details)=>{const url=typeof details==='string'?details:details?.url??event.url;try{if(new URL(url).origin!==run.origin)event.preventDefault();}catch{event.preventDefault();}};
   wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
-  const trackRoute=()=>{if(this.current!==run||wc.isDestroyed())return;try{const u=new URL(wc.getURL());if(u.origin!==run.origin)return;const next=u.pathname+u.search+u.hash;if(run.route.split('#')[0]!==next.split('#')[0])this.setDesign(null);run.route=next;this.send('ready',{url:run.origin,logs:run.logs});}catch{}};
+  const trackRoute=()=>{if(this.current!==run||wc.isDestroyed())return;try{const u=new URL(wc.getURL());if(u.origin!==run.origin)return;const next=u.pathname+u.search+u.hash;if(run.route.split('#')[0]!==next.split('#')[0])this.setDesign(null);run.route=next;for(const item of this.comparison){const wc=item.view.webContents;if(!wc.isDestroyed()&&wc.getURL()!==localRoute(run.origin,next))void wc.loadURL(localRoute(run.origin,next)).catch(()=>{});}this.send('ready',{url:run.origin,logs:run.logs});}catch{}};
   wc.on('did-navigate',trackRoute);wc.on('did-navigate-in-page',trackRoute);
   wc.on('console-message',details=>{
    if(this.current!==run||typeof details.message!=='string')return;
@@ -103,12 +103,28 @@ class LivePreview{
   }catch(e){if(this.current===run&&this.designVersion===version&&config&&!run.designError){run.designError=true;this.emitDesign({kind:'error',file:config.file,revision:config.revision,message:String(e)});}}
   finally{run.designPending=false;}
  }
+ clearComparison(){for(const item of this.comparison){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(item.view);if(!item.view.webContents.isDestroyed())item.view.webContents.close();}catch{}}this.comparison=[];}
+ setComparison(rects){
+  if(!Array.isArray(rects)||rects.length===0){this.clearComparison();this.applyBounds();return;}
+  const run=this.current;if(!run?.ready||rects.length!==3||!rects.every((r,i)=>r&&['x','y','width','height','viewport'].every(k=>Number.isFinite(r[k]))&&r.viewport===[1440,768,390][i]))throw Error('Invalid comparison bounds.');
+  run.view?.setVisible(false);const [ww,wh]=this.win.getContentSize();
+  if(!this.comparison.length){
+   try{for(const r of rects){
+    const view=new WebContentsView({webPreferences:{partition:'compare-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
+    const wc=view.webContents;wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false));wc.session.setPermissionCheckHandler(()=>false);wc.session.on('will-download',e=>e.preventDefault());wc.setWindowOpenHandler(()=>({action:'deny'}));
+    const guard=(e,details)=>{try{if(new URL(typeof details==='string'?details:details?.url??e.url).origin!==run.origin)e.preventDefault();}catch{e.preventDefault();}};
+    wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+    const item={view,zoom:1};this.win.contentView.addChildView(view);this.comparison.push(item);wc.on('did-finish-load',()=>{if(!wc.isDestroyed())wc.setZoomFactor(item.zoom);});void wc.loadURL(localRoute(run.origin,run.route)).catch(()=>{});
+   }}catch(e){this.clearComparison();throw e;}
+  }
+  rects.forEach((r,i)=>{const view=this.comparison[i].view,x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));if(!width||!height){view.setVisible(false);return;}view.setBounds({x,y,width,height});this.comparison[i].zoom=Math.max(.05,Math.min(1,width/r.viewport));view.webContents.setZoomFactor(this.comparison[i].zoom);view.setVisible(true);});
+ }
  setBounds(rect){
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k])))return;
   this.bounds=rect;this.applyBounds();
  }
  applyBounds(){
-  const view=this.current?.view;if(!view)return;
+  const view=this.current?.view;if(!view)return;if(this.comparison.length){view.setVisible(false);return;}
   const r=this.bounds;if(!this.enabled||!r||r.width<=0||r.height<=0||this.win.isDestroyed()){view.setVisible(false);return;}
   const [ww,wh]=this.win.getContentSize();
   const x=Math.max(0,Math.round(r.x)),y=Math.max(0,Math.round(r.y)),width=Math.max(0,Math.min(ww-x,Math.floor(r.width))),height=Math.max(0,Math.min(wh-y,Math.floor(r.height)));
@@ -119,9 +135,9 @@ class LivePreview{
  show(enabled){this.enabled=enabled===true;this.applyBounds();}
  async navigate(route){const run=this.current,wc=run?.view?.webContents;if(!run?.ready||!wc||wc.isDestroyed())throw Error('Start preview first.');const url=localRoute(run.origin,route);await wc.loadURL(url);}
  browserURL(){const run=this.current;if(!run?.ready)throw Error('Start preview first.');return localRoute(run.origin,run.route);}
- reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();}
+ reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();for(const {view} of this.comparison)if(!view.webContents.isDestroyed())view.webContents.reload();}
  stop(notify=true){
-  const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
+  this.clearComparison();const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
   if(run?.view){try{if(!this.win.isDestroyed())this.win.contentView.removeChildView(run.view);if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');

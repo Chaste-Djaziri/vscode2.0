@@ -49,6 +49,10 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('!!document.querySelector(".canvas-dock")&&document.querySelector(".live-frame").getBoundingClientRect().width>100'),'framed artboard');
  await js('document.querySelector(".dock-devices button:nth-child(3)").click()');
  await until(()=>view.webContents.executeJavaScript('Math.abs(innerWidth-390)<12').catch(()=>false),'mobile viewport');
+ await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');
+ await until(async()=>{const views=win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc&&v!==view);if(views.length!==3)return false;const widths=await Promise.all(views.map(v=>v.webContents.executeJavaScript('innerWidth').catch(()=>0)));return [1440,768,390].every((w,i)=>Math.abs(w-widths[i])<15);},'three native responsive viewports',20000);
+ await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');
+ await until(()=>win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc).length===1,'comparison cleanup');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, stacked trees, inspector, undo/redo, Vite artboard and mobile viewport');

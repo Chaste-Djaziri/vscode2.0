@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('studio',{
  onDesign:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:design-event',listener);return ()=>ipcRenderer.removeListener('preview:design-event',listener);},
  previewStart:()=>ipcRenderer.invoke('preview:start'),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
+ previewComparison:rects=>ipcRenderer.invoke('preview:comparison',rects),
  previewBounds:rect=>ipcRenderer.invoke('preview:bounds',rect),
  previewShow:visible=>ipcRenderer.invoke('preview:show',visible),
  previewNavigate:route=>ipcRenderer.invoke('preview:navigate',route),
