@@ -94,8 +94,35 @@ app.whenReady().then(async()=>{
   await mixUpdate();
   const point=await wc.executeJavaScript('(()=>{const range=document.createRange();range.selectNodeContents(document.querySelector("h1").firstChild);const r=range.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
   for(const count of [1,2]){await input('mousePressed',point.x,point.y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',point.x,point.y,{button:'left',buttons:0,clickCount:count});}
-  await mixUpdate();await wc.debugger.sendCommand('Input.insertText',{text:'Change the'});assert.equal(await wc.executeJavaScript('document.querySelector("h1").textContent'), 'Change the page.tsx file.');assert.equal(await wc.executeJavaScript('document.querySelector("h1 code").textContent'), 'page.tsx');await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  const segment=(await mixUpdate()).find(e=>e.kind==='text-edit');assert.equal(segment?.segment,0);assert.equal(segment?.value,'Change the');assert.ok(edit(mixed,{...segment,kind:'text-segment',revision:mix.revision}).includes('{"Change the "}<code>page.tsx</code>'));
+  await mixUpdate();
+  // Select across inline elements in one editing session, keeping original code
+  // and surrounding text available until the entire range is replaced.
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1").getAttribute("contenteditable")'),'plaintext-only');
+  assert.equal(await wc.executeJavaScript('getSelection().toString()'),'Edit the page.tsx file.');
+  await wc.executeJavaScript('(()=>{const h=document.querySelector("h1"),r=document.createRange();r.setStart(h.firstChild,0);r.setEnd(h.firstChild,8);const s=getSelection();s.removeAllRanges();s.addRange(r)})()');
+  await wc.debugger.sendCommand('Input.insertText',{text:'Change the'});
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1").textContent'),'Change the page.tsx file.');
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1 code").textContent'),'page.tsx');
+  // Select only the code run and use the actual floating toolbar.
+  await wc.executeJavaScript('(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector("h1 code"));const s=getSelection();s.removeAllRanges();s.addRange(r)})()');
+  const richTree=await wc.debugger.sendCommand('DOM.getDocument',{depth:-1,pierce:true});
+  const richBold=findBold(richTree.root);assert.ok(richBold);
+  const richModel=await wc.debugger.sendCommand('DOM.getBoxModel',{nodeId:richBold.nodeId});const rq=richModel.model.border,rx=(rq[0]+rq[4])/2,ry=(rq[1]+rq[5])/2;
+  await input('mousePressed',rx,ry,{button:'left',buttons:1,clickCount:1});await input('mouseReleased',rx,ry,{button:'left',buttons:0,clickCount:1});
+  assert.ok(await wc.executeJavaScript('!!document.querySelector("h1 code span")'));
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  const richEdit=(await mixUpdate()).find(e=>e.kind==='rich-text-edit');assert.ok(richEdit);
+  assert.equal(richEdit.runs.map(r=>r.text).join(''),'Change the page.tsx file.');
+  assert.equal(richEdit.runs.find(r=>r.text==='page.tsx').styles.fontWeight,'400');
+  assert.match(edit(mixed,{...richEdit,kind:'rich-text',revision:mix.revision}),/<code><span style=/);
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1").textContent'),'Edit the page.tsx file.');
+  for(const count of [1,2]){await input('mousePressed',point.x,point.y,{button:'left',buttons:1,clickCount:count});await input('mouseReleased',point.x,point.y,{button:'left',buttons:0,clickCount:count});}
+  await mixUpdate();await wc.debugger.sendCommand('Input.insertText',{text:'Entire heading replaced'});
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1").textContent'),'Entire heading replaced');
+  assert.equal(await wc.executeJavaScript('document.querySelector("h1 code")'),null);
+  await wc.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  const whole=(await mixUpdate()).find(e=>e.kind==='rich-text-edit');assert.ok(whole);assert.equal(whole.runs.length,1);assert.deepEqual(whole.runs[0].marks,[]);
+  assert.doesNotMatch(edit(mixed,{...whole,kind:'rich-text',revision:mix.revision}),/<code>/);
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}

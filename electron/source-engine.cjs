@@ -41,7 +41,7 @@ function richText(p,source){
  }
  if(!walk(p,[])||!runs.length||runs.length>200||wrappers.length>100)return null;
  const text=runs.map(r=>r.text).join('');if(!text.trim()||text.length>10000)return null;
- return {runs,wrappers,text};
+ return {runs,wrappers,text,tag};
 }
 function validRichRuns(model,runs){
  if(!model||!Array.isArray(runs)||runs.length>500)return false;
@@ -50,7 +50,7 @@ function validRichRuns(model,runs){
   if(!r||typeof r.text!=='string'||(size+=r.text.length)>10000||!Array.isArray(r.marks)||r.marks.length>20)return false;
   if(!r.marks.every((id,i)=>marks.has(id)&&JSON.stringify(marks.get(id).parents)===JSON.stringify(r.marks.slice(0,i))))return false;
   if(r.styles!==undefined&&(!r.styles||typeof r.styles!=='object'||Array.isArray(r.styles)||Object.entries(r.styles).some(([k,v])=>!richStyleKeys.includes(k)||typeof v!=='string'||v.length>300)))return false;
-  if(r.href!==undefined){try{validDestination(r.href);}catch{return false;}if(r.marks.some(id=>marks.get(id).tag==='a'))return false;}
+  if(r.href!==undefined){if(['a','button','label'].includes(model.tag))return false;try{validDestination(r.href);}catch{return false;}if(r.marks.some(id=>marks.get(id).tag==='a'))return false;}
   return true;
  });
 }
@@ -219,6 +219,10 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
   if(!allowed)throw Error('Free movement requires a direct JSX child with editable positioning styles.');
   const px=v=>String(Math.round(v*100)/100)+'px';
   return edit(source,{revision,id,kind:'style-group',styles:{position:'relative',left:px(x),top:px(y)}});
+ }
+ if(kind==='rich-text'&&styles&&Object.keys(styles).length){
+  if(typeof styles!=='object'||Array.isArray(styles)||Object.entries(styles).some(([k,v])=>![...richStyleKeys,'textAlign'].includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid text block styles.');
+  const next=edit(source,{revision,id,kind:'rich-text',runs});return edit(next,{revision:hash(next),id,kind:'style-group',styles});
  }
  if(kind==='style-group'){
   if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>8||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid grouped style edit.');
