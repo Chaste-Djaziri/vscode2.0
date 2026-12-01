@@ -44,8 +44,8 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('document.querySelector(".paper-path-step:last-child button")?.getAttribute("aria-pressed")==="true"&&!document.querySelector(".paper-side-left")?.disabled'),'right section focused');
  await until(()=>js('document.querySelectorAll(".paper-passive-board").length===3&&!!document.querySelector(".paper-active-board")'),'separate canvas previews');
  const canvasRects=await js('(()=>{const a=document.querySelector(".paper-active-board .live-frame").getBoundingClientRect();const b=Array.from(document.querySelectorAll(".paper-passive-board .paper-passive-frame")).at(-1).getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON()}})()');
- assert.ok(canvasRects.a.left>=canvasRects.b.right-1&&Math.abs(canvasRects.a.top-canvasRects.b.top)<2,'right section is beside predecessor on canvas');
- assert.ok(Math.abs(canvasRects.a.width-canvasRects.b.width)<2,'canvas panels keep equal viewport width');
+ assert.ok(Math.abs(canvasRects.a.left-canvasRects.b.right)<2&&Math.abs(canvasRects.a.top-canvasRects.b.top)<2,'right section is beside predecessor on canvas');
+ assert.ok(Math.abs(canvasRects.a.width-canvasRects.b.width)<2&&Math.abs(canvasRects.a.height-canvasRects.b.height)<2,'canvas panels keep equal viewport width');
  const originalGuest=await until(async()=>{try{const id=await js('document.querySelector(\'[data-paper-panel="original"] webview\').getWebContentsId()');const guest=webContents.fromId(id);return guest&&await guest.executeJavaScript('!!document.querySelector("h1")&&document.querySelector("h1").getBoundingClientRect().width>0&&getComputedStyle(document.querySelector(\'[data-studio-paper="original"]\')).visibility==="visible"')?guest:null;}catch{return null;}},'original hero visible in its own preview');
  assert.ok(originalGuest);
  console.log('scroll path: right ready');

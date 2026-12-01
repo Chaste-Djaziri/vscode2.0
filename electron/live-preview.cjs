@@ -34,7 +34,7 @@ function paperPanel(name){
  [data-studio-paper="page"] [data-studio-paper^="run-"],
  [data-studio-paper="page"] [data-studio-paper^="track-"]{position:static!important;display:block!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
  [data-studio-paper^="track-"] > :not(${panel}){display:none!important}
- ${panel}{animation:none!important;translate:none!important;visibility:visible!important}
+ ${panel}{animation:none!important;translate:none!important;visibility:visible!important}\n [data-studio-paper^="track-"] > ${panel}{min-height:100vh!important;height:100vh!important;max-height:100vh!important}
  `;
  window.scrollTo({top:0,left:0,behavior:'instant'});
  return !!document.querySelector(panel);

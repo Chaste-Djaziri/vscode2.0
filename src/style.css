@@ -38,3 +38,8 @@
 .directional-paper-board .paper-side-left{left:-36px}
 .directional-paper-board .paper-side-right{right:-36px}
 .canvas-hand .paper-focus-surface{cursor:grab;pointer-events:none}
+
+/* Connected paper uses exact shared edges; captions overlay rather than change geometry. */
+.directional-paper-board .paper-active-board,.directional-paper-board .paper-passive-board{gap:0}
+.directional-paper-board .artboard-caption{position:absolute;top:0;left:0;right:0;z-index:4;padding:3px 6px;background:#202126cc;color:#d7dae3;pointer-events:none}
+.directional-paper-board .paper-passive-frame,.directional-paper-board .live-frame{box-shadow:none}
