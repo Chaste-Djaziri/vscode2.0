@@ -226,6 +226,16 @@ async function until(fn,label,timeout=12000){
  await mouse('mousePressed',300,300);await mouse('mouseMoved',300,100);await mouse('mouseReleased',300,100);
  await until(()=>live.executeJavaScript('scrollY>100').catch(()=>false),'hand tool scrolls page');
  await live.executeJavaScript('window.scrollTo(0,0)');
+ await paint('Zoom out');await paint('Zoom out');
+ await until(()=>js('document.querySelector(".live-frame").getBoundingClientRect().width<document.querySelector(".canvas-stage").clientWidth*.8'),'space around zoomed-out board');
+ const startBoard=await js('(()=>{const r=document.querySelector(".live-frame").getBoundingClientRect(),s=document.querySelector(".canvas-stage").getBoundingClientRect();return {x:r.x,y:r.y,px:s.left+12,py:s.top+s.height/2}})()');
+ wc.debugger.attach('1.3');
+ for(const [type,x,y,buttons] of [['mousePressed',startBoard.px,startBoard.py,1],['mouseMoved',startBoard.px+36,startBoard.py+20,1],['mouseReleased',startBoard.px+36,startBoard.py+20,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
+ wc.debugger.detach();
+ await until(()=>js('Math.abs(document.querySelector(".live-frame").getBoundingClientRect().x-'+(startBoard.x+36)+')<3'),'artboard pans on empty canvas');
+ await until(()=>Math.abs(view.getBounds().x-(startBoard.x+36))<3,'native view follows artboard');
+ await paint('Fit to workspace');
+ await until(()=>js('document.querySelector(".canvas-board").style.transform==="translate(0px, 0px)"'),'fit resets pan');
  await js('document.querySelector("[aria-label=\\"Rectangle tools\\"]").click()');
  await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Rectangle")).click()');
  await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'rectangle tool active');
