@@ -76,7 +76,7 @@ function reusableComponent(p){
  else if(!binding.path.isFunctionDeclaration()&&!binding.path.isVariableDeclarator())return false;
  return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^(on|key$|ref$|id$|dangerouslySetInnerHTML$)/i.test(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&['StringLiteral','NumericLiteral','BooleanLiteral'].includes(a.value.expression.type)));
 }
-const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
+const responsiveKeys=['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'];
 const breakpointPrefix={mobile:'[@media(max-width:390px)]:',tablet:'[@media(min-width:391px)_and_(max-width:768px)]:'};
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
 function responsiveValues(className){
@@ -152,7 +152,23 @@ const templates={
 };
 const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
 function canInsert(n){return containers.has(n.openingElement.name.name)&&!!n.closingElement&&n.children.every(c=>c.type==='JSXElement'||c.type==='JSXText'&&!c.value.trim());}
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind}){
+function canMove(p){
+ const o=p.node.openingElement;
+ if(!p.parentPath.isJSXElement()||o.name.type!=='JSXIdentifier'||! /^[a-z][a-z0-9-]*$/.test(o.name.name)||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))return false;
+ const a=attribute(o,'style');if(!a)return true;
+ const obj=a.value?.expression;
+ return obj?.type==='ObjectExpression'&&obj.properties.every(prop=>prop.type==='ObjectProperty'&&!prop.computed&&prop.key.type==='Identifier'&&(!['position','left','top','right','bottom','inset','translate'].includes(prop.key.name)||['StringLiteral','NumericLiteral'].includes(prop.value.type)));
+}
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y}){
+ if(kind==='move'){
+  if(hash(source)!==revision)throw Error('Source changed; reload before moving.');
+  if(typeof parentId!=='string'||![x,y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768))throw Error('Invalid container-relative movement.');
+  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let allowed=false;
+  traverse(ast,{JSXElement(p){if(String(p.node.start)!==id)return;allowed=canMove(p)&&String(p.parentPath.node.start)===parentId;p.stop();}});
+  if(!allowed)throw Error('Free movement requires a direct JSX child with editable positioning styles.');
+  const px=v=>String(Math.round(v*100)/100)+'px';
+  return edit(source,{revision,id,kind:'style-group',styles:{position:'relative',left:px(x),top:px(y)}});
+ }
  if(kind==='style-group'){
   if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>8||Object.entries(styles).some(([k,v])=>!responsiveKeys.includes(k)||typeof v!=='string'||v.length>300))throw Error('Invalid grouped style edit.');
   let next=source;for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:scope?'responsive-style':'style',key,value,scope,tailwind});return next;
@@ -250,7 +266,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      opening=opening.slice(0,-1)+' href={'+JSON.stringify(url)+'}>';
      patch=[n.start,n.end,opening+source.slice(o.end,n.closingElement.start)+source.slice(n.closingElement.start,n.closingElement.end).replace(/^<\/button\b/,'</a')];
    } else if(kind==='style'){
-     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
+     if(!['color','backgroundColor','padding','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','fontSize','borderRadius','display','flexDirection','alignItems','justifyContent','width','height','margin','fontWeight','textAlign','position','left','top','opacity','overflow','border','boxShadow','fontFamily','fontStyle','textDecoration','lineHeight','letterSpacing','gridTemplateColumns','minWidth','maxWidth','minHeight','maxHeight'].includes(key)||typeof value!=='string')throw Error('Unsupported style edit.');
      if(n.openingElement.name.type!=='JSXIdentifier'||!/^[a-z]/.test(n.openingElement.name.name))throw Error('Custom component styles require an adapter.');
      const o=n.openingElement;
      if(o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Spread attributes require manual editing.');
@@ -271,4 +287,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,responsiveClass,responsiveValues};
+module.exports={inspect,edit,hash,reorder,literalText,isNextLink,textParts,canInsert,canMove,responsiveClass,responsiveValues};
