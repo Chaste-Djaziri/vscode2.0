@@ -62,6 +62,12 @@ function validDestination(value){
  return value;
 }
 function linkTarget(p){const d=destination(p),o=p.node.openingElement;if(d?.kind!=='link')return null;const target=attribute(o,'target'),rel=attribute(o,'rel');if(target&&!stringValue(target)||rel&&!stringValue(rel))return null;return stringValue(target)?.value==='_blank';}
+function componentReference(p){
+ const o=p.node.openingElement,name=o.name.name;if(o.name.type!=='JSXIdentifier'||! /^[A-Z]/.test(name))return null;
+ const binding=p.scope.getBinding(name);if(!binding)return null;
+ const q=binding.path;if(q.isImportDefaultSpecifier()||q.isImportSpecifier()){const mod=q.parentPath.node.source.value;return {kind:'import',module:mod,exported:q.isImportDefaultSpecifier()?'default':q.node.imported.name??q.node.imported.value,line:q.node.loc.start.line};}
+ if(q.isFunctionDeclaration()||q.isVariableDeclarator())return {kind:'local',line:q.node.loc.start.line};return null;
+}
 function reusableComponent(p){
  const n=p.node,o=n.openingElement,name=o.name.name;
  if(o.name.type!=='JSXIdentifier'||! /^[A-Z]/.test(name)||!o.selfClosing)return false;
@@ -84,7 +90,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }

@@ -4,6 +4,7 @@ const fs=require('node:fs/promises');
 const {applicationMenu}=require('./application-menu.cjs');
 const path=require('node:path');
 const engine=require('./source-engine.cjs');
+const {resolveComponent}=require('./component-definition.cjs');
 const {descriptors}=require('./design-mapping.cjs');
 const {createProject}=require('./project-templates.cjs');
 const explorer=require('./explorer.cjs');
@@ -108,6 +109,7 @@ app.whenReady().then(()=>{
  handle('explorer:rename',async({rel,name})=>explorer.rename(root,rel,name));
  handle('explorer:trash',async rel=>{const target=await explorer.resolve(root,explorer.mutable(rel));const result=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Move to Trash'],defaultId:0,cancelId:0,message:'Move '+path.basename(target)+' to Trash?',detail:'You can recover the item from the macOS Trash.'});if(result.response!==1)return false;await shell.trashItem(target);return true;});
  handle('explorer:reveal',async rel=>{const target=rel?await explorer.resolve(root,rel):root;if(!target)throw Error('Open a project first.');shell.showItemInFolder(target);});
+ handle('project:definition',async({rel,id,revision})=>{const file=await resolveFile(rel),source=await fs.readFile(file,'utf8');if(engine.hash(source)!==revision)throw Error('Source changed on disk; reload first.');const node=engine.inspect(source).nodes.find(n=>n.id===id);if(!node?.reference)throw Error('No static component definition.');return resolveComponent(root,file,node.reference);});
  handle('project:read',async rel=>analyze(await fs.readFile(await resolveFile(rel),'utf8'),rel));
  handle('project:write',async({path:rel,source,revision})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(engine.hash(old)!==revision)throw Error('Source changed on disk; reload first.');await save(file,source);return analyze(source,rel);});
  handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});

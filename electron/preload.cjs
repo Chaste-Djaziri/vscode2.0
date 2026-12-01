@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('studio',{
  entries:folder=>ipcRenderer.invoke('explorer:entries',folder),
  list:()=>ipcRenderer.invoke('project:list'),
  diagnostics:(rel,source)=>ipcRenderer.invoke('project:diagnostics',{rel,source}),
+ definition:options=>ipcRenderer.invoke('project:definition',options),
  read:path=>ipcRenderer.invoke('project:read',path),
  write:(path,source,revision)=>ipcRenderer.invoke('project:write',{path,source,revision}),
  edit:(path,operation)=>ipcRenderer.invoke('project:edit',{path,operation})
