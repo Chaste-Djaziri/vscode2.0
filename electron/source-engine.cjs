@@ -61,6 +61,7 @@ function validDestination(value){
  if(scheme&&/^https?$/i.test(scheme[1])){try{const u=new URL(value);if(!/^https?:\/\//i.test(value)||!u.hostname)throw Error();}catch{throw Error('Invalid web URL.');}}
  return value;
 }
+function linkTarget(p){const d=destination(p),o=p.node.openingElement;if(d?.kind!=='link')return null;const target=attribute(o,'target'),rel=attribute(o,'rel');if(target&&!stringValue(target)||rel&&!stringValue(rel))return null;return stringValue(target)?.value==='_blank';}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -75,7 +76,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={};for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;}
-   nodes.push({attributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),start:n.start,end:n.end});
+   nodes.push({attributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -127,6 +128,16 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(!part)throw Error('Mixed text segment is not editable.');
      const child=n.children[segment],leading=part.value.match(/^\s*/)[0],trailing=part.value.match(/\s*$/)[0];
      patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
+   } else if(kind==='link-target'){
+     if(!['true','false'].includes(value)||linkTarget(p)===null)throw Error('Dynamic or unsupported link target.');
+     const o=n.openingElement,existing=attribute(o,'target'),rel=attribute(o,'rel');
+     let opening=source.slice(o.start,o.end);
+     const changes=[];
+     if(existing)changes.push([existing.start-o.start,existing.end-o.start,'target='+JSON.stringify(value==='true'?'_blank':'_self')]);
+     let added=existing?'':' target='+JSON.stringify(value==='true'?'_blank':'_self');
+     if(value==='true'){const tokens=new Set((stringValue(rel)?.value??'').split(/\s+/).filter(Boolean));tokens.delete('opener');tokens.add('noopener');const next='rel='+JSON.stringify([...tokens].join(' '));if(rel)changes.push([rel.start-o.start,rel.end-o.start,next]);else added+=' '+next;}
+     for(const [a,b,v] of changes.sort((a,b)=>b[0]-a[0]))opening=opening.slice(0,a)+v+opening.slice(b);
+     const pos=opening.length-(o.selfClosing?2:1);opening=opening.slice(0,pos)+added+opening.slice(pos);patch=[o.start,o.end,opening];
    } else if(kind==='destination'){
      const url=validDestination(value),d=destination(p),o=n.openingElement;
      if(!d||d.kind==='readonly')throw Error('Dynamic or unsupported navigation is read-only.');
