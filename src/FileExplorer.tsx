@@ -29,8 +29,8 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  function cancelInline(){if(submissionPending.current)return;cancelled.current=true;setForm(null);setName('');setError('');}
  async function submit(openCreatedFile=true){
   if(!form||cancelled.current||submissionPending.current)return;
-  if(!name.trim()){cancelInline();return;}
-  if(blocked){setError('Finish the current operation or save code before creating an item.');return;}
+  if(!name.trim()||(form.type==='rename'&&name===form.entry?.name)){cancelInline();return true;}
+  if(blocked){setError('Finish the current operation or save code before changing a file or folder.');return false;}
   submissionPending.current=true;setWorking(true);setError('');
   try{
    let newPath:string;
@@ -43,13 +43,14 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
     if(form.type==='file'&&openCreatedFile)onOpen(newPath);
    }else return;
    if(openCreatedFile)setFocus(newPath);
+   else if(form.type==='rename'&&form.entry)setFocus(old=>old===form.entry!.path?newPath:old);
    setExpanded(old=>new Set([...old,'',form.parent]));
    cancelled.current=true;setForm(null);setName('');
    await load(form.parent);return true;
   }catch(e){setError(String(e));return false;}
   finally{submissionPending.current=false;setWorking(false);}
  }
- function finishCreationOnBlur(){if(form&&form.type!=='rename'&&!submissionPending.current&&!cancelled.current){if(name.trim())void submit(false);else cancelInline();}}
+ function finishInlineOnBlur(){if(form&&!submissionPending.current&&!cancelled.current)void submit(false);}
 
  async function trash(e:ExplorerEntry){if(blocked)return;setWorking(true);setError('');try{if(await window.studio.trashEntry(e.path)){await onChanged(e.path,null);setFocus('');await load(parentOf(e.path));}}catch(err){setError(String(err));}finally{setWorking(false);}}
  async function reveal(p:string){try{await window.studio.revealEntry(p);}catch(e){setError(String(e));}}
@@ -67,7 +68,7 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  function selectRoot(){setFocus('');}
  async function openContext(entry?:ExplorerEntry){
   if(busy||working||submissionPending.current)return;
-  if(form){if(form.type!=='rename'&&name.trim()){if(!await submit(false))return;}else cancelInline();}
+  if(form&&!await submit(false))return;
   const rel=entry?.path??'';setFocus(rel);
   try{const action=await window.studio.explorerMenu({rel,allowEdit:!dirty});
    if(action==='file'||action==='directory')begin(action,entry,entry?undefined:'');
@@ -80,7 +81,7 @@ export default function FileExplorer({root,activeFile,dirty,busy,onOpen,onChange
  function inlineInput(depth:number){
   if(!form)return null;
   const folder=form.type==='directory'||(form.type==='rename'&&form.entry?.type==='directory');
-  return <form key={form.type+':'+form.parent+':'+(form.entry?.path??'')} className="explorer-inline" style={{paddingLeft:8+depth*15}} onSubmit={e=>{e.preventDefault();void submit();}}><span className="tree-chevron">{folder&&<ChevronRight size={13}/>}</span>{folder?<Folder size={16} className="tree-folder"/>:<FileIcon name={name}/>}<input autoFocus aria-label={form.type==='rename'?'Rename item':folder?'New folder name':'New file name'} title={root+(form.parent?'/'+form.parent:'')+'/'} value={name} disabled={working} onFocus={e=>{if(form.type==='rename')e.target.select();}} onChange={e=>{setName(e.target.value);if(error)setError('');}} onBlur={finishCreationOnBlur} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();cancelInline();}}} spellCheck={false} autoComplete="off" autoCapitalize="off"/></form>;
+  return <form key={form.type+':'+form.parent+':'+(form.entry?.path??'')} className="explorer-inline" style={{paddingLeft:8+depth*15}} onSubmit={e=>{e.preventDefault();void submit();}}><span className="tree-chevron">{folder&&<ChevronRight size={13}/>}</span>{folder?<Folder size={16} className="tree-folder"/>:<FileIcon name={name}/>}<input autoFocus aria-label={form.type==='rename'?'Rename item':folder?'New folder name':'New file name'} title={root+(form.parent?'/'+form.parent:'')+'/'} value={name} disabled={working} onFocus={e=>{if(form.type==='rename')e.target.select();}} onChange={e=>{setName(e.target.value);if(error)setError('');}} onBlur={finishInlineOnBlur} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();cancelInline();}}} spellCheck={false} autoComplete="off" autoCapitalize="off"/></form>;
  }
  function children(folder:string,depth:number):React.ReactNode{
   const items=entries[folder]??[];
