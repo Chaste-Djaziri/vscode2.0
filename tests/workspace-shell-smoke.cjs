@@ -390,7 +390,7 @@ async function until(fn,label,timeout=12000){
  assert.equal(await js('document.querySelector(".inspector-tabs button:nth-child(2)").getAttribute("aria-selected")'),'true');
  const heroBefore=await live.executeJavaScript('JSON.stringify(Array.from(document.querySelector("main").children).map(n=>n.getBoundingClientRect().toJSON()))');
  await paint('Add section below');
- await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='900px'),'new section persisted');
+ await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.tag==='section'&&n.style.minHeight==='100vh'),'new section persisted');
  await until(()=>live.executeJavaScript('!!document.querySelector("[data-studio-paper=page] > section[data-studio-paper^=section-]")').catch(()=>false),'new section rendered');
  await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>=1220'),'artboard extended after section insertion');
  assert.equal(await live.executeJavaScript('JSON.stringify(Array.from(document.querySelector("main").children).map(n=>n.getBoundingClientRect().toJSON()))'),heroBefore,'adding a section preserves hero layout');

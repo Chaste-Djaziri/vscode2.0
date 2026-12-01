@@ -288,8 +288,8 @@ function renderPaperRuns(panels){
   const name='run-'+group[0].name,track='track-'+group[0].name,timeline='--studio-'+name,count=group.length-1;
   const r='[data-studio-paper="'+name+'"]',t=r+' > [data-studio-paper="'+track+'"]';
   let css='@supports (animation-timeline: view()) and (overflow: clip) {\n@media (prefers-reduced-motion: no-preference) {\n';
-  css+=r+' { position: relative; view-timeline-name: '+timeline+'; view-timeline-axis: block; height: '+((count+1)*100)+'vh; box-sizing: border-box; }\n';
-  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; height: 100vh; overflow: clip; isolation: isolate; }\n';
+  css+=r+' { position: relative; view-timeline-name: '+timeline+'; view-timeline-axis: block; view-timeline-inset: 0; width: 100%; min-width: 0; height: '+((count+1)*100)+'vh; box-sizing: border-box; }\n';
+  css+=t+' { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; min-width: 0; height: 100vh; margin: 0; overflow: clip; isolation: isolate; }\n';
   group.forEach((p,i)=>{
    // Translate the managed panel itself using the independent translate property,
    // keeping authored transform and animation on its children intact.
@@ -302,22 +302,23 @@ function renderPaperRuns(panels){
    if(i){add(0,enter,false);add(i-1,enter,false);}
    add(i,0,true);
    if(i<count){add(i+1,exit,false);add(count,exit,false);}else add(count,0,true);
-   css+=sel+' { grid-area: 1 / 1; align-self: stretch; min-width: 0; min-height: 100vh; max-height: 100vh; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain; }\n';
+   css+=sel+' { grid-area: 1 / 1; align-self: stretch; justify-self: stretch; width: 100%; min-width: 0; max-width: 100%; height: 100vh; min-height: 100vh !important; max-height: 100vh; margin: 0; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: auto; animation-name: '+anim+'; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: '+timeline+'; animation-range: contain 0% contain 100%; }\n';
    css+='@keyframes '+anim+' { '+[...frames].map(([at,v])=>at+' { '+v+' }').join(' ')+' }\n';
   });
   css+='}}\n';
-  return '<div data-studio-paper="'+name+'">\n<style data-studio-paper-css="'+name+'" data-studio-paper-version="2">{'+JSON.stringify(css)+'}</style>\n<div data-studio-paper="'+track+'">\n'+group.map(p=>p.raw).join('\n')+'\n</div>\n</div>';
+  return '<div data-studio-paper="'+name+'">\n<style data-studio-paper-css="'+name+'" data-studio-paper-version="3">{'+JSON.stringify(css)+'}</style>\n<div data-studio-paper="'+track+'">\n'+group.map(p=>p.raw).join('\n')+'\n</div>\n</div>';
  }).join('\n');
 }
-function pagePaper(source,{revision,id,value,height,direction='down',from}){
+function pagePaper(source,{revision,id,value,height,direction='down',from,viewportSized=false}){
  if(hash(source)!==revision)throw Error('Source changed; reload before extending the page.');
  if(!['down','left','right'].includes(direction)||value!=='append'&&direction!=='down')throw Error('Invalid section direction.');
+ if(typeof viewportSized!=='boolean'||viewportSized&&value!=='append')throw Error('Invalid viewport section size.');
  if(!['append','space','repair'].includes(value)||value!=='repair'&&(!Number.isInteger(height)||height<0||height>8192||value==='append'&&height<120))throw Error('Invalid page extension.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const marker=n=>stringValue(attribute(n.openingElement,'data-studio-paper'))?.value;
  const elements=n=>n.children.filter(c=>c.type==='JSXElement');
  const plain=n=>n.children.every(c=>c.type==='JSXText'&&!c.value.trim());
- const section=(name,h,dir='down')=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", minHeight: "'+(dir==='down'?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
+ const section=(name,h,dir='down',viewport=false)=>'<section data-studio-paper="'+name+'"'+(dir==='down'?'':' data-studio-direction="'+dir+'"')+' style={{width: "100%", minHeight: "'+(dir==='down'&&!viewport?h+'px':'100vh')+'", backgroundColor: "#ffffff", color: "#171717", flexShrink: 0, boxSizing: "border-box", position: "relative"}}></section>';
  let root;
  traverse(ast,{JSXElement(p){if(String(p.node.start)===id){if(p.findParent(q=>q.isJSXElement()||q.isJSXFragment()))throw Error('Select the page root.');root=p.node;p.stop();}}});
  if(!root||!['main','div','section','article'].includes(root.openingElement.name.name)||!root.closingElement)throw Error('Choose a supported page root.');
@@ -334,7 +335,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from}){
   const blank=value==='space'?height:value==='repair'?old:direction==='down'?Math.max(0,old-height):old;
   if(value==='append'){
    const name='section-'+hash(source).slice(0,12);
-   panels.push({name,dir:direction,raw:section(name,height,direction)});
+   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized)});
   }
   const insert=[renderPaperRuns(panels),blank?section('space',blank):''].filter(Boolean).join('\n');
   result=source.slice(0,root.openingElement.end)+'\n'+insert+'\n'+source.slice(root.closingElement.start);
@@ -355,15 +356,15 @@ function pagePaper(source,{revision,id,value,height,direction='down',from}){
   if(value==='append'){
    if(from!==undefined&&from!==panels.at(-1).name)throw Error('This section already has a successor. Continue from the final section.');
    const name='section-'+hash(source).slice(0,12);
-   panels.push({name,dir:direction,raw:section(name,height,direction)});
+   panels.push({name,dir:direction,raw:section(name,height,direction,viewportSized)});
   }
   const wrapped='<div data-studio-paper="page" style={{width: "100%", minWidth: 0, display: "block", flexShrink: 0}}>\n'+renderPaperRuns(panels)+(value==='space'&&height?'\n'+section('space',height):'')+'\n</div>';
   result=source.slice(0,root.start)+wrapped+source.slice(root.end);
  }
  inspect(result);return result;
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from}){
- if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from});
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized}){
+ if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized});
  if(kind==='insert'&&drawBox){
   if(hash(source)!==revision||!drawKinds.has(value)||!validDrawBox(drawBox))throw Error('Invalid source-backed drawing.');
   if(drawBox.position==='static'){
