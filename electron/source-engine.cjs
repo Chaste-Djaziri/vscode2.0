@@ -164,6 +164,24 @@ const {validMotion,cssMotion}=require('./motion.cjs');
 function motionInfo(n){try{const id=stringValue(attribute(n.openingElement,'data-studio-motion-id'))?.value,s=JSON.parse(stringValue(attribute(n.openingElement,'data-studio-motion-settings'))?.value??'null');return /^studio-motion-[a-f0-9]+-\d+$/.test(id)&&validMotion(s)?s:null;}catch{return null;}}
 function motionContainer(p){return canInsert(p.node)?p.node:p.parentPath?.isJSXElement()&&canInsert(p.parentPath.node)?p.parentPath.node:null;}
 function canMotion(p){const n=p.node,o=n.openingElement;return /^[a-z][a-z0-9-]*$/.test(o.name.name)&&!['style','script','path','video','source'].includes(o.name.name)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute')&&!!motionContainer(p);}
+// Directional sections and generated implementation nodes cannot be reordered as ordinary layers.
+function protectedLayer(n){
+ const o=n.openingElement;
+ return ['style','script','source','path','defs'].includes(o.name.name)||['data-studio-paper','data-studio-paper-css','data-studio-background','data-studio-motion-css'].some(k=>!!attribute(o,k));
+}
+function reorderGroup(p){
+ if(!p.parentPath.isJSXElement()||protectedLayer(p.node))return null;
+ const children=p.parentPath.node.children,index=children.indexOf(p.node);
+ if(index<0)return null;
+ let start=index;
+ for(let i=index-1;i>=0;i--){
+  const child=children[i];
+  if(child.type==='JSXText'&&!child.value.trim())continue;
+  if(child.type!=='JSXElement'||protectedLayer(child))break;
+  start=i;
+ }
+ return String(children[start].start);
+}
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
  const nodes=[];
@@ -178,7 +196,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -197,6 +215,7 @@ function reorder(source,{revision,id,targetId,placement}){
   if(to<0)throw Error('Drop within the same JSX parent.');
   const between=children.slice(Math.min(from,to),Math.max(from,to)+1);
   if(between.some(c=>c.type!=='JSXElement'&&(c.type!=='JSXText'||c.value.trim())))throw Error('Cannot move across dynamic or mixed content.');
+  if(between.some(c=>c.type==='JSXElement'&&protectedLayer(c)))throw Error('Page sections and generated layers have a protected order.');
   const elements=between.filter(c=>c.type==='JSXElement');
   const reordered=elements.filter(c=>c!==n),target=reordered.findIndex(c=>String(c.start)===targetId);
   reordered.splice(target+(placement==='after'?1:0),0,n);

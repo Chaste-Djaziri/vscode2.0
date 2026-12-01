@@ -258,3 +258,15 @@ test('section names persist in source across page extension and repair',()=>{
  assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[1].id,kind:'section-name',value:'Not a section'}),/Select a page section/);
  assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[0].id,kind:'section-name',value:'   '}),/section name/);
 });
+
+test('layer ordering exposes safe contiguous sibling groups and protects the scroll path',()=>{
+ const source='const App=()=> <main><div/><p>Text</p>{condition&&<aside/>}<button>Click</button><section data-studio-paper="section-a"/><div/></main>';
+ const d=inspect(source),[root,a,b,c,button,section,last]=d.nodes;
+ assert.equal(a.reorderGroup,b.reorderGroup);
+ assert.notEqual(button.reorderGroup,b.reorderGroup);
+ assert.equal(c.reorderGroup,null);assert.equal(section.reorderGroup,null);
+ assert.notEqual(button.reorderGroup,last.reorderGroup);
+ const next=edit(source,{revision:d.revision,id:a.id,kind:'reorder',targetId:b.id,placement:'after'});
+ assert.match(next,/<p>Text<\/p><div\/>/);
+ assert.throws(()=>edit(source,{revision:d.revision,id:button.id,kind:'reorder',targetId:last.id,placement:'after'}),/protected order/);
+});
