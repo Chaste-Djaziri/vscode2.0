@@ -343,13 +343,13 @@ function installDesign(matchElements,snapPosition,cropPosition){
  function scrollTarget(el){for(let n=el;n&&n!==document.body;n=n.parentElement){const s=getComputedStyle(n);if((/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight)||(/(auto|scroll)/.test(s.overflowX)&&n.scrollWidth>n.clientWidth))return n;}return document.scrollingElement;}
  function paint(){
   if(!config?.enabled){hide();return;}
-  overlay();toolCursor(config.tool==='hand'?(handGesture?'grabbing':'grab'):drawTools.has(config.tool)||vectorTools.has(config.tool)||['measure','comment','annotation','motion'].includes(config.tool)?'crosshair':null);if(config.tool==='hand'){for(const b of Object.values(boxes))b.style.display='none';return;}previewVector();const chosen=editing?.el??mapped.get(config.selected);
+  overlay();toolCursor(config.tool==='hand'?(handGesture?'grabbing':'grab'):drawTools.has(config.tool)||vectorTools.has(config.tool)||['measure','comment','annotation','motion','dev'].includes(config.tool)?'crosshair':null);if(config.tool==='hand'){for(const b of Object.values(boxes))b.style.display='none';return;}previewVector();const chosen=editing?.el??mapped.get(config.selected);
   const chosenRect=rect(boxes.selected,chosen);rect(boxes.hover,hover?.el===chosen?null:hover?.el);
   if(gesture?.kind==='resize'&&gesture.moving&&chosenRect&&!gesture.imageDraft){
    css(boxes.selected,{width:Math.max(1,gesture.rect.width+gesture.dx)+'px',height:Math.max(1,gesture.rect.height+gesture.dy)+'px'});
   }
   const selectedImage=descriptor(config.selected)?.image;
-  const canResize=!['comment','annotation','motion'].includes(config.tool)&&!vectorTools.has(config.tool)&&!drawTools.has(config.tool)&&config.tool!=='measure'&&!selectedImage?.fill&&!selectedImage?.dynamicFill&&!editing&&gesture?.kind!=='crop'&&!(gesture?.free&&gesture.moving)&&chosenRect&&(chosen.localName==='img'||getComputedStyle(chosen).display!=='inline')&&chosenRect.width>=12&&chosenRect.height>=12;
+  const canResize=!['comment','annotation','motion'].includes(config.tool)&&!vectorTools.has(config.tool)&&!drawTools.has(config.tool)&&!['measure','dev'].includes(config.tool)&&!selectedImage?.fill&&!selectedImage?.dynamicFill&&!editing&&gesture?.kind!=='crop'&&!(gesture?.free&&gesture.moving)&&chosenRect&&(chosen.localName==='img'||getComputedStyle(chosen).display!=='inline')&&chosenRect.width>=12&&chosenRect.height>=12;
   if(canResize){
    const dx=gesture?.kind==='resize'?gesture.dx:0,dy=gesture?.kind==='resize'?gesture.dy:0,w=Math.max(1,chosenRect.width+(gesture?.imageDraft?0:dx)),h=Math.max(1,chosenRect.height+(gesture?.imageDraft?0:dy));
    for(const [name,x,y] of [['handle',chosenRect.left+w,chosenRect.top+h],['handleX',chosenRect.left+w,chosenRect.top+h/2],['handleY',chosenRect.left+w/2,chosenRect.top+h]])css(boxes[name],{display:'block',left:(x-5)+'px',top:(y-5)+'px'});
@@ -364,6 +364,8 @@ function installDesign(matchElements,snapPosition,cropPosition){
    css(boxes.measure,{display:'block',left:Math.max(0,Math.min(innerWidth-120,free.rect.left+move.dx))+'px',top:Math.max(0,Math.min(innerHeight-24,free.rect.bottom+move.dy+6))+'px'});
   }
   if(gesture?.kind==='crop'&&gesture.result&&chosenRect){boxes.measure.textContent='Crop position '+Math.round(gesture.result.x)+'% · '+Math.round(gesture.result.y)+'%';css(boxes.measure,{display:'block',left:Math.max(0,chosenRect.left)+'px',top:Math.max(0,Math.min(innerHeight-24,chosenRect.bottom+8))+'px'});}
+  if(['measure','dev'].includes(config.tool)&&chosenRect&&chosen){const p=getComputedStyle(chosen);const parent=chosen.parentElement,pr=parent?.getBoundingClientRect();boxes.measure.textContent=Math.round(chosenRect.width)+' × '+Math.round(chosenRect.height)+' px'+(config.tool==='dev'?' · padding '+p.padding:'');css(boxes.measure,{display:'block',left:Math.max(0,Math.min(innerWidth-220,chosenRect.left))+'px',top:Math.max(0,Math.min(innerHeight-24,chosenRect.bottom+5))+'px',background:config.tool==='dev'?'#247c56':'#5279df'});if(pr&&pr.left<=chosenRect.left){css(boxes.guideY,{display:'block',left:pr.left+'px',top:(chosenRect.top+chosenRect.height/2)+'px',width:(chosenRect.left-pr.left)+'px'});}}
+  boxes.selected.style.borderColor=config.tool==='dev'?'#60d99b':'#6f9bff';
   const el=gesture?.source.el||hover?.el||chosen;
   if(el?.isConnected){const r=el.getBoundingClientRect();boxes.label.textContent='<'+el.localName+'> · '+(gesture?.kind==='resize'?Math.max(1,Math.round(gesture.width+gesture.dx))+' × '+Math.max(1,Math.round(gesture.height+gesture.dy)):gesture?.kind==='crop'||config.cropId&&config.cropId===config.selected&&el.localName==='img'?'Crop · drag photo':gesture?.moving?(config.dragMode==='free'?'Move within container':'Drag to a sibling'):editing?'Editing text':'Design');css(boxes.label,{display:'block',left:Math.max(0,r.left)+'px',top:Math.max(0,r.top-22)+'px'});}else boxes.label.style.display='none';
   if(drawGesture){const {x,y,endX,endY}=drawGesture;css(boxes.drop,{display:'block',left:Math.min(x,endX)+'px',top:Math.min(y,endY)+'px',width:Math.max(1,Math.abs(endX-x))+'px',height:Math.max(1,Math.abs(endY-y))+'px',background:'rgba(169,187,255,.2)',border:'1px dashed #a9bbff'});return;}
@@ -371,7 +373,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
   if(insertTarget?.el.isConnected){const r=insertTarget.el.getBoundingClientRect();css(boxes.drop,{display:'block',left:r.left+'px',top:Math.max(r.top,r.bottom-3)+'px',width:r.width+'px',height:'3px'});boxes.label.textContent='Insert into <'+insertTarget.el.localName+'>';css(boxes.label,{display:'block',left:Math.max(0,r.left)+'px',top:Math.max(0,r.bottom-22)+'px'});return;}
   const d=gesture?.kind==='resize'?null:gesture?.drop;if(d?.el.isConnected){const r=d.el.getBoundingClientRect();css(boxes.drop,d.horizontal?{display:'block',left:(d.placement==='before'?r.left:r.right)-1+'px',top:r.top+'px',width:'3px',height:r.height+'px'}:{display:'block',left:r.left+'px',top:(d.placement==='before'?r.top:r.bottom)-1+'px',width:r.width+'px',height:'3px'});}else boxes.drop.style.display='none';
  }
- function computed(el){const s=getComputedStyle(el);return Object.fromEntries(keys.map(k=>[k,String(s[k]??'')]));}
+ function computed(el){const s=getComputedStyle(el),r=el.getBoundingClientRect();return {...Object.fromEntries(keys.map(k=>[k,String(s[k]??'')])),renderedWidth:Math.round(r.width)+'px',renderedHeight:Math.round(r.height)+'px'};}
  function emit(e){if(events.length<20)events.push({...e,version:config.version});}
  function suppress(e){e.preventDefault();e.stopImmediatePropagation();}
  window.addEventListener('pointerdown',e=>{
@@ -382,7 +384,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
   if(vectorTools.has(config.tool)){suppress(e);const target=vectorGesture?.target??dragContainer(e);if(!target){emit({kind:'invalid-drop'});return;}if(!vectorGesture)vectorGesture={tool:config.tool,target,points:[],hover:null,pointer:e.pointerId};const g=vectorGesture,p=vectorPoint(g,e);if(g.points.length<512&&(!g.points.length||Math.hypot(p[0]-g.points.at(-1)[0],p[1]-g.points.at(-1)[1])>1))g.points.push(p);g.hover=null;paint();return;}
   if(drawTools.has(config.tool)){suppress(e);const target=dragContainer(e);if(!target){emit({kind:'invalid-drop'});return;}drawGesture={pointer:e.pointerId,target,tool:config.tool,x:e.clientX,y:e.clientY,endX:e.clientX,endY:e.clientY};paint();return;}
   if(['comment','annotation','motion'].includes(config.tool)){suppress(e);const source=hit(e.clientX,e.clientY,true);if(source){config.selected=source.id;emit({kind:'select',id:source.id,computed:computed(source.el)});paint();}return;}
-  if(config.tool==='measure'){suppress(e);const source=hit(e.clientX,e.clientY,true);if(source){const r=source.el.getBoundingClientRect();config.selected=source.id;emit({kind:'measure',id:source.id,width:Math.round(r.width),height:Math.round(r.height),computed:computed(source.el)});paint();}return;}
+  if(['measure','dev'].includes(config.tool)){suppress(e);const source=hit(e.clientX,e.clientY,true);if(source){const r=source.el.getBoundingClientRect();config.selected=source.id;emit({kind:'measure',id:source.id,width:Math.round(r.width),height:Math.round(r.height),computed:computed(source.el)});paint();}return;}
   const selected=mapped.get(config.selected);
   if(selected&&boxes&&e.target===host){
    const axis=['handle','handleX','handleY'].find(name=>{const el=boxes[name],h=el.getBoundingClientRect();return el.style.display==='block'&&e.clientX>=h.left&&e.clientX<=h.right&&e.clientY>=h.top&&e.clientY<=h.bottom;});

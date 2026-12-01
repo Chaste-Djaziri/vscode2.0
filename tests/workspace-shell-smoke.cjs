@@ -304,6 +304,13 @@ async function until(fn,label,timeout=12000){
  await until(async()=>inspect(await fs.readFile(sourceFile,'utf8')).nodes.some(n=>n.image?.src===fillAsset),'media inserted into JSX');
  await until(()=>live.executeJavaScript('Array.from(document.querySelectorAll("main img")).some(n=>n.getAttribute("src")==='+JSON.stringify(fillAsset)+'&&n.naturalWidth===1)').catch(()=>false),'inserted image rendered');
  live.debugger.detach();
+ await paint('Developer inspection');
+ await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="crosshair"').catch(()=>false),'dev tool active');
+ live.debugger.attach('1.3');
+ const devPoint=await live.executeJavaScript('(()=>{const r=document.querySelector("main").getBoundingClientRect();return {x:r.right-8,y:r.top+8}})()');
+ await mouse('mousePressed',devPoint.x,devPoint.y);await mouse('mouseReleased',devPoint.x,devPoint.y);live.debugger.detach();
+ await until(()=>js('document.querySelector(".dev-measurements")?.textContent.includes("Rendered box")'),'developer box metrics');
+ assert.equal(await js('document.querySelector(".inspector-tabs button:nth-child(2)").getAttribute("aria-selected")'),'true');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(3)").click()');
  await until(()=>js('getComputedStyle(document.querySelector(".code")).display!=="none"&&getComputedStyle(document.querySelector(".studio-inspector")).display==="none"'),'code workspace');
  console.log('PASS: real workspace shell, rich text alignment, image selection/crop/resize/move/import, and responsive previews');
