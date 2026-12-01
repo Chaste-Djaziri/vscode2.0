@@ -23,7 +23,7 @@ function localRoute(origin,route){
 }
 class LivePreview{
  constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.covered=false;this.coverGeneration=0;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
- send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',...extra});}
+ send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',partition:this.current?.partition,...extra});}
  async start(root){
   this.stop(false);this.enabled=true;
   const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
@@ -34,7 +34,7 @@ class LivePreview{
   const env={...process.env,PATH:[process.env.PATH,'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin'].filter(Boolean).join(path.delimiter),NEXT_TELEMETRY_DISABLED:'1',FORCE_COLOR:'0'};
   delete env.ELECTRON_RUN_AS_NODE;
   const child=spawn('npm',args,{cwd:root,env,detached:process.platform!=='win32',shell:false,stdio:['ignore','pipe','pipe']});
-  const run={child,origin,port,view:null,ready:false,route:'/',logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
+  const run={child,origin,port,partition:'preview-'+crypto.randomUUID(),view:null,ready:false,route:'/',logs:'',consoleLogs:'',consoleTimer:null};this.current=run;
   this.send('starting',{url:origin,logs:'$ npm '+args.join(' ')+'\n'});
   const output=chunk=>{if(this.current!==run)return;run.logs=(run.logs+cleanOutput(chunk)).slice(-24000);this.send(run.ready?'ready':'starting',{url:origin,logs:run.logs});};
   child.stdout.on('data',output);child.stderr.on('data',output);
@@ -53,14 +53,30 @@ class LivePreview{
   }
   if(this.current===run){this.stop(false);this.send('error',{message:'Development server did not become ready.',logs:run.logs});}
  }
- attach(run){
-  const view=new WebContentsView({webPreferences:{partition:'preview-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
-  run.view=view;run.pageReady=false;view.setVisible(false);const wc=view.webContents;
-  // Chromium restores origin-specific page zoom on navigation. The initial
-  // artboard bounds may arrive before that reset, so reapply them after the
-  // document commits and before revealing its first rendered frame.
-  wc.on('dom-ready',()=>{if(this.current===run)this.applyBounds();});
-  wc.on('did-finish-load',()=>{if(this.current===run){run.pageReady=true;this.applyBounds();}});
+ attach(run){run.ready=true;this.send('ready',{url:run.origin,logs:run.logs});}
+ allowGuest(event,prefs,params){
+  const run=this.current;
+  if(!run?.ready||![run.partition,...[0,1,2].map(i=>run.partition+'-compare-'+i)].includes(params.partition)){event.preventDefault();return;}
+  try{if(new URL(params.src).origin!==run.origin)throw Error('origin');}catch{event.preventDefault();return;}
+  delete prefs.preload;delete prefs.preloadURL;Object.assign(prefs,{partition:params.partition,contextIsolation:true,sandbox:true,nodeIntegration:false,nodeIntegrationInSubFrames:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false});
+  delete params.allowpopups;
+ }
+ attachGuest(wc){
+  const run=this.current;if(!run?.ready){wc.close();return;}
+  const ses=require('electron').session;
+  const comparisonIndex=[0,1,2].find(i=>wc.session===ses.fromPartition(run.partition+'-compare-'+i));
+  if(comparisonIndex!==undefined){
+   wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false));wc.session.setPermissionCheckHandler(()=>false);wc.session.on('will-download',e=>e.preventDefault());wc.setWindowOpenHandler(()=>({action:'deny'}));
+   const guard=(e,details)=>{try{if(new URL(typeof details==='string'?details:details?.url??e.url).origin!==run.origin)e.preventDefault();}catch{e.preventDefault();}};
+   wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+   return;
+  }
+  if(wc.session!==ses.fromPartition(run.partition)){wc.close();return;}
+  if(run.designTimer)clearInterval(run.designTimer);
+  const view={webContents:wc};run.view=view;run.pageReady=false;
+  wc.once('destroyed',()=>{if(this.current===run&&run.view===view){clearInterval(run.designTimer);run.view=null;run.designInstalled=false;}});
+  wc.on('dom-ready',()=>{if(this.current===run&&run.view===view)this.applyBounds();});
+  wc.on('did-finish-load',()=>{if(this.current===run&&run.view===view){run.pageReady=true;this.applyBounds();}});
   wc.session.setPermissionRequestHandler((_w,_permission,callback)=>callback(false));
   wc.session.setPermissionCheckHandler(()=>false);
   wc.session.on('will-download',event=>event.preventDefault());
@@ -76,10 +92,10 @@ class LivePreview{
    if(!run.consoleTimer)run.consoleTimer=setTimeout(()=>{run.consoleTimer=null;if(this.current===run)this.send('ready',{url:run.origin,logs:run.logs});},120);
   });
   wc.on('render-process-gone',()=>{if(this.current===run){this.stop(false);this.send('error',{message:'Preview renderer exited.',logs:run.logs});}});
-  this.win.contentView.addChildView(view);run.ready=true;this.applyBounds();
+  run.designInstalled=false;this.applyBounds();
   run.designTimer=setInterval(()=>void this.designTick(run),150);
   this.send('ready',{url:run.origin,logs:run.logs});
-  wc.loadURL(run.origin).catch(e=>{if(this.current===run&&!wc.isDestroyed())this.send('error',{message:'Could not load preview: '+e.message,logs:run.logs});});
+  if(!wc.isLoadingMainFrame()&&wc.getURL())run.pageReady=true;
  }
  setDesign(config){
   const same=config&&this.design&&config.file===this.design.file&&config.revision===this.design.revision&&config.tool===this.design.tool&&config.dragMode===this.design.dragMode&&config.cropId===this.design.cropId&&config.lockImageRatio===this.design.lockImageRatio&&config.viewport===this.design.viewport&&config.scope===this.design.scope;
@@ -101,8 +117,8 @@ class LivePreview{
    const ids=new Set(config.nodes.map(n=>n.id));
    for(const event of events.slice(0,20)){
     if(!event||event.version!==config.version)continue;
-    if(event.kind==='canvas-pan'&&config.tool==='hand'&&[event.x,event.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=32768)||event.kind==='tool'&&['move','hand','scale','frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image','measure','pen','pencil','comment','annotation'].includes(event.tool)||event.kind==='measure'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isFinite(v)&&v>=0&&v<=100000)||event.kind==='image-crop'&&event.id===config.cropId&&config.nodes.some(n=>n.id===event.id&&n.image)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100)||event.kind==='image-replace'&&config.nodes.some(n=>n.id===event.id&&n.image?.replaceable)||event.kind==='rich-text-edit'&&require('./source-engine.cjs').validRichRuns(config.nodes.find(n=>n.id===event.id)?.richText,event.runs)&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color','backgroundColor'].includes(k)&&typeof v==='string'&&v.length<=300))||event.kind==='move'&&config.dragMode==='free'&&config.nodes.some(n=>n.id===event.id&&n.canMove&&n.parentId===event.parentId)&&ids.has(event.parentId)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768)&&(event.alignment===undefined||event.alignment&&['x','y'].includes(event.alignment.axis)&&['flex-start','center','flex-end'].includes(event.alignment.value)&&event[event.alignment.axis]===0)||event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&((['pen','pencil'].includes(event.value)&&require('./source-engine.cjs').validVectorPoints(event.points))||['frame','rectangle','line','arrow','ellipse','polygon','star','row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable','move-unavailable','crop-unavailable','image-unavailable'].includes(event.kind)){
-     this.emitDesign({...event,...(event.kind==='canvas-pan'?{x:event.x*wc.getZoomFactor(),y:event.y*wc.getZoomFactor()}:{}),file:config.file,revision:config.revision,viewport:config.viewport,scope:config.scope});
+    if(event.kind==='canvas-wheel'&&[event.x,event.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=32768)||event.kind==='canvas-pan'&&config.tool==='hand'&&[event.x,event.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=32768)||event.kind==='tool'&&['move','hand','scale','frame','section','rectangle','line','arrow','ellipse','polygon','star','heading','paragraph','image','measure','pen','pencil','comment','annotation'].includes(event.tool)||event.kind==='measure'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isFinite(v)&&v>=0&&v<=100000)||event.kind==='image-crop'&&event.id===config.cropId&&config.nodes.some(n=>n.id===event.id&&n.image)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100)||event.kind==='image-replace'&&config.nodes.some(n=>n.id===event.id&&n.image?.replaceable)||event.kind==='rich-text-edit'&&require('./source-engine.cjs').validRichRuns(config.nodes.find(n=>n.id===event.id)?.richText,event.runs)&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color','backgroundColor'].includes(k)&&typeof v==='string'&&v.length<=300))||event.kind==='move'&&config.dragMode==='free'&&config.nodes.some(n=>n.id===event.id&&n.canMove&&n.parentId===event.parentId)&&ids.has(event.parentId)&&[event.x,event.y].every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=32768)&&(event.alignment===undefined||event.alignment&&['x','y'].includes(event.alignment.axis)&&['flex-start','center','flex-end'].includes(event.alignment.value)&&event[event.alignment.axis]===0)||event.kind==='insert'&&config.nodes.some(n=>n.id===event.id&&n.canInsert)&&((['pen','pencil'].includes(event.value)&&require('./source-engine.cjs').validVectorPoints(event.points))||['frame','rectangle','line','arrow','ellipse','polygon','star','row','column','grid','container','heading','paragraph','primary','secondary','link','image','input','navigation','card','section'].includes(event.value)||typeof event.value==='string'&&/^component:\d+$/.test(event.value))||event.kind==='select'&&ids.has(event.id)||event.kind==='reorder'&&ids.has(event.id)&&ids.has(event.targetId)&&['before','after'].includes(event.placement)||event.kind==='resize'&&ids.has(event.id)&&[event.width,event.height].every(v=>Number.isInteger(v)&&v>=1&&v<=8192)||event.kind==='text-edit'&&ids.has(event.id)&&typeof event.value==='string'&&event.value.length<=10000&&(!event.styles||typeof event.styles==='object'&&!Array.isArray(event.styles)&&Object.entries(event.styles).every(([k,v])=>['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','textAlign','color'].includes(k)&&typeof v==='string'&&v.length<=300))&&(event.segment===undefined||config.nodes.find(n=>n.id===event.id)?.textParts?.some(part=>part.index===event.segment))||['unmapped','invalid-drop','text-unavailable','move-unavailable','crop-unavailable','image-unavailable'].includes(event.kind)){
+     this.emitDesign({...event,...(event.kind==='canvas-pan'||event.kind==='canvas-wheel'?{x:event.x,y:event.y}:{}),file:config.file,revision:config.revision,viewport:config.viewport,scope:config.scope});
     }
    }
   }catch(e){if(this.current===run&&this.designVersion===version&&config&&!run.designError){run.designError=true;this.emitDesign({kind:'error',file:config.file,revision:config.revision,message:String(e)});}}
@@ -112,7 +128,7 @@ class LivePreview{
  setComparison(rects){
   if(!Array.isArray(rects)||rects.length===0){this.clearComparison();this.applyBounds();return;}
   const run=this.current;if(!run?.ready||rects.length!==3||!rects.every((r,i)=>r&&['x','y','width','height','viewport'].every(k=>Number.isFinite(r[k]))&&r.viewport===[1440,768,390][i]))throw Error('Invalid comparison bounds.');
-  run.view?.setVisible(false);this.clipHost?.setVisible(false);const [ww,wh]=this.win.getContentSize();
+  this.clipHost?.setVisible(false);const [ww,wh]=this.win.getContentSize();
   if(!this.comparison.length){
    try{for(const r of rects){
     const view=new WebContentsView({webPreferences:{partition:'compare-'+crypto.randomUUID(),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
@@ -137,40 +153,15 @@ class LivePreview{
   if(!rect||!['x','y','width','height','viewport'].every(k=>Number.isFinite(rect[k]))||rect.width>8192||rect.height>8192||rect.viewport<1||rect.viewport>8192||rect.clip&&(!['x','y','width','height'].every(k=>Number.isFinite(rect.clip[k]))||rect.clip.width<0||rect.clip.height<0))return;
   this.bounds=rect;this.applyBounds();
  }
- // The native browser keeps the complete artboard viewport even when it extends
- // beyond the workspace. A parent View clips the off-canvas part without
- // changing the web page's CSS viewport or leaking over the editor panels.
- mountPreview(view,clip){
-  if(clip){
-   if(!this.clipHost){this.clipHost=new View();this.clipHost.setBackgroundColor('#00000000');this.win.contentView.removeChildView(view);this.win.contentView.addChildView(this.clipHost);this.clipHost.addChildView(view);}
-  }else if(this.clipHost){
-   this.clipHost.removeChildView(view);this.win.contentView.removeChildView(this.clipHost);this.clipHost=null;this.win.contentView.addChildView(view);
-  }
- }
- applyBounds(){
-  const view=this.current?.view;if(!view)return;
-  const r=this.bounds;if(this.comparison.length||!this.enabled||!r||r.width<=0||r.height<=0||this.win.isDestroyed()){view.setVisible(false);this.clipHost?.setVisible(false);return;}
-  const [ww,wh]=this.win.getContentSize();
-  const clip=r.clip??{x:0,y:0,width:ww,height:wh};
-  const cx=Math.max(0,Math.ceil(clip.x)),cy=Math.max(0,Math.ceil(clip.y)),right=Math.min(ww,Math.floor(clip.x+clip.width)),bottom=Math.min(wh,Math.floor(clip.y+clip.height));
-  const x=Math.round(r.x),y=Math.round(r.y),width=Math.max(1,Math.floor(r.width)),height=Math.max(1,Math.floor(r.height));
-  const visible=right>cx&&bottom>cy&&x+width>cx&&y+height>cy&&x<right&&y<bottom;
-  if(!visible){view.setVisible(false);this.clipHost?.setVisible(false);return;}
-  const clipped=x<cx||y<cy||x+width>right||y+height>bottom;
-  this.mountPreview(view,clipped);
-  if(clipped){const ix=Math.max(cx,x),iy=Math.max(cy,y),ir=Math.min(right,x+width),ib=Math.min(bottom,y+height);this.clipHost.setBounds({x:ix,y:iy,width:ir-ix,height:ib-iy});this.clipHost.setVisible(!this.covered);view.setBounds({x:x-ix,y:y-iy,width,height});}
-  else view.setBounds({x,y,width,height});
-  const zoom=Math.max(.005,Math.min(3,width/Math.max(1,r.viewport)));
-  if(Math.abs(view.webContents.getZoomFactor()-zoom)>0.00001)view.webContents.setZoomFactor(zoom);
-  view.setVisible(this.current.pageReady===true&&!this.covered);
- }
- show(enabled){this.enabled=enabled===true;this.applyBounds();}
+ // The guest is a renderer DOM element: CSS owns clipping and zoom.
+ applyBounds(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed()&&wc.getZoomFactor()!==1)wc.setZoomFactor(1);}
+ show(enabled){this.enabled=enabled===true;}
  async navigate(route){const run=this.current,wc=run?.view?.webContents;if(!run?.ready||!wc||wc.isDestroyed())throw Error('Start preview first.');const url=localRoute(run.origin,route);await wc.loadURL(url);}
  browserURL(){const run=this.current;if(!run?.ready)throw Error('Start preview first.');return localRoute(run.origin,run.route);}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();for(const {view} of this.comparison)if(!view.webContents.isDestroyed())view.webContents.reload();}
  stop(notify=true){
   this.clearComparison();this.coverGeneration++;this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
-  if(run?.view){try{if(!this.win.isDestroyed()){if(this.clipHost){this.clipHost.removeChildView(run.view);this.win.contentView.removeChildView(this.clipHost);}else this.win.contentView.removeChildView(run.view);}this.clipHost=null;if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
+  if(run?.view){try{if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');
  }

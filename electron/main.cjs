@@ -39,11 +39,13 @@ function analyze(source,rel){let result={revision:engine.hash(source),nodes:[]};
 function handle(name,fn){ipcMain.handle(name,(event,...args)=>{if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame)throw Error('Untrusted sender');return serial(()=>fn(...args));});}
 async function save(file,source){const temp=file+'.studio-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(temp,source,{flag:'wx',mode:(await fs.stat(file)).mode&0o777});await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}}
 app.whenReady().then(()=>{
- win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win=new BrowserWindow({width:1440,height:900,minWidth:900,minHeight:600,title:'Visual Studio Code 2.0',...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:16,y:20}}:{}),backgroundColor:'#151619',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:true}});
  Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu(action=>{
   if(!win.isDestroyed()&&!win.webContents.isDestroyed()&&!win.webContents.isLoadingMainFrame())win.webContents.send('menu:project-command',action);
  })));
  preview=new LivePreview(win,event=>{if(!win.isDestroyed())win.webContents.send('preview:state',event);},event=>{if(!win.isDestroyed())win.webContents.send('preview:design-event',event);});
+ win.webContents.on('will-attach-webview',(event,prefs,params)=>preview.allowGuest(event,prefs,params));
+ win.webContents.on('did-attach-webview',(_event,guest)=>preview.attachGuest(guest));
  terminal=new LocalTerminal(event=>{if(!win.isDestroyed())win.webContents.send('terminal:event',event);});
  win.on('close',()=>{preview.stop(false);terminal.stop();void diagnosticWorker?.terminate();});
  handle('terminal:start',({id,cols,rows})=>terminal.start(root,id,cols,rows));

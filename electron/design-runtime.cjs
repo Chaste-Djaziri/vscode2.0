@@ -376,6 +376,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
  function computed(el){const s=getComputedStyle(el),r=el.getBoundingClientRect();return {...Object.fromEntries(keys.map(k=>[k,String(s[k]??'')])),renderedWidth:Math.round(r.width)+'px',renderedHeight:Math.round(r.height)+'px'};}
  function emit(e){if(events.length<20)events.push({...e,version:config.version});}
  function suppress(e){e.preventDefault();e.stopImmediatePropagation();}
+ window.addEventListener('wheel',e=>{if(!config?.enabled||!e.isTrusted||e.altKey)return;suppress(e);const factor=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;const x=e.deltaX*factor,y=e.deltaY*factor;const last=events.at(-1);if(last?.kind==='canvas-wheel'&&last.zoom===!!(e.metaKey||e.ctrlKey)){last.x+=x;last.y+=y;}else emit({kind:'canvas-wheel',x,y,zoom:!!(e.metaKey||e.ctrlKey)});},{capture:true,passive:false});
  window.addEventListener('pointerdown',e=>{
   if(!config?.enabled||!e.isTrusted||e.button!==0)return;
   if(editing){if(e.target===host||insideText(e))return;suppress(e);finishText(true);return;}

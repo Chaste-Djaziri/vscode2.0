@@ -1,6 +1,6 @@
 // tests/workspace-shell-smoke.cjs
 // Exercise the real packaged renderer and native preview with isolated user data.
-const {app,BrowserWindow,dialog}=require('electron');
+const {app,BrowserWindow,dialog,webContents}=require('electron');
 let chosenAppearanceFile='';
 const nativeDialog=dialog.showOpenDialog;dialog.showOpenDialog=(win,options)=>['Choose appearance image','Choose video background','Insert image or video'].includes(options?.title)?Promise.resolve({canceled:false,filePaths:[chosenAppearanceFile]}):nativeDialog.call(dialog,win,options);
 const assert=require('node:assert/strict');
@@ -50,7 +50,7 @@ async function until(fn,label,timeout=12000){
  await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('display: "flex"'),'redo');
  await until(()=>js('!document.querySelector(".header-history button:first-child").disabled'),'edit complete');
  await js('document.querySelector(".live-primary").click()');
- const view=await until(()=>win.contentView.children.find(v=>v.webContents&&v.webContents!==wc&&v.webContents.getURL().startsWith('http://127.0.0.1:')),'native browser view',25000);
+ const guest=await until(()=>webContents.getAllWebContents().find(v=>v.getType()==='webview'&&v.getURL().startsWith('http://127.0.0.1:')),'embedded browser guest',25000);const view={webContents:guest};
  await until(()=>view.webContents.executeJavaScript('document.body?.textContent?.includes("Workspace fixture")').catch(()=>false),'rendered Vite website',20000);
  await until(()=>js('!!document.querySelector(".canvas-dock")&&document.querySelector(".live-frame").getBoundingClientRect().width>100'),'framed artboard');
  // The first page load must already use the selected desktop viewport, not
@@ -139,9 +139,9 @@ async function until(fn,label,timeout=12000){
  await js('document.querySelector(".dock-devices button:nth-child(3)").click()');
  await until(()=>view.webContents.executeJavaScript('Math.abs(innerWidth-390)<12').catch(()=>false),'mobile viewport');
  await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');
- await until(async()=>{const views=win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc&&v!==view);if(views.length!==3)return false;const widths=await Promise.all(views.map(v=>v.webContents.executeJavaScript('innerWidth').catch(()=>0)));return [1440,768,390].every((w,i)=>Math.abs(w-widths[i])<15);},'three native responsive viewports',20000);
+ await until(async()=>{const views=webContents.getAllWebContents().filter(v=>v.getType()==='webview'&&v!==guest);if(views.length!==3)return false;const widths=await Promise.all(views.map(v=>v.executeJavaScript('innerWidth').catch(()=>0)));return [1440,768,390].every(w=>widths.some(v=>Math.abs(w-v)<15));},'three native responsive viewports',20000);
  await js('document.querySelector("[title=\\\"Compare responsive viewports\\\"]").click()');
- await until(()=>win.contentView.children.filter(v=>v.webContents&&v.webContents!==wc).length===1,'comparison cleanup');
+ await until(()=>webContents.getAllWebContents().filter(v=>v.getType()==='webview').length===1,'comparison cleanup');
  await js('document.querySelector(".studio-header .canvas-modes button:nth-child(2)").click()');
  await until(()=>js('!!document.querySelector(".structure-node-title")'),'structure workspace');
  await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.textContent.includes("<Card />")).click()');
@@ -221,9 +221,9 @@ async function until(fn,label,timeout=12000){
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
  await delay(350);
- assert.equal(view.getVisible(),true,'rapid menu dismissal restores the native page');
+ assert.equal(await js('!!document.querySelector("webview.canvas-guest")'),true,'rapid menu dismissal retains embedded page');
  await js('document.querySelector("[aria-label=\\"Move tools\\"]").click()');
- await until(()=>js('!!document.querySelector(".canvas-menu-snapshot")'),'menu snapshot overlay');
+ await until(()=>js('!!document.querySelector(".canvas-tool-menu")'),'floating menu overlay');
  assert.equal(await js('JSON.stringify(document.querySelector(".live-frame").getBoundingClientRect().toJSON())'),beforeMenu);
  await js('Array.from(document.querySelectorAll(".canvas-tool-menu button")).find(b=>b.textContent.includes("Hand tool")).click()');
  await until(()=>live.executeJavaScript('getComputedStyle(document.body).cursor==="grab"').catch(()=>false),'hand tool active');
@@ -244,7 +244,7 @@ async function until(fn,label,timeout=12000){
  for(const [type,x,y,buttons] of [['mousePressed',startBoard.px,startBoard.py,1],['mouseMoved',startBoard.px+36,startBoard.py+20,1],['mouseReleased',startBoard.px+36,startBoard.py+20,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
  wc.debugger.detach();
  await until(()=>js('Math.abs(document.querySelector(".live-frame").getBoundingClientRect().x-'+(startBoard.x+36)+')<3'),'artboard pans on empty canvas');
- await until(()=>Math.abs(view.getBounds().x-(startBoard.x+36))<3,'native view follows artboard');
+ await until(()=>js('Math.abs(document.querySelector("webview.canvas-guest").getBoundingClientRect().x-'+(startBoard.x+36)+')<3'),'embedded guest follows artboard');
  await paint('Fit to workspace');
  await until(()=>js('document.querySelector(".canvas-board").style.transform==="translate(0px, 0px)"'),'fit resets pan');
  const heightStart=await js('(()=>{const h=document.querySelector(".artboard-height-handle").getBoundingClientRect(),r=document.querySelector(".live-frame").getBoundingClientRect();return {x:h.x+h.width/2,y:h.y+h.height/2,top:r.top,height:r.height,width:r.width}})()');
@@ -252,11 +252,9 @@ async function until(fn,label,timeout=12000){
  for(const [type,x,y,buttons] of [['mousePressed',heightStart.x,heightStart.y,1],['mouseMoved',heightStart.x,heightStart.y+70,1],['mouseReleased',heightStart.x,heightStart.y+70,0]])await wc.debugger.sendCommand('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
  wc.debugger.detach();
  await until(()=>js('parseInt(document.querySelector(".dock-dimensions").textContent.split("×")[1])>950'),'artboard height extended');
- await until(()=>live.executeJavaScript('innerHeight>950&&Math.abs(innerWidth-1440)<15').catch(()=>false),'full native viewport grows without changing width');
- const clipStage=await js('document.querySelector(".canvas-stage").getBoundingClientRect().toJSON()');
- const clipHost=await until(()=>win.contentView.children.find(v=>v.children?.includes(view)),'overflow preview is clipped inside stage');
- const clipBounds=clipHost.getBounds();assert.ok(clipBounds.x>=Math.floor(clipStage.left)&&clipBounds.y>=Math.floor(clipStage.top)&&clipBounds.x+clipBounds.width<=Math.ceil(clipStage.right)&&clipBounds.y+clipBounds.height<=Math.ceil(clipStage.bottom),'native clip host stays inside canvas');
- assert.ok(view.getBounds().height>clipBounds.height,'clipping must not resize the browser viewport');
+ await until(()=>live.executeJavaScript('Math.abs(innerHeight-900)<20&&Math.abs(innerWidth-1440)<15').catch(()=>false),'frame extension preserves real device viewport');
+ assert.equal(await js('getComputedStyle(document.querySelector(".canvas-stage")).overflow'),'hidden');
+ assert.ok(await js('document.querySelector(".live-frame").getBoundingClientRect().height>document.querySelector(".canvas-guest-clip").getBoundingClientRect().height'),'extra blank paper below device viewport');
  assert.ok(Math.abs(await js('document.querySelector(".live-frame").getBoundingClientRect().top')-heightStart.top)<3,'height resize anchors artboard top');
  const desktopExtended=await js('document.querySelector(".dock-dimensions").textContent');
  await paint('Mobile');
