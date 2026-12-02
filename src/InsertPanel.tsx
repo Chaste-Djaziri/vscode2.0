@@ -1,16 +1,20 @@
 // src/InsertPanel.tsx
 import {createElement,useState,useRef,useLayoutEffect,type CSSProperties,type ReactNode} from 'react';
 import {Search,X,Plus,LayoutGrid,Layers,Type,MousePointer2,Image,TextCursorInput,PanelTop,Square,Box} from 'lucide-react';
-import headerLibrary from './header-library.json';
-import sectionLibrary from './section-library.json';
-import designLibrary from './design-library.json';
 
 type PreviewTree={tag:string;props?:{style?:CSSProperties;src?:string;poster?:string;type?:string;placeholder?:string;defaultChecked?:boolean};children:string|PreviewTree[]};
 type Item={id:string;label:string;description?:string;tree?:PreviewTree;previewHeight?:number;category?:string};
+// Numbered category files are shared with the Electron source engine.
+const files=import.meta.glob<Item[]>('./component-library/*.json',{eager:true,import:'default'});
+const catalog=Object.keys(files).sort().flatMap(file=>{
+ const match=file.match(/\/(\d{2})[a-z0-9]*-[a-z-]+\.json$/);
+ return match?files[file].map(item=>({stage:Number(match[1]),item})):[];
+});
 const items=(pairs:string[][]):Item[]=>pairs.map(([id,label])=>({id,label}));
-const sectionItems=sectionLibrary as Item[];
+const headerLibrary=catalog.filter(entry=>entry.stage===1).map(entry=>entry.item);
+const sectionItems=catalog.filter(entry=>entry.stage===2).map(entry=>entry.item);
 const sectionCategories=[...new Set(sectionItems.map(item=>item.category!))];
-const libraryItems=designLibrary as Item[];
+const libraryItems=catalog.filter(entry=>entry.stage>=3).map(entry=>entry.item);
 const layoutCategory='Containers & layout tools';
 const libraryGroups=[
  {name:layoutCategory,Icon:LayoutGrid,primitives:[]},
@@ -21,7 +25,7 @@ const libraryGroups=[
  {name:'Images & media',Icon:Image,primitives:items([['image','Placeholder image']])}
 ].map(({name,Icon,primitives})=>({name,Icon,items:[...libraryItems.filter(item=>item.category===name),...primitives]}));
 const groups=[
- {name:'Headers & navigation',Icon:PanelTop,items:[...headerLibrary as Item[],...items([['navigation','Basic navigation']])]},
+ {name:'Headers & navigation',Icon:PanelTop,items:[...headerLibrary,...items([['navigation','Basic navigation']])]},
  ...sectionCategories.map(name=>({name,Icon:Box,items:sectionItems.filter(item=>item.category===name)})),
  {name:'Sections',Icon:Layers,items:items([['section','Section']])},
  {name:'Layout',Icon:LayoutGrid,items:items([['row','Row'],['column','Column'],['grid','Grid']])},
@@ -51,7 +55,7 @@ function PresetPreview({item}:{item:Item}){
  const compact=width<960;
  return <svg className="insert-header-preview" viewBox={'0 0 '+width+' '+height} width="100%" aria-hidden="true">
   <foreignObject x={0} y={0} width={width} height={height}>
-   <div ref={content} className="insert-preview-document" style={{width,height:'auto',...(compact?{boxSizing:'border-box',padding:16,display:'flex',justifyContent:'center',alignItems:'center',minHeight:70}:null)}}>{previewNode(item.tree)}</div>
+   <div ref={content} className="insert-preview-document" style={{width,height:'auto',...(compact?{boxSizing:'border-box',padding:16,display:'flex',justifyContent:'center',alignItems:'center',minHeight:70}:null)}}>{item.id==='layoutspacer'?<div style={{width:'100%',height:42,border:'1px dashed #8295bd',borderRadius:8,backgroundColor:'#edf2fb'}}/>:previewNode(item.tree)}</div>
   </foreignObject>
  </svg>;
 }
