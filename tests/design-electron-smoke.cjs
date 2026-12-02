@@ -197,6 +197,29 @@ app.whenReady().then(async()=>{
    assert.ok(Math.abs(final.left-preview.left)<1&&Math.abs(final.top-preview.top)<1,scope+' saved coordinates match drag preview');
   }
   await wc.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
+  // A copied layer must remain independently mapped, even when its visual
+  // attributes and text exactly match the original.
+  const base='const A=()=> <main className="menu-frame"><div className="tile">Tile</div></main>',bd=inspect(base);
+  const copied=edit(base,{revision:bd.revision,id:bd.nodes[1].id,kind:'duplicate-layer'}),cd=descriptors(copied);
+  const cloned=cd.nodes.find(n=>n.attrs['data-studio-item']),original=cd.nodes.find(n=>n.attrs.class==='tile'&&!n.attrs['data-studio-item']);
+  assert.ok(cloned&&original);
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<style>body{margin:0}.menu-frame{padding:30px}.tile{width:160px;height:60px;background:#a9bbff;margin-bottom:20px}</style><main class="menu-frame"><div class="tile">Tile</div><div class="tile" data-studio-item="'+cloned.attrs['data-studio-item']+'">Tile</div></main>'));
+  const mc={enabled:true,version:9,dragMode:'free',tool:'move',selected:'',...cd};
+  const mu=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(mc)}]);
+  await mu();
+  const tiles=await wc.executeJavaScript('Array.from(document.querySelectorAll(".tile")).map(el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})');
+  for(const [i,tile] of tiles.entries()){
+   await input('mousePressed',tile.x,tile.y,{button:'right',buttons:2,clickCount:1});
+   await input('mouseReleased',tile.x,tile.y,{button:'right',buttons:0,clickCount:1});
+   const events=await mu(),menu=events.find(e=>e.kind==='context-menu');
+   assert.ok(menu,'trusted right click opens a layer menu: '+JSON.stringify(events));
+   assert.equal(menu.id,i===0?original.id:cloned.id);
+  }
+  await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]);
+  await input('mousePressed',tiles[0].x,tiles[0].y,{button:'right',buttons:2,clickCount:1});
+  await input('mouseReleased',tiles[0].x,tiles[0].y,{button:'right',buttons:0,clickCount:1});
+  assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[],'Interact mode does not intercept right clicks');
+
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and responsive drawn movement');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}
