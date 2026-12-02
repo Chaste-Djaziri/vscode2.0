@@ -10,7 +10,15 @@ function applicationMenu(dispatch,platform=process.platform){
    command('Open Demo Workspace','demo'),
    ...(platform!=='darwin'?[{type:'separator'},{role:'quit'}]:[])
   ]},
-  {role:'editMenu'},{role:'viewMenu'},{role:'windowMenu'}
+  {role:'editMenu'},{role:'viewMenu'},
+  {label:'Terminal',submenu:[
+   command('New Terminal','terminal-new','Control+Shift+`'),
+   command('Toggle Terminal','terminal-toggle','Control+`'),
+   {type:'separator'},
+   command('Clear Terminal','terminal-clear'),
+   command('Kill Terminal','terminal-kill')
+  ]},
+  {role:'windowMenu'}
  ];
 }
 module.exports={applicationMenu};
