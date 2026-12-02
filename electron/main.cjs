@@ -67,10 +67,10 @@ async function openCanvasMenu(event){
   {id:'separator-edit',separator:true},
   item('copy','Copy',n.canCopy,()=>{if(copy())send('copied');}),
   item('cut','Cut',n.canCopy&&n.canRemove,()=>{if(copy())send('delete-layer');}),
-  item('paste-after','Paste After',canPaste&&n.canRemove,()=>{if(layerClipboard)send('paste-layer',{value:layerClipboard.markup,placement:'after'});}),
+  item('paste-after','Paste After',canPaste&&n.canRemove&&!n.canResetRoot,()=>{if(layerClipboard)send('paste-layer',{value:layerClipboard.markup,placement:'after'});}),
   item('paste-inside','Paste Inside',canPaste&&n.canInsert,()=>{if(layerClipboard)send('paste-layer',{value:layerClipboard.markup});}),
   item('duplicate','Duplicate',n.canCopy,()=>send('duplicate-layer')),
-  item('delete','Delete',n.canRemove,()=>send('delete-layer')),
+  item('delete',n.canResetRoot?'Delete / Reset Page':'Delete',n.canRemove,()=>send('delete-layer')),
   {id:'separator-navigation',separator:true},
   item('parent','Select Parent',!!n.parentId,()=>send('select-parent',{targetId:n.parentId})),
   item('source','Reveal in Code',true,()=>send('reveal-source'))
@@ -125,6 +125,7 @@ app.whenReady().then(()=>{
  handle('preview:cover',open=>preview.cover(open===true));
  handle('preview:bounds',rect=>preview.setBounds(rect));
  handle('preview:comparison',rects=>preview.setComparison(rects));
+ handle('preview:theme',theme=>preview.setTheme(theme));
  handle('preview:paper',enabled=>preview.paper(enabled===true));
  handle('preview:show',visible=>preview.show(visible));
  handle('preview:reload',()=>preview.reload());
@@ -212,13 +213,13 @@ app.whenReady().then(()=>{
   try{const source=engine.edit(old,operation(asset.url));await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
- handle('project:appearance-image',async({rel,id,revision,scope,styles})=>{
+ handle('project:appearance-image',async({rel,id,revision,scope,styles,theme})=>{
   const activeRoot=root,file=await resolveFile(rel),old=await fs.readFile(file,'utf8');
   const placeholder='__STUDIO_IMAGE_ASSET__';
   const keys=['backgroundImage','borderImageSource'];
   if(!styles||typeof styles!=='object'||Array.isArray(styles)||!keys.some(k=>typeof styles[k]==='string'&&styles[k].includes(placeholder))||Object.entries(styles).some(([k,v])=>typeof v!=='string'||(!keys.includes(k)&&v.includes(placeholder))))throw Error('Choose an image fill or stroke.');
-  const tailwind=scope?await tailwindMajor(root):undefined;
-  const operation=url=>({revision,id,kind:'style-group',scope,tailwind,styles:Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,v.replaceAll(placeholder,url)]))});
+  const tailwind=scope||theme?await tailwindMajor(root):undefined;
+  const operation=url=>({revision,id,kind:theme?'theme-style-group':'style-group',scope,theme,tailwind,styles:Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,v.replaceAll(placeholder,url)]))});
   engine.edit(old,operation('/images/validation.png'));
   const picked=await dialog.showOpenDialog(win,{title:'Choose appearance image',properties:['openFile'],filters:[{name:'Images',extensions:['png','jpg','jpeg','gif','webp','avif']}]});
   if(picked.canceled||!picked.filePaths[0])return null;
@@ -228,7 +229,7 @@ app.whenReady().then(()=>{
   try{const source=engine.edit(old,operation(asset.url));await save(file,source);return {document:analyze(source,rel),asset:asset.relative};}
   catch(e){if(asset.created)await fs.rm(asset.file,{force:true});throw e;}
  });
- handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.scope)operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
+ handle('project:edit',async({path:rel,operation})=>{const file=await resolveFile(rel);const old=await fs.readFile(file,'utf8');if(operation.kind==='responsive-style'||operation.scope||['theme-style','theme-style-group'].includes(operation.kind))operation={...operation,tailwind:await tailwindMajor(root)};const source=engine.edit(old,operation);await save(file,source);return analyze(source,rel);});
  const dev=process.env.STUDIO_DEV==='1';
  if(dev)win.loadURL('http://127.0.0.1:5173');else win.loadFile(path.join(__dirname,'../dist/index.html'));
 });
