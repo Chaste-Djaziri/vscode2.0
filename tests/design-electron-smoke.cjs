@@ -256,6 +256,32 @@ app.whenReady().then(async()=>{
   const droppedHeader=edit(headerBase,{...drop,revision:hd.revision});
   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(droppedHeader)));
   assert.equal(await wc.executeJavaScript('document.querySelector("header").getAttribute("data-studio-name")'),'Classic header');
+  // Check every section against real viewport geometry, not only its JSX tree.
+  const sections=require('../src/section-library.json');
+  for(const preset of sections){
+   const source=edit(headerBase,{revision:baseDoc.revision,id:baseDoc.nodes[0].id,kind:'insert',value:preset.id}),d=descriptors(source);
+   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(source)));
+   for(const width of [1440,960,768,390,320]){
+    await wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+    const result=await wc.executeJavaScript('(()=>{const h=document.querySelector("main > section, main > footer"),r=h.getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,height:r.height,overflow:Array.from(h.querySelectorAll("*")).filter(e=>{const b=e.getBoundingClientRect();return b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1}).map(e=>e.getAttribute("data-studio-name"))}})()');
+    assert.equal(result.width,width);
+    assert.ok(result.height>0&&result.scroll<=width+1&&result.overflow.length===0,preset.id+' at '+width+': '+JSON.stringify(result));
+   }
+   const mapped=await wc.executeJavaScript('Array.from(('+matchElements.toString()+')('+JSON.stringify(d.nodes)+',document).keys())');
+   assert.equal(mapped.length,d.nodes.length,preset.id+' all children mapped');
+  }
+  await wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:800,height:600,deviceScaleFactor:1,mobile:false});
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(headerBase)));
+  await hu();
+  const sectionDragData={items:[{mimeType:'application/x-studio-component',data:'sectionherosplit'}],dragOperationsMask:1};
+  for(const type of ['dragEnter','dragOver','drop'])await wc.debugger.sendCommand('Input.dispatchDragEvent',{type,x:120,y:80,data:sectionDragData});
+  const sectionDrop=(await hu()).find(e=>e.kind==='insert');
+  assert.ok(sectionDrop,'section palette drop creates a source insertion');
+  assert.equal(sectionDrop.id,hd.nodes[0].id);assert.equal(sectionDrop.value,'sectionherosplit');
+  const sectionSource=edit(headerBase,{...sectionDrop,revision:hd.revision});
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(sectionSource)));
+  assert.equal(await wc.executeJavaScript('document.querySelector("section").getAttribute("data-studio-name")'),'Split product hero');
+  console.log('PASS: 24 section designs at five viewport widths, unique mapping, and trusted palette drop');
   await wc.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
   console.log('PASS: ten editable headers at five viewport widths, unique mapping, and trusted palette drop');
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and responsive drawn movement');
