@@ -378,8 +378,9 @@ function generatedCss(css){
 }
 // The same trusted static tree powers both the visual preview and source insertion.
 function presetJsx(tree){
- const attrs=Object.entries(tree.props??{}).map(([key,value])=>key==='style'?'style={{'+Object.entries(value).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}':key+'={'+JSON.stringify(value)+'}').join(' ');
- const children=typeof tree.children==='string'?'{'+JSON.stringify(tree.children)+'}':(tree.children??[]).map(presetJsx).join('');
+ const escapeText=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\{/g,'&#123;').replace(/\}/g,'&#125;');
+ const attrs=Object.entries(tree.props??{}).map(([key,value])=>key==='style'?'style={{'+Object.entries(value).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}':typeof value==='string'?key+'="'+escapeText(value).replace(/"/g,'&quot;')+'"':key+'={'+JSON.stringify(value)+'}').join(' ');
+ const children=typeof tree.children==='string'?escapeText(tree.children):(tree.children??[]).map(presetJsx).join('');
  return '<'+tree.tag+(attrs?' '+attrs:'')+'>'+children+'</'+tree.tag+'>';
 }
 function isHeaderPreset(value){return headerPresets.has(value);}
