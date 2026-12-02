@@ -2132,5 +2132,496 @@
         }
       ]
     }
+  },
+  {
+    "id": "typedisplay",
+    "category": "Typography",
+    "label": "Display headline",
+    "description": "A fluid headline sized for introductions",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "h1",
+      "props": {
+        "data-studio-name": "Display headline",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "margin": 0,
+          "overflowWrap": "anywhere",
+          "fontSize": "clamp(34px, 7vw, 72px)",
+          "lineHeight": 1.04,
+          "fontWeight": 800,
+          "letterSpacing": "-0.05em",
+          "color": "#172033"
+        }
+      },
+      "children": "Make room for good ideas."
+    }
+  },
+  {
+    "id": "typesectionheading",
+    "category": "Typography",
+    "label": "Section heading",
+    "description": "A responsive heading and short introduction",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div",
+      "props": {
+        "data-studio-name": "Section heading",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "width": "100%",
+          "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8",
+          "borderRadius": "16px",
+          "backgroundColor": "#ffffff",
+          "color": "#172033",
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "8px"
+        }
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "props": {
+            "data-studio-name": "Heading",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "fontSize": "clamp(24px, 4vw, 46px)",
+              "lineHeight": 1.15,
+              "fontWeight": 760,
+              "color": "#172033"
+            }
+          },
+          "children": "Designed to be edited"
+        },
+        {
+          "tag": "p",
+          "props": {
+            "data-studio-name": "Introduction",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "fontSize": "14px",
+              "lineHeight": 1.55,
+              "color": "#46566e"
+            }
+          },
+          "children": "Use this space to introduce what follows."
+        }
+      ]
+    }
+  },
+  {
+    "id": "typelead",
+    "category": "Typography",
+    "label": "Lead paragraph",
+    "description": "A wider, highly readable opening paragraph",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "p",
+      "props": {
+        "data-studio-name": "Lead paragraph",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "64ch",
+          "margin": 0,
+          "overflowWrap": "anywhere",
+          "fontSize": "clamp(17px, 2.8vw, 22px)",
+          "lineHeight": 1.55,
+          "color": "#46566e"
+        }
+      },
+      "children": "A little context makes the next step easier to understand."
+    }
+  },
+  {
+    "id": "typearticle",
+    "category": "Typography",
+    "label": "Article text",
+    "description": "A compact title, paragraph and supporting note",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div",
+      "props": {
+        "data-studio-name": "Article text",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "width": "100%",
+          "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8",
+          "borderRadius": "16px",
+          "backgroundColor": "#ffffff",
+          "color": "#172033",
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "8px"
+        }
+      },
+      "children": [
+        {
+          "tag": "h3",
+          "props": {
+            "data-studio-name": "Article title",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "color": "#172033",
+              "fontSize": "22px",
+              "lineHeight": 1.2,
+              "fontWeight": 750
+            }
+          },
+          "children": "Start with a clear title"
+        },
+        {
+          "tag": "p",
+          "props": {
+            "data-studio-name": "Article paragraph",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "fontSize": "14px",
+              "lineHeight": 1.55,
+              "color": "#46566e"
+            }
+          },
+          "children": "Use plain language. Give one idea room to breathe before moving on to the next."
+        },
+        {
+          "tag": "small",
+          "props": {
+            "data-studio-name": "Article note",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "color": "#46566e",
+              "fontSize": "12px"
+            }
+          },
+          "children": "Updated recently"
+        }
+      ]
+    }
+  },
+  {
+    "id": "typeeyebrow",
+    "category": "Typography",
+    "label": "Eyebrow",
+    "description": "Small uppercase text to introduce a section",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "p",
+      "props": {
+        "data-studio-name": "Eyebrow",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "margin": 0,
+          "overflowWrap": "anywhere",
+          "fontSize": "12px",
+          "fontWeight": 800,
+          "letterSpacing": "0.15em",
+          "color": "#304691",
+          "textTransform": "uppercase"
+        }
+      },
+      "children": "FIELD NOTES"
+    }
+  },
+  {
+    "id": "typequote",
+    "category": "Typography",
+    "label": "Pull quote",
+    "description": "A semantic quote with a separate attribution",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "figure",
+      "props": {
+        "data-studio-name": "Pull quote",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "width": "100%",
+          "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8",
+          "borderRadius": "16px",
+          "backgroundColor": "#ffffff",
+          "color": "#172033",
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "12px",
+          "margin": 0,
+          "borderInlineStart": "4px solid #2949d4"
+        }
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "props": {
+            "data-studio-name": "Quote",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "color": "#172033",
+              "fontSize": "clamp(18px, 3.5vw, 30px)",
+              "fontStyle": "italic",
+              "lineHeight": 1.35
+            }
+          },
+          "children": "“Make it simple, then make it yours.”"
+        },
+        {
+          "tag": "figcaption",
+          "props": {
+            "data-studio-name": "Attribution",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "color": "#46566e",
+              "fontSize": "13px"
+            }
+          },
+          "children": "Editorial team"
+        }
+      ]
+    }
+  },
+  {
+    "id": "typecode",
+    "category": "Typography",
+    "label": "Code sample",
+    "description": "A styled monospace block for editable code text",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "pre",
+      "props": {
+        "data-studio-name": "Code sample",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "width": "100%",
+          "padding": "16px",
+          "border": "1px solid #cdd7e8",
+          "borderRadius": "16px",
+          "backgroundColor": "#162442",
+          "color": "#e5efff",
+          "margin": 0,
+          "fontSize": "14px",
+          "whiteSpace": "pre-wrap",
+          "overflowWrap": "anywhere"
+        }
+      },
+      "children": [
+        {
+          "tag": "code",
+          "props": {
+            "data-studio-name": "Code",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere"
+            }
+          },
+          "children": "const message = \"Hello, world!\";"
+        }
+      ]
+    }
+  },
+  {
+    "id": "typehighlight",
+    "category": "Typography",
+    "label": "Highlighted text",
+    "description": "A small semantic highlight with editable text",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "mark",
+      "props": {
+        "data-studio-name": "Highlighted text",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "margin": 0,
+          "overflowWrap": "anywhere",
+          "backgroundColor": "#fff1bb",
+          "color": "#65501b",
+          "padding": "4px 8px",
+          "borderRadius": "5px",
+          "fontSize": "13px",
+          "fontWeight": 700
+        }
+      },
+      "children": "Key takeaway"
+    }
+  },
+  {
+    "id": "typenumber",
+    "category": "Typography",
+    "label": "Stat and label",
+    "description": "Large editable figure with a supporting label",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div",
+      "props": {
+        "data-studio-name": "Stat and label",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "width": "100%",
+          "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8",
+          "borderRadius": "16px",
+          "backgroundColor": "#ffffff",
+          "color": "#172033",
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "8px"
+        }
+      },
+      "children": [
+        {
+          "tag": "p",
+          "props": {
+            "data-studio-name": "Figure",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "color": "#2949d4",
+              "fontSize": "clamp(30px, 5vw, 50px)",
+              "fontWeight": 800,
+              "lineHeight": 1
+            }
+          },
+          "children": "98%"
+        },
+        {
+          "tag": "p",
+          "props": {
+            "data-studio-name": "Stat label",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere",
+              "fontSize": "14px",
+              "lineHeight": 1.55,
+              "color": "#46566e"
+            }
+          },
+          "children": "Example satisfaction score"
+        }
+      ]
+    }
+  },
+  {
+    "id": "typelist",
+    "category": "Typography",
+    "label": "Editorial list",
+    "description": "A semantic unordered list with editable items",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "ul",
+      "props": {
+        "data-studio-name": "Editorial list",
+        "style": {
+          "boxSizing": "border-box",
+          "minWidth": 0,
+          "maxWidth": "100%",
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "8px",
+          "margin": 0,
+          "paddingInlineStart": "22px",
+          "color": "#172033",
+          "fontSize": "15px",
+          "lineHeight": 1.5,
+          "listStyleType": "disc"
+        }
+      },
+      "children": [
+        {
+          "tag": "li",
+          "props": {
+            "data-studio-name": "List item 1",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere"
+            }
+          },
+          "children": "Name the goal"
+        },
+        {
+          "tag": "li",
+          "props": {
+            "data-studio-name": "List item 2",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere"
+            }
+          },
+          "children": "Gather what you need"
+        },
+        {
+          "tag": "li",
+          "props": {
+            "data-studio-name": "List item 3",
+            "style": {
+              "boxSizing": "border-box",
+              "minWidth": 0,
+              "maxWidth": "100%",
+              "margin": 0,
+              "overflowWrap": "anywhere"
+            }
+          },
+          "children": "Review the result"
+        }
+      ]
+    }
   }
 ]
