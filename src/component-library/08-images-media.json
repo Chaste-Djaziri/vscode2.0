@@ -1,0 +1,381 @@
+[
+  {
+    "id": "mediaresponsive",
+    "category": "Images & media",
+    "label": "Responsive image",
+    "description": "A full-width image that scales without distorting",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "img", "props": {
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23dee6fc%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff0ca%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238c9ede%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23455f9d%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract blue mountain landscape", "width": 640, "height": 360, "data-studio-name": "Responsive image", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+          "height": "auto", "objectFit": "cover", "borderRadius": "12px"
+        }
+      },
+      "children": []
+    }
+  },
+
+  {
+    "id": "mediasquare",
+    "category": "Images & media",
+    "label": "Square thumbnail",
+    "description": "A cropped square image for previews or collections",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "img", "props": {
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23d9eee6%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff1d2%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238bb9a8%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%2336786e%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract green mountain landscape", "width": 640, "height": 360, "data-studio-name": "Square thumbnail", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "280px", "display": "block", "width": "100%",
+          "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "1 / 1"
+        }
+      },
+      "children": []
+    }
+  },
+
+  {
+    "id": "mediaportrait",
+    "category": "Images & media",
+    "label": "Portrait frame",
+    "description": "A tall cropped image with a replaceable asset",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "img", "props": {
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23f3e8db%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff7d6%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%23e0a882%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23a15153%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract coral mountain landscape", "width": 640, "height": 360, "data-studio-name": "Portrait frame", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "360px", "display": "block", "width": "100%",
+          "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "3 / 4"
+        }
+      },
+      "children": []
+    }
+  },
+
+  {
+    "id": "mediafigure",
+    "category": "Images & media",
+    "label": "Image and caption",
+    "description": "A semantic figure with a separate editable caption",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "figure", "props": {
+        "data-studio-name": "Image and caption", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+          "gap": "10px", "width": "100%", "margin": 0
+        }
+      },
+      "children": [
+        {
+          "tag": "img", "props": {
+            "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23dee6fc%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff0ca%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238c9ede%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23455f9d%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract blue mountain landscape", "width": 640, "height": 360, "data-studio-name": "Editorial image", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "height": "auto", "objectFit": "cover", "borderRadius": "12px"
+            }
+          },
+          "children": []
+        },
+        {
+          "tag": "figcaption", "props": {
+            "data-studio-name": "Image caption", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+            }
+          },
+          "children": "Example landscape illustration. Replace it with your own image."
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "mediapair",
+    "category": "Images & media",
+    "label": "Image pair",
+    "description": "Two responsive image slots with individual captions",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Image pair", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 185px), 1fr))",
+          "gap": "14px", "width": "100%"
+        }
+      },
+      "children": [
+        {
+          "tag": "figure", "props": {
+            "data-studio-name": "Figure 1", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "10px", "width": "100%", "margin": 0
+            }
+          },
+          "children": [
+            {
+              "tag": "img", "props": {
+                "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23dee6fc%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff0ca%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238c9ede%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23455f9d%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract landscape: Blue mountains", "width": 640, "height": 360, "data-studio-name": "Image 1", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "height": "auto", "objectFit": "cover", "borderRadius": "12px"
+                }
+              },
+              "children": []
+            },
+            {
+              "tag": "figcaption", "props": {
+                "data-studio-name": "Caption 1", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+                }
+              },
+              "children": "Blue mountains"
+            }
+          ]
+        },
+        {
+          "tag": "figure", "props": {
+            "data-studio-name": "Figure 2", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "10px", "width": "100%", "margin": 0
+            }
+          },
+          "children": [
+            {
+              "tag": "img", "props": {
+                "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23d9eee6%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff1d2%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238bb9a8%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%2336786e%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract landscape: Green mountains", "width": 640, "height": 360, "data-studio-name": "Image 2", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "height": "auto", "objectFit": "cover", "borderRadius": "12px"
+                }
+              },
+              "children": []
+            },
+            {
+              "tag": "figcaption", "props": {
+                "data-studio-name": "Caption 2", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+                }
+              },
+              "children": "Green mountains"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "mediagallery",
+    "category": "Images & media",
+    "label": "Thumbnail strip",
+    "description": "A responsive grid of three separate thumbnail images",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Thumbnail strip", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 136px), 1fr))",
+          "gap": "12px", "width": "100%"
+        }
+      },
+      "children": [
+        {
+          "tag": "img", "props": {
+            "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23dee6fc%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff0ca%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238c9ede%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23455f9d%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Blue abstract landscape", "width": 640, "height": 360, "data-studio-name": "Thumbnail 1", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "4 / 3"
+            }
+          },
+          "children": []
+        },
+        {
+          "tag": "img", "props": {
+            "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23f3e8db%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff7d6%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%23e0a882%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23a15153%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Coral abstract landscape", "width": 640, "height": 360, "data-studio-name": "Thumbnail 2", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "4 / 3"
+            }
+          },
+          "children": []
+        },
+        {
+          "tag": "img", "props": {
+            "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23d9eee6%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff1d2%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238bb9a8%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%2336786e%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Green abstract landscape", "width": 640, "height": 360, "data-studio-name": "Thumbnail 3", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "4 / 3"
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "mediabanner",
+    "category": "Images & media",
+    "label": "Panoramic banner",
+    "description": "Wide image slot designed to crop to a shallow frame",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "img", "props": {
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23252f50%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23f6dbaa%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%236075a9%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23324a79%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract mountains at dusk", "width": 640, "height": 360, "data-studio-name": "Panoramic banner", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+          "height": "auto", "objectFit": "cover", "borderRadius": "14px", "aspectRatio": "3 / 1"
+        }
+      },
+      "children": []
+    }
+  },
+
+  {
+    "id": "mediaoverlay",
+    "category": "Images & media",
+    "label": "Caption overlay",
+    "description": "An image and caption on independently editable layers",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Caption overlay", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "isolation": "isolate",
+          "width": "100%", "minHeight": "196px"
+        }
+      },
+      "children": [
+        {
+          "tag": "img", "props": {
+            "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23252f50%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23f6dbaa%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%236075a9%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23324a79%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Abstract mountains at dusk", "width": 640, "height": 360, "data-studio-name": "Overlay image", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "height": "100%", "objectFit": "cover", "borderRadius": "12px", "gridArea": "1 / 1", "minHeight": "196px",
+              "aspectRatio": "16 / 9"
+            }
+          },
+          "children": []
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Caption surface", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "gridArea": "1 / 1", "alignSelf": "end",
+              "backgroundColor": "#142140de", "padding": "12px 16px", "borderRadius": "0 0 12px 12px", "color": "#ffffff"
+            }
+          },
+          "children": [
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Overlay caption", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "clamp(16px, 3vw, 22px)", "fontWeight": 750
+                }
+              },
+              "children": "Explore a different view."
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "mediavideo",
+    "category": "Images & media",
+    "label": "Video player frame",
+    "description": "A native player with a poster. Add a video source to play.",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "figure", "props": {
+        "data-studio-name": "Video player frame", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+          "gap": "10px", "width": "100%", "margin": 0
+        }
+      },
+      "children": [
+        {
+          "tag": "video", "props": {
+            "poster": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23252f50%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23f6dbaa%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%236075a9%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23324a79%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "controls": true, "playsInline": true, "preload": "metadata", "aria-label": "Video preview", "data-studio-name": "Video player", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+              "aspectRatio": "16 / 9", "objectFit": "cover", "borderRadius": "12px", "backgroundColor": "#162442"
+            }
+          },
+          "children": []
+        },
+        {
+          "tag": "figcaption", "props": {
+            "data-studio-name": "Video caption", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+            }
+          },
+          "children": "Add an MP4 or WebM source to use this player."
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "mediacomparison",
+    "category": "Images & media",
+    "label": "Before and after images",
+    "description": "Two image frames with separately editable labels",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Before and after images", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 190px), 1fr))",
+          "gap": "16px", "width": "100%"
+        }
+      },
+      "children": [
+        {
+          "tag": "figure", "props": {
+            "data-studio-name": "Before figure", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "10px", "width": "100%", "margin": 0
+            }
+          },
+          "children": [
+            {
+              "tag": "figcaption", "props": {
+                "data-studio-name": "Before label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+                }
+              },
+              "children": "Before"
+            },
+            {
+              "tag": "img", "props": {
+                "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23f3e8db%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff7d6%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%23e0a882%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%23a15153%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Example before image", "width": 640, "height": 360, "data-studio-name": "Before image", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "4 / 3"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "figure", "props": {
+            "data-studio-name": "After figure", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "10px", "width": "100%", "margin": 0
+            }
+          },
+          "children": [
+            {
+              "tag": "figcaption", "props": {
+                "data-studio-name": "After label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#46566e", "fontSize": "13px", "lineHeight": 1.55
+                }
+              },
+              "children": "After"
+            },
+            {
+              "tag": "img", "props": {
+                "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cpath%20fill%3D%22%23d9eee6%22%20d%3D%22M0%200h640v360H0z%22%2F%3E%3Ccircle%20fill%3D%22%23fff1d2%22%20cx%3D%22488%22%20cy%3D%2290%22%20r%3D%2244%22%2F%3E%3Cpath%20fill%3D%22%238bb9a8%22%20d%3D%22M0%20228%20154%2086l126%20121%20116-83%20244%20112v124H0z%22%2F%3E%3Cpath%20fill%3D%22%2336786e%22%20d%3D%22M0%20276q135-63%20252%203t388-9v90H0z%22%2F%3E%3C%2Fsvg%3E", "alt": "Example after image", "width": 640, "height": 360, "data-studio-name": "After image", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "height": "auto", "objectFit": "cover", "borderRadius": "12px", "aspectRatio": "4 / 3"
+                }
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
