@@ -1,0 +1,502 @@
+[
+  {
+    "id": "sectiongallery",
+    "category": "Galleries & portfolios",
+    "label": "Project gallery",
+    "description": "Three editable project tiles",
+    "previewHeight": 590,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Project gallery", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "Selected work"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "A few of our favorites."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "A collection of recent ideas and creative projects."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Project gallery", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 210px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Forma", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Forma artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#e7e1d8",
+                          "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                          "overflow": "hidden"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Editable artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                              "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #9f8e78, transparent 65%)", "backgroundColor": "#9f8e78"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Artwork shape", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "24% 76% 65% 35%",
+                                  "backgroundColor": "#e7e1d8", "boxShadow": "0 16px 36px #00000018", "transform": "rotate(-12deg)"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Forma"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Brand identity"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "North", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "North artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#dfe8ef",
+                          "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                          "overflow": "hidden"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Editable artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                              "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #7097af, transparent 65%)", "backgroundColor": "#7097af"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Artwork shape", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "50%",
+                                  "backgroundColor": "#dfe8ef", "boxShadow": "0 16px 36px #00000018", "transform": "none"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "North"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Digital experience"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Field", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Field artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#e4e9d8",
+                          "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                          "overflow": "hidden"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Editable artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                              "placeItems": "center", "borderRadius": "12px", "backgroundImage": "linear-gradient(135deg, #e4e9d8, #78936f)", "backgroundColor": "#e4e9d8"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Artwork shape", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "50%",
+                                  "backgroundColor": "#ffffff99", "boxShadow": "0 16px 36px #00000018", "transform": "none"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Field"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Art direction"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectiongallerymosaic",
+    "category": "Galleries & portfolios",
+    "label": "Editorial mosaic",
+    "description": "Asymmetric portfolio with stacked artwork",
+    "previewHeight": 800,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Editorial mosaic", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#fbf8f2", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "The collection"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Design in different forms."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Explore a selection of visual experiments."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Gallery columns", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", "gap": "24px",
+                  "alignItems": "start"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "The quiet collection", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "The quiet collection artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#e8e0d3",
+                          "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                          "overflow": "hidden"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Editable artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                              "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #c09267, transparent 65%)", "backgroundColor": "#c09267"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Artwork shape", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "24% 76% 65% 35%",
+                                  "backgroundColor": "#e8e0d3", "boxShadow": "0 16px 36px #00000018", "transform": "rotate(-12deg)"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "The quiet collection"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Editorial design"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Secondary projects", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "22px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Color study", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Color study artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#e8dfea",
+                              "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                              "overflow": "hidden"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Editable artwork", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                                  "placeItems": "center", "borderRadius": "12px", "backgroundImage": "linear-gradient(135deg, #e8dfea, #ad8eb5)", "backgroundColor": "#e8dfea"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "div", "props": {
+                                    "data-studio-name": "Artwork shape", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "50%",
+                                      "backgroundColor": "#ffffff99", "boxShadow": "0 16px 36px #00000018", "transform": "none"
+                                    }
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "h3", "props": {
+                            "data-studio-name": "Title", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                              "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                            }
+                          },
+                          "children": "Color study"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Art direction"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Objects", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "9px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Objects artwork", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#dbe8df",
+                              "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                              "overflow": "hidden"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Editable artwork", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                                  "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #81aa8c, transparent 65%)", "backgroundColor": "#81aa8c"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "div", "props": {
+                                    "data-studio-name": "Artwork shape", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "50%",
+                                      "backgroundColor": "#dbe8df", "boxShadow": "0 16px 36px #00000018", "transform": "none"
+                                    }
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "h3", "props": {
+                            "data-studio-name": "Title", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                              "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                            }
+                          },
+                          "children": "Objects"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Visual identity"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
