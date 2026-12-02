@@ -16,7 +16,7 @@ export function designerLayout(n:DesignerNode,scope?:string){
  return 'Group';
 }
 export function designerName(n:DesignerNode){
- const explicit=clean(n.attributes?.['data-studio-section-name'])||clean(n.label);
+ const explicit=clean(n.attributes?.['data-studio-section-name'])||clean(n.attributes?.['data-studio-name'])||clean(n.label);
  if(explicit)return explicit;
  const type=designerType(n),text=clean(n.richText)||clean(n.text),aria=clean(n.attributes?.['aria-label']);
  if(aria)return aria;
