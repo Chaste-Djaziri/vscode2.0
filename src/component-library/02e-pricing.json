@@ -1,0 +1,691 @@
+[
+  {
+    "id": "sectionpricing",
+    "category": "Pricing",
+    "label": "Three-tier pricing",
+    "description": "Starter, Pro and Team plans",
+    "previewHeight": 760,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Three-tier pricing", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px", "margin": "0 auto", "textAlign": "center", "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "Simple pricing"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Choose the right plan."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Start small and upgrade whenever you need more."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Pricing plans", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Starter plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Starter"
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "24px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Starter"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "For personal projects."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Price", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "baseline",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Price", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                              "lineHeight": 1.1, "letterSpacing": "-0.04em"
+                            }
+                          },
+                          "children": "€0"
+                        },
+                        {
+                          "tag": "span", "props": {
+                            "data-studio-name": "Billing period", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px"
+                            }
+                          },
+                          "children": "/ month"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Choose Starter", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Choose Starter"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Plan features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px",
+                          "marginTop": "8px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Basic workspace"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Core features"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Community support"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Pro plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                      "padding": "24px", "border": "none", "borderRadius": "16px", "backgroundColor": "#101827", "color": "#ffffff"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Most popular"
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "24px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Pro"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#cbd5e1"
+                        }
+                      },
+                      "children": "For ambitious individuals."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Price", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "baseline",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Price", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                              "lineHeight": 1.1, "letterSpacing": "-0.04em"
+                            }
+                          },
+                          "children": "€19"
+                        },
+                        {
+                          "tag": "span", "props": {
+                            "data-studio-name": "Billing period", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px"
+                            }
+                          },
+                          "children": "/ month"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Choose Pro", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#101827", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#d7fa82", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Choose Pro"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Plan features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px",
+                          "marginTop": "8px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Unlimited projects"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Advanced tools"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Priority support"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Team plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Team"
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "24px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Team"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "For teams that grow."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Price", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "baseline",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Price", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                              "lineHeight": 1.1, "letterSpacing": "-0.04em"
+                            }
+                          },
+                          "children": "€49"
+                        },
+                        {
+                          "tag": "span", "props": {
+                            "data-studio-name": "Billing period", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px"
+                            }
+                          },
+                          "children": "/ month"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Choose Team", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Choose Team"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Plan features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px",
+                          "marginTop": "8px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Team collaboration"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Shared resources"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Admin controls"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionpricingdual",
+    "category": "Pricing",
+    "label": "Two-plan comparison",
+    "description": "Simple personal and business pricing",
+    "previewHeight": 690,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Two-plan pricing", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#f4f6fa", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px", "margin": "0 auto", "textAlign": "center", "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "Membership"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Make it yours."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Two flexible options. No complicated choices."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Membership plans", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 270px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch", "maxWidth": "800px", "margin": "0 auto", "width": "100%"
+                }
+              },
+              "children": [
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Personal plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Personal"
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "24px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Personal"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "For individuals."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Price", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "baseline",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Price", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                              "lineHeight": 1.1, "letterSpacing": "-0.04em"
+                            }
+                          },
+                          "children": "€9"
+                        },
+                        {
+                          "tag": "span", "props": {
+                            "data-studio-name": "Billing period", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px"
+                            }
+                          },
+                          "children": "/ month"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Choose Personal", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Choose Personal"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Plan features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px",
+                          "marginTop": "8px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Personal workspace"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Unlimited notes"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Email support"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Business plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                      "padding": "24px", "border": "none", "borderRadius": "16px", "backgroundColor": "#101827", "color": "#ffffff"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Most popular"
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "24px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Business"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#cbd5e1"
+                        }
+                      },
+                      "children": "For growing businesses."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Price", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "baseline",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Price", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                              "lineHeight": 1.1, "letterSpacing": "-0.04em"
+                            }
+                          },
+                          "children": "€29"
+                        },
+                        {
+                          "tag": "span", "props": {
+                            "data-studio-name": "Billing period", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px"
+                            }
+                          },
+                          "children": "/ month"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Choose Business", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#101827", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#d7fa82", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Choose Business"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Plan features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px",
+                          "marginTop": "8px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Everything in Personal"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Team spaces"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Feature", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px"
+                            }
+                          },
+                          "children": "✓ Priority support"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
