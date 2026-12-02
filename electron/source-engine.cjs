@@ -4,6 +4,9 @@ const traverse=require('@babel/traverse').default;
 const crypto=require('node:crypto');
 const headerLibrary=require('../src/header-library.json');
 const headerPresets=new Map(headerLibrary.map(p=>[p.id,p.tree]));
+const sectionLibrary=require('../src/section-library.json');
+const sectionPresets=new Map(sectionLibrary.map(p=>[p.id,p.tree]));
+const libraryPresets=new Map([...headerPresets,...sectionPresets]);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function renderedText(c){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return c.expression.value;
@@ -411,6 +414,7 @@ function presetJsx(tree){
  return '<'+tree.tag+(attrs?' '+attrs:'')+'>'+children+'</'+tree.tag+'>';
 }
 function isHeaderPreset(value){return headerPresets.has(value);}
+function isLibraryPreset(value){return libraryPresets.has(value);}
 const templates={
  'frame':'<div style={{width: "100%", minHeight: "120px", display: "flex", flexDirection: "column", gap: "12px"}}></div>',
  'rectangle':'<div style={{width: "160px", height: "100px", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
@@ -718,8 +722,8 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      const pos=n.closingElement.start;patch=[pos,pos,'\n'+template+'\n'];
    } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
-     const preset=isHeaderPreset(value);
-     let template=preset?clipboardClone(presetJsx(headerPresets.get(value)),new Set()):['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
+     const preset=isLibraryPreset(value);
+     let template=preset?clipboardClone(presetJsx(libraryPresets.get(value)),new Set()):['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
      if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
       const from=value.slice(10);let candidate;
       traverse(ast,{JSXElement(q){if(String(q.node.start)===from){candidate=q;q.stop();}}});
@@ -729,8 +733,8 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
       template=source.slice(candidate.node.start,candidate.node.end);
      }
      if(!template)throw Error('Unknown component template.');
-     // New native children of a preset header need unique mapping too, even if they look identical.
-     const insidePreset=(q)=>q.isJSXElement()&&q.node.openingElement.name.name==='header'&&!!attribute(q.node.openingElement,'data-studio-name')&&!!attribute(q.node.openingElement,'data-studio-item');
+     // New children of a library preset need unique mapping too, even if they look identical.
+     const insidePreset=(q)=>q.isJSXElement()&&['header','section','footer'].includes(q.node.openingElement.name.name)&&!!attribute(q.node.openingElement,'data-studio-name')&&!!attribute(q.node.openingElement,'data-studio-item');
      if(!preset&&!drawBox&&Object.hasOwn(templates,value)&&(insidePreset(p)||p.findParent(insidePreset)))template=clipboardClone(template,new Set());
      if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
      if(drawBox)template=placeDrawnTemplate(template,drawBox,'drawn-'+hash(source).slice(0,12)+'-'+id);
@@ -827,4 +831,4 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
  const updated=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);
  inspect(updated);return updated;
 }
-module.exports={isHeaderPreset,validDrawBox,validVectorPoints,inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};
+module.exports={isLibraryPreset,isHeaderPreset,validDrawBox,validVectorPoints,inspect,edit,hash,reorder,literalText,isNextLink,isNextImage,imageInfo,textParts,canInsert,canMove,richText,validRichRuns,serializeRich,responsiveClass,responsiveValues};
