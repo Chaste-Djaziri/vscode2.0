@@ -3,6 +3,7 @@ const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
 const crypto=require('node:crypto');
 const {isHeaderPreset,isLibraryPreset,getPresetTree,presetJsx}=require('./component-library.cjs');
+const nativeProperties=require('../src/component-library/editable-properties.json');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function renderedText(c){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return c.expression.value;
@@ -249,7 +250,9 @@ function editClipboard(source,{revision,id,kind,value,placement}){
    const clone=clipboardClone(value,tags);
    const paper=stringValue(attribute(n.openingElement,'data-studio-paper'))?.value??'';
    if(placement!==undefined&&!['after','inside'].includes(placement))throw Error('Invalid paste placement.');
-   if(placement!=='after'&&canInsert(n)&&paper!=='page'&&!/^(run|track)-/.test(paper)&&!['style','script'].includes(n.openingElement.name.name)){
+   const pastingInside=placement!=='after'&&canInsert(n)&&paper!=='page'&&!/^(run|track)-/.test(paper)&&!['style','script'].includes(n.openingElement.name.name);
+   if(((pastingInside&&isFormPath(p))||p.findParent(isFormPath))&&/<form(?=[\s/>])/.test(clone))throw Error('A form cannot be pasted inside another form.');
+   if(pastingInside){
     const pad=sourceIndent(source,n),pos=n.closingElement.start;patch=[pos,pos,'\n'+generatedJsx(clone,pad+'  ')+'\n'+pad];
    }else if(placement!=='inside'&&removableLayer(p))patch=[n.end,n.end,'\n'+generatedJsx(clone,sourceIndent(source,n))];
    else throw Error('Select an editable container or sibling to paste into.');
@@ -425,7 +428,8 @@ const templates={
  'section':'<section style={{padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>',
  'page-section':'<section style={{width: "100%", maxWidth: "100%", minHeight: "320px", flexShrink: 0, boxSizing: "border-box", padding: "48px 24px"}}><h2>Section title</h2><p>Section description</p></section>'
 };
-const containers=new Set(['div','main','section','article','header','footer','aside','nav']);
+const containers=new Set(['div','main','section','article','header','footer','aside','nav','form','fieldset']);
+const isFormPath=q=>q.isJSXElement()&&q.node.openingElement.name.name==='form';
 // A managed background is a normal native JSX video, never executable code.
 function managedVideo(n){return n.children.find(c=>c.type==='JSXElement'&&c.openingElement.name.type==='JSXIdentifier'&&c.openingElement.name.name==='video'&&stringValue(attribute(c.openingElement,'data-studio-background'))?.value==='video');}
 function videoBackground(n){const child=managedVideo(n);return child?stringValue(attribute(child.openingElement,'src'))?.value??null:null;}
@@ -710,6 +714,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
    } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
      const preset=isLibraryPreset(value);
+     if(preset&&getPresetTree(value).tag==='form'&&(isFormPath(p)||p.findParent(isFormPath)))throw Error('A form cannot be inserted inside another form.');
      let template=preset?clipboardClone(presetJsx(getPresetTree(value)),new Set()):['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
      if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
       const from=value.slice(10);let candidate;
@@ -756,14 +761,20 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(existing)patch=[existing.start,existing.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
    } else if(kind==='prop'){
      const o=n.openingElement,tag=o.name.name,custom=/^[A-Z]/.test(tag),a=attribute(o,key);
-     if(typeof key!=='string'||! /^[a-zA-Z][\w-]*$/.test(key)||/^on/i.test(key)||['key','ref','href','target','rel','style','dangerouslySetInnerHTML','children'].includes(key)||(!custom&&!['className','id','title','aria-label','disabled'].includes(key))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Unsupported or dynamic JSX property.');
+     const native=Object.hasOwn(nativeProperties,tag)?nativeProperties[tag].find(prop=>prop.key===key):null;
+     if(typeof key!=='string'||! /^[a-zA-Z][\w-]*$/.test(key)||/^on/i.test(key)||['key','ref','href','target','rel','style','dangerouslySetInnerHTML','children'].includes(key)||(!custom&&!native&&!['className','id','title','aria-label','disabled'].includes(key))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Unsupported or dynamic JSX property.');
      if(typeof value!=='string'||value.length>10000)throw Error('Invalid JSX property value.');
      const old=a?.value?.type==='JSXExpressionContainer'?a.value.expression:a?.value;
      if(a&&a.value&&!['StringLiteral','NumericLiteral','BooleanLiteral'].includes(old?.type))throw Error('Dynamic JSX property is read-only.');
-     if(!a&&key!=='disabled')throw Error('Only existing literal properties can be edited.');
+     if(!a&&key!=='disabled'&&!native?.optional)throw Error('Only existing literal properties can be edited.');
+     if(native?.kind==='asset'){
+      if(value){validDestination(value);if(!/^(https?:\/\/|\/(?!\/))/i.test(value))throw Error('Use an HTTP(S) URL or a project public path.');}
+      else {if(!a)throw Error('No source is set.');patch=[a.start,a.end,''];p.stop();return;}
+     }
+     if(native?.kind==='rows'&&(!/^\d+$/.test(value)||Number(value)<1||Number(value)>40))throw Error('Enter a row count from 1 to 40.');
      let literal;
-     if(key==='disabled'||a&&!a.value||old?.type==='BooleanLiteral'){if(!['true','false'].includes(value))throw Error('Enter true or false.');literal='{'+value+'}';}
-     else if(old?.type==='NumericLiteral'){if(!value.trim()||!Number.isFinite(Number(value)))throw Error('Enter a number.');literal='{'+String(Number(value))+'}';}
+     if(key==='disabled'||native?.kind==='boolean'||a&&!a.value||old?.type==='BooleanLiteral'){if(!['true','false'].includes(value))throw Error('Enter true or false.');literal='{'+value+'}';}
+     else if(native?.kind==='rows'||old?.type==='NumericLiteral'){if(!value.trim()||!Number.isFinite(Number(value)))throw Error('Enter a number.');literal='{'+String(Number(value))+'}';}
      else literal='{'+JSON.stringify(value)+'}';
      const replacement=key+'='+literal;
      if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
