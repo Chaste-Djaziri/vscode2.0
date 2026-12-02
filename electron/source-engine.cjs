@@ -206,7 +206,7 @@ function clipboardClone(raw,tags){
  let next=raw;for(const [start,end,value] of patches.sort((a,b)=>b[0]-a[0]))next=next.slice(0,start)+value+next.slice(end);
  return next;
 }
-function editClipboard(source,{revision,id,kind,value}){
+function editClipboard(source,{revision,id,kind,value,placement}){
  if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let patch;const tags=clipboardTags(ast);
  traverse(ast,{JSXElement(p){
@@ -216,12 +216,14 @@ function editClipboard(source,{revision,id,kind,value}){
    patch=[n.start,n.end,''];
   }else if(kind==='duplicate-layer'){
    if(!removableLayer(p)||!clipboardTree(n,tags))throw Error('This layer cannot be duplicated safely.');
-   patch=[n.end,n.end,'\n'+sourceIndent(source,n)+clipboardClone(source.slice(n.start,n.end),tags)];
+   patch=[n.end,n.end,'\n'+generatedJsx(clipboardClone(source.slice(n.start,n.end),tags),sourceIndent(source,n))];
   }else {
    const clone=clipboardClone(value,tags);
-   if(canInsert(n)&&!['style','script'].includes(n.openingElement.name.name)){
-    const pad=sourceIndent(source,n),pos=n.closingElement.start;patch=[pos,pos,'\n'+pad+'  '+clone+'\n'+pad];
-   }else if(removableLayer(p))patch=[n.end,n.end,'\n'+sourceIndent(source,n)+clone];
+   const paper=stringValue(attribute(n.openingElement,'data-studio-paper'))?.value??'';
+   if(placement!==undefined&&!['after','inside'].includes(placement))throw Error('Invalid paste placement.');
+   if(placement!=='after'&&canInsert(n)&&paper!=='page'&&!/^(run|track)-/.test(paper)&&!['style','script'].includes(n.openingElement.name.name)){
+    const pad=sourceIndent(source,n),pos=n.closingElement.start;patch=[pos,pos,'\n'+generatedJsx(clone,pad+'  ')+'\n'+pad];
+   }else if(placement!=='inside'&&removableLayer(p))patch=[n.end,n.end,'\n'+generatedJsx(clone,sourceIndent(source,n))];
    else throw Error('Select an editable container or sibling to paste into.');
   }
   p.stop();
@@ -551,7 +553,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
  inspect(result);return result;
 }
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized,sectionLabel}){
- if(['delete-layer','duplicate-layer','paste-layer'].includes(kind))return editClipboard(source,{revision,id,kind,value});
+ if(['delete-layer','duplicate-layer','paste-layer'].includes(kind))return editClipboard(source,{revision,id,kind,value,placement});
  if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized,sectionLabel});
  if((kind==='style'||kind==='responsive-style')&&key==='height'){
   const d=inspect(source),n=d.nodes.find(n=>n.id===id),name=String(n?.attributes?.['data-studio-paper']??'');
