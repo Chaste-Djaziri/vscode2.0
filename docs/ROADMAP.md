@@ -1,4 +1,8 @@
 # Roadmap
+
+## Component catalog
+All eight catalog stages are available in the Components panel: 97 editable JSX presets. See [Editable component library](COMPONENT_LIBRARY.md) for categories, usage, and how to maintain the smaller catalog files.
+
 ## 0.1 — Foundation (seeded)
 Desktop shell, local workspace, Monaco, Babel parser, static structure canvas, literal text/style patches, tests. Dependency install, 10 unit tests and production build verified. Desktop runtime and UI smoke tests pending.
 ### Startup workflow
