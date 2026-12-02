@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('studio',{
  terminalStop:id=>ipcRenderer.invoke('terminal:stop',id),
  onTerminal:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('terminal:event',listener);return ()=>ipcRenderer.removeListener('terminal:event',listener);},
  previewDesign:options=>ipcRenderer.invoke('preview:design',options),
+ canvasMenuAction:(token,action)=>ipcRenderer.invoke('preview:canvas-menu',{token,action}),
  onDesign:callback=>{const listener=(_event,data)=>callback(data);ipcRenderer.on('preview:design-event',listener);return ()=>ipcRenderer.removeListener('preview:design-event',listener);},
  previewStart:route=>ipcRenderer.invoke('preview:start',route),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
