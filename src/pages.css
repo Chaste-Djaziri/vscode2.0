@@ -12,4 +12,3 @@
 .pages-form label{display:grid;gap:4px;color:#b9bdc9}.pages-form input,.pages-form select{min-width:0;width:100%;border:1px solid #414654;border-radius:4px;background:#17191e;color:#e3e7f2;padding:7px 8px;font-size:12px}.pages-form small,.pages-note{font-size:11px;color:#9da2af;margin:0;overflow-wrap:anywhere}
 .pages-form-actions{display:flex;justify-content:flex-end;gap:5px}.pages-form-actions button{border:1px solid #3c4250;border-radius:4px;background:#292d36;color:#cdd3e0;font-size:11px;padding:5px 8px}.pages-form-actions button[type=submit]{background:#52639b;color:white;border-color:#6375af}
 .pages-footer{border-top:1px solid #2e3138;padding:8px 11px;color:#868b98;font-size:10px;display:grid;gap:4px}.pages-footer small{font-size:10px}.pages-error{color:#f1a4a4;margin:4px 11px;font-size:11px;overflow-wrap:anywhere}.pages-note{padding:5px 9px}
-.stacked-sidebar.focus-pages .explorer-section{flex-basis:var(--explorer-ratio,50%)}
