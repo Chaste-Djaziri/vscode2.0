@@ -1,0 +1,343 @@
+[
+  {
+    "id": "sectionquote",
+    "category": "Testimonials",
+    "label": "Featured quote",
+    "description": "Editorial testimonial with author details",
+    "previewHeight": 420,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Featured testimonial", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#edf4ed", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Testimonial", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "24px",
+                  "alignItems": "center", "textAlign": "center", "maxWidth": "820px", "margin": "0 auto"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "What our customers say"
+                },
+                {
+                  "tag": "blockquote", "props": {
+                    "data-studio-name": "Quote", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(24px, 4vw, 42px)",
+                      "lineHeight": 1.3, "letterSpacing": "-0.035em", "fontWeight": 600, "textAlign": "center"
+                    }
+                  },
+                  "children": "“Finally, a tool that makes the complicated feel simple. It has completely changed how we work.”"
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Author", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                      "gap": "12px", "justifyContent": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Avatar", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "width": "44px", "height": "44px", "backgroundColor": "#c9d8bd",
+                          "borderRadius": "50%", "display": "grid", "placeItems": "center", "fontWeight": 700
+                        }
+                      },
+                      "children": "AM"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Author details", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "0",
+                          "textAlign": "left"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Name", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere"
+                            }
+                          },
+                          "children": "Alex Morgan"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Creative director"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectiontestimonials",
+    "category": "Testimonials",
+    "label": "Testimonial cards",
+    "description": "Three independent quote cards",
+    "previewHeight": 560,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Testimonial cards", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px", "margin": "0 auto", "textAlign": "center", "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "Customer stories"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Good work speaks for itself."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Hear from the people who use our products every day."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Testimonials", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 210px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Jamie Lee", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Rating", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "color": "#b67d1e",
+                          "letterSpacing": "2px", "fontSize": "14px"
+                        }
+                      },
+                      "children": "★★★★★"
+                    },
+                    {
+                      "tag": "blockquote", "props": {
+                        "data-studio-name": "Quote", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "17px",
+                          "lineHeight": 1.5, "fontWeight": 550
+                        }
+                      },
+                      "children": "“A beautifully simple way to stay on top of everything.”"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Author", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "2px",
+                          "marginTop": "auto"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Name", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere"
+                            }
+                          },
+                          "children": "Jamie Lee"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Product designer"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Sam Taylor", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Rating", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "color": "#b67d1e",
+                          "letterSpacing": "2px", "fontSize": "14px"
+                        }
+                      },
+                      "children": "★★★★★"
+                    },
+                    {
+                      "tag": "blockquote", "props": {
+                        "data-studio-name": "Quote", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "17px",
+                          "lineHeight": 1.5, "fontWeight": 550
+                        }
+                      },
+                      "children": "“Our entire team was up and running in a day.”"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Author", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "2px",
+                          "marginTop": "auto"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Name", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere"
+                            }
+                          },
+                          "children": "Sam Taylor"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Founder"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "article", "props": {
+                    "data-studio-name": "Jordan Kim", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px",
+                      "padding": "24px", "border": "1px solid #dfe5ec", "borderRadius": "16px", "backgroundColor": "#ffffff"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Rating", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "color": "#b67d1e",
+                          "letterSpacing": "2px", "fontSize": "14px"
+                        }
+                      },
+                      "children": "★★★★★"
+                    },
+                    {
+                      "tag": "blockquote", "props": {
+                        "data-studio-name": "Quote", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "17px",
+                          "lineHeight": 1.5, "fontWeight": 550
+                        }
+                      },
+                      "children": "“The attention to detail makes all the difference.”"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Author", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "2px",
+                          "marginTop": "auto"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "strong", "props": {
+                            "data-studio-name": "Name", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere"
+                            }
+                          },
+                          "children": "Jordan Kim"
+                        },
+                        {
+                          "tag": "p", "props": {
+                            "data-studio-name": "Description", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px",
+                              "lineHeight": 1.65, "color": "#586579"
+                            }
+                          },
+                          "children": "Developer"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
