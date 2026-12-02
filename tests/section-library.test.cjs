@@ -1,7 +1,7 @@
 // tests/section-library.test.cjs
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const presets=require('../src/section-library.json');
+const {sectionLibrary:presets}=require('../electron/component-library.cjs');
 const {inspect,edit,isLibraryPreset}=require('../electron/source-engine.cjs');
 const {descriptors}=require('../electron/design-mapping.cjs');
 const base='export default function App(){return <main className="page"><section className="existing"><h1>Keep this content</h1></section></main>}';
