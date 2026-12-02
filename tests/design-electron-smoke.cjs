@@ -220,6 +220,44 @@ app.whenReady().then(async()=>{
   await input('mouseReleased',tiles[0].x,tiles[0].y,{button:'right',buttons:0,clickCount:1});
   assert.deepEqual(await wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(null)}]),[],'Interact mode does not intercept right clicks');
 
+  // Compile the actual generated JSX and render it in real Chromium.
+  const ts=require('typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+  const headers=require('../src/header-library.json'),{matchElements}=require('../electron/design-runtime.cjs');
+  const headerBase='export default function App(){return <main className="header-fixture" style={{minHeight:"100vh",width:"100%"}}></main>}';
+  const baseDoc=inspect(headerBase);
+  function htmlFor(source){
+   const code=ts.transpileModule(source,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,exports={};
+   new Function('require','exports',code)(require,exports);
+   return '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font:16px Arial,sans-serif}</style>'+renderToStaticMarkup(React.createElement(exports.default));
+  }
+  for(const preset of headers){
+   const source=edit(headerBase,{revision:baseDoc.revision,id:baseDoc.nodes[0].id,kind:'insert',value:preset.id}),d=descriptors(source);
+   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(source)));
+   for(const width of [1440,960,768,390,320]){
+    await wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+    const result=await wc.executeJavaScript('(()=>{const h=document.querySelector("header"),r=h.getBoundingClientRect();return {width:innerWidth,scroll:document.documentElement.scrollWidth,height:r.height,overflow:Array.from(h.querySelectorAll("*")).filter(e=>{const b=e.getBoundingClientRect();return b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1}).map(e=>e.textContent)}})()');
+    assert.equal(result.width,width);
+    assert.ok(result.scroll<=width+1&&result.overflow.length===0,preset.id+' at '+width+': '+JSON.stringify(result));
+    if(width===960)assert.ok(result.height<=preset.previewHeight+1,preset.id+' fits its preview height');
+   }
+   const mapped=await wc.executeJavaScript('Array.from(('+matchElements.toString()+')('+JSON.stringify(d.nodes)+',document).keys())');
+   assert.equal(mapped.length,d.nodes.length,preset.id+' all children mapped');
+  }
+  // Real trusted HTML drag/drop from a component palette into the canvas.
+  await wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width:800,height:600,deviceScaleFactor:1,mobile:false});
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(headerBase)));
+  const hd=descriptors(headerBase),hc={enabled:true,version:10,tool:'move',selected:'',...hd},hu=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(hc)}]);
+  await hu();
+  const headerDragData={items:[{mimeType:'application/x-studio-component',data:'headerclassic'}],dragOperationsMask:1};
+  for(const type of ['dragEnter','dragOver','drop'])await wc.debugger.sendCommand('Input.dispatchDragEvent',{type,x:120,y:80,data:headerDragData});
+  const dropEvents=await hu(),drop=dropEvents.find(e=>e.kind==='insert');
+  assert.ok(drop,'header palette drop produces a source insertion: '+JSON.stringify(dropEvents));
+  assert.equal(drop.id,hd.nodes[0].id);assert.equal(drop.value,'headerclassic');
+  const droppedHeader=edit(headerBase,{...drop,revision:hd.revision});
+  await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(droppedHeader)));
+  assert.equal(await wc.executeJavaScript('document.querySelector("header").getAttribute("data-studio-name")'),'Classic header');
+  await wc.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS: ten editable headers at five viewport widths, unique mapping, and trusted palette drop');
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and responsive drawn movement');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}
