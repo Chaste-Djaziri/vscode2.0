@@ -1,0 +1,792 @@
+[
+  {
+    "id": "sectionherocentered",
+    "category": "Hero sections",
+    "label": "Centered hero",
+    "description": "Large headline, supporting copy and two actions",
+    "previewHeight": 470,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Centered hero", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#f4f6fa", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Hero content", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "22px",
+                  "alignItems": "center", "textAlign": "center", "maxWidth": "760px", "margin": "0 auto"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "A better way to work"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(34px, 5vw, 64px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Make space for your best ideas."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579", "maxWidth": "560px"
+                    }
+                  },
+                  "children": "Build something meaningful with a flexible workspace that keeps everything in focus."
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Hero actions", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                      "gap": "12px", "justifyContent": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Get started", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Get started"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Learn more", "href": "#features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#172033", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#ffffff", "borderRadius": "8px",
+                          "textAlign": "center", "border": "1px solid #dfe5ec"
+                        }
+                      },
+                      "children": "Learn more"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionherosplit",
+    "category": "Hero sections",
+    "label": "Split product hero",
+    "description": "Editorial copy and editable product dashboard",
+    "previewHeight": 490,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Split product hero", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Two-column hero", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 330px), 1fr))", "gap": "36px",
+                  "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Hero copy", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "22px",
+                      "justifyContent": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Introducing Orbit"
+                    },
+                    {
+                      "tag": "h2", "props": {
+                        "data-studio-name": "Heading", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(34px, 5vw, 64px)",
+                          "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                        }
+                      },
+                      "children": "Work smarter. Move faster."
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Bring your team, projects and ideas together in one thoughtfully designed workspace."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Hero actions", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "a", "props": {
+                            "data-studio-name": "Get started", "href": "#contact", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                              "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                              "textAlign": "center"
+                            }
+                          },
+                          "children": "Get started"
+                        },
+                        {
+                          "tag": "a", "props": {
+                            "data-studio-name": "Explore more →", "href": "#features", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                              "fontWeight": 550
+                            }
+                          },
+                          "children": "Explore more →"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Product mockup", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#e8edfb", "borderRadius": "18px", "padding": "clamp(14px, 3vw, 30px)",
+                      "width": "100%"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Dashboard window", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "14px",
+                          "backgroundColor": "#ffffff", "borderRadius": "12px", "padding": "clamp(14px, 2vw, 22px)", "boxShadow": "0 12px 30px #1720331a"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Window controls", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                              "gap": "12px", "justifyContent": "space-between"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "span", "props": {
+                                "data-studio-name": "Window label", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontWeight": 700,
+                                  "fontSize": "14px"
+                                }
+                              },
+                              "children": "Overview"
+                            },
+                            {
+                              "tag": "span", "props": {
+                                "data-studio-name": "Status", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "color": "#26714b",
+                                  "fontSize": "12px"
+                                }
+                              },
+                              "children": "● Live"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Metric tiles", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 100px), 1fr))", "gap": "10px",
+                              "alignItems": "stretch"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Metric", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "4px",
+                                  "backgroundColor": "#f3f5fa", "padding": "12px", "borderRadius": "10px"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "p", "props": {
+                                    "data-studio-name": "Description", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                                      "lineHeight": 1.65, "color": "#586579"
+                                    }
+                                  },
+                                  "children": "Total revenue"
+                                },
+                                {
+                                  "tag": "h3", "props": {
+                                    "data-studio-name": "Title", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                                      "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                                    }
+                                  },
+                                  "children": "€24,680"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Metric", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "4px",
+                                  "backgroundColor": "#e9f4ed", "padding": "12px", "borderRadius": "10px"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "p", "props": {
+                                    "data-studio-name": "Description", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                                      "lineHeight": 1.65, "color": "#586579"
+                                    }
+                                  },
+                                  "children": "Growth"
+                                },
+                                {
+                                  "tag": "h3", "props": {
+                                    "data-studio-name": "Title", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                                      "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                                    }
+                                  },
+                                  "children": "+28%"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Activity chart", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "end",
+                              "gap": "6px", "height": "112px", "backgroundColor": "#f6f7fb", "padding": "12px", "borderRadius": "10px"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 1", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "42px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 2", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "65px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 3", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "48px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 4", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "77px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 5", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "64px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 6", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#2949d4", "height": "92px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 7", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "80px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionherodark",
+    "category": "Hero sections",
+    "label": "Dark statement hero",
+    "description": "High-contrast typography and abstract visual",
+    "previewHeight": 510,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Dark statement hero", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#101827", "color": "#ffffff", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Hero layout", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 330px), 1fr))", "gap": "36px",
+                  "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Hero copy", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "24px",
+                      "justifyContent": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Designed for tomorrow"
+                    },
+                    {
+                      "tag": "h2", "props": {
+                        "data-studio-name": "Heading", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(34px, 5vw, 64px)",
+                          "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                        }
+                      },
+                      "children": "Build beyond the ordinary."
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#c5ceda"
+                        }
+                      },
+                      "children": "A bold new approach to digital experiences."
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Actions", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                          "gap": "12px"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "a", "props": {
+                            "data-studio-name": "Start exploring", "href": "#features", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "color": "#101827", "textDecoration": "none", "fontSize": "14px",
+                              "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#d7fa82", "borderRadius": "8px",
+                              "textAlign": "center"
+                            }
+                          },
+                          "children": "Start exploring"
+                        },
+                        {
+                          "tag": "a", "props": {
+                            "data-studio-name": "Our story →", "href": "#about", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                              "fontWeight": 550
+                            }
+                          },
+                          "children": "Our story →"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Hero artwork", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#24374c",
+                      "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                      "overflow": "hidden"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Editable artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                          "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #a7d7b4, transparent 65%)", "backgroundColor": "#a7d7b4"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Artwork shape", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "24% 76% 65% 35%",
+                              "backgroundColor": "#24374c", "boxShadow": "0 16px 36px #00000018", "transform": "rotate(-12deg)"
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionherovisual",
+    "category": "Hero sections",
+    "label": "Product showcase",
+    "description": "Centered message above a product mockup",
+    "previewHeight": 780,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Product showcase hero", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#f7f8fc", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Hero headline", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "18px",
+                  "alignItems": "center", "textAlign": "center", "maxWidth": "720px", "margin": "0 auto"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "Everything in one place"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(34px, 5vw, 64px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Your next big idea starts here."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "A clear view of your work, from the first thought to the final result."
+                },
+                {
+                  "tag": "a", "props": {
+                    "data-studio-name": "Try it free", "href": "#contact", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                      "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                      "textAlign": "center"
+                    }
+                  },
+                  "children": "Try it free"
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Showcase frame", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "760px", "width": "100%", "margin": "0 auto"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Product mockup", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#e8edfb", "borderRadius": "18px", "padding": "clamp(14px, 3vw, 30px)",
+                      "width": "100%"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Dashboard window", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "14px",
+                          "backgroundColor": "#ffffff", "borderRadius": "12px", "padding": "clamp(14px, 2vw, 22px)", "boxShadow": "0 12px 30px #1720331a"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Window controls", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                              "gap": "12px", "justifyContent": "space-between"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "span", "props": {
+                                "data-studio-name": "Window label", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontWeight": 700,
+                                  "fontSize": "14px"
+                                }
+                              },
+                              "children": "Overview"
+                            },
+                            {
+                              "tag": "span", "props": {
+                                "data-studio-name": "Status", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "color": "#26714b",
+                                  "fontSize": "12px"
+                                }
+                              },
+                              "children": "● Live"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Metric tiles", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 100px), 1fr))", "gap": "10px",
+                              "alignItems": "stretch"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Metric", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "4px",
+                                  "backgroundColor": "#f3f5fa", "padding": "12px", "borderRadius": "10px"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "p", "props": {
+                                    "data-studio-name": "Description", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                                      "lineHeight": 1.65, "color": "#586579"
+                                    }
+                                  },
+                                  "children": "Total revenue"
+                                },
+                                {
+                                  "tag": "h3", "props": {
+                                    "data-studio-name": "Title", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                                      "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                                    }
+                                  },
+                                  "children": "€24,680"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Metric", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "4px",
+                                  "backgroundColor": "#e9f4ed", "padding": "12px", "borderRadius": "10px"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "tag": "p", "props": {
+                                    "data-studio-name": "Description", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                                      "lineHeight": 1.65, "color": "#586579"
+                                    }
+                                  },
+                                  "children": "Growth"
+                                },
+                                {
+                                  "tag": "h3", "props": {
+                                    "data-studio-name": "Title", "style": {
+                                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                                      "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                                    }
+                                  },
+                                  "children": "+28%"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Activity chart", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "end",
+                              "gap": "6px", "height": "112px", "backgroundColor": "#f6f7fb", "padding": "12px", "borderRadius": "10px"
+                            }
+                          },
+                          "children": [
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 1", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "42px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 2", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "65px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 3", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "48px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 4", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "77px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 5", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "64px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 6", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#2949d4", "height": "92px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "tag": "div", "props": {
+                                "data-studio-name": "Bar 7", "style": {
+                                  "boxSizing": "border-box", "minWidth": 0, "backgroundColor": "#b9c9f8", "height": "80px", "flex": "1 1 12px",
+                                  "borderRadius": "5px 5px 0 0"
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
