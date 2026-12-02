@@ -1,0 +1,161 @@
+[
+  {
+    "id": "sectionctalight",
+    "category": "Calls to action",
+    "label": "Centered CTA",
+    "description": "Soft rounded conversion banner",
+    "previewHeight": 360,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Centered call to action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(24px, 4vw, 48px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "CTA panel", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "18px",
+                  "backgroundColor": "#e8edfb", "borderRadius": "22px", "padding": "clamp(24px, 5vw, 52px)", "alignItems": "center", "textAlign": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Ready to make something great?"
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Take the first step today."
+                },
+                {
+                  "tag": "a", "props": {
+                    "data-studio-name": "Get started", "href": "#contact", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "color": "#ffffff", "textDecoration": "none", "fontSize": "14px",
+                      "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#2949d4", "borderRadius": "8px",
+                      "textAlign": "center"
+                    }
+                  },
+                  "children": "Get started"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionctadark",
+    "category": "Calls to action",
+    "label": "Split CTA",
+    "description": "Dark conversion strip with action group",
+    "previewHeight": 320,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Dark call to action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#101827", "color": "#ffffff", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(32px, 5vw, 64px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "CTA layout", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 290px), 1fr))", "gap": "20px",
+                  "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "CTA copy", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h2", "props": {
+                        "data-studio-name": "Heading", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                          "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                        }
+                      },
+                      "children": "Let's build what's next."
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#cbd5e1"
+                        }
+                      },
+                      "children": "Bring your ideas to life with us."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "CTA actions", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                      "gap": "12px", "justifyContent": "flex-start"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Start today", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#101827", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 650, "display": "inline-block", "padding": "13px 22px", "backgroundColor": "#d7fa82", "borderRadius": "8px",
+                          "textAlign": "center"
+                        }
+                      },
+                      "children": "Start today"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Talk to us →", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Talk to us →"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
