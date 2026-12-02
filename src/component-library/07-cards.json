@@ -1,0 +1,754 @@
+[
+  {
+    "id": "cardfeature",
+    "category": "Cards",
+    "label": "Feature card",
+    "description": "A small badge, heading and short feature description",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Feature card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "span", "props": {
+            "data-studio-name": "Feature marker", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+              "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+            }
+          },
+          "children": "NEW"
+        },
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Feature heading", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Keep ideas together"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Feature details", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "Create a simple place for all the things you want to revisit."
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardarticle",
+    "category": "Cards",
+    "label": "Article card",
+    "description": "A thumbnail, topic label, title and read link",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Article card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "aria-hidden": true, "data-studio-name": "Editorial artwork", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "placeItems": "center",
+              "minHeight": "108px", "aspectRatio": "16 / 7", "borderRadius": "10px", "backgroundImage": "linear-gradient(125deg,#d9e8ff,#bbcafa)"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Artwork label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "clamp(20px, 4vw, 34px)", "color": "#223672", "fontWeight": 820, "letterSpacing": "0.06em"
+                }
+              },
+              "children": "FIELD NOTES"
+            }
+          ]
+        },
+        {
+          "tag": "span", "props": {
+            "data-studio-name": "Topic tag", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+              "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+            }
+          },
+          "children": "Editorial"
+        },
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Article title", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "A practical guide to starting"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Article summary", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "A short introduction before the reader opens the full story."
+        },
+        {
+          "tag": "a", "props": {
+            "href": "#article", "data-studio-name": "Read link", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+              "justifyContent": "center", "minHeight": 0, "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+              "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#2949d4", "backgroundColor": "transparent", "textDecoration": "underline", "textUnderlineOffset": "4px", "width": "fit-content"
+            }
+          },
+          "children": "Read the article"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardproduct",
+    "category": "Cards",
+    "label": "Product card",
+    "description": "Product artwork, label, price and example action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Product card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "aria-hidden": true, "data-studio-name": "Product illustration", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "placeItems": "center",
+              "minHeight": "108px", "aspectRatio": "16 / 7", "borderRadius": "10px", "backgroundImage": "linear-gradient(130deg,#dff3ea,#cadbfa)"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Artwork label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "clamp(20px, 4vw, 34px)", "color": "#223672", "fontWeight": 820, "letterSpacing": "0.06em"
+                }
+              },
+              "children": "01"
+            }
+          ]
+        },
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Product name", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Everyday Notebook"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Product details", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "A simple notebook for whatever comes next."
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Price and action", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px", "justifyContent": "space-between"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Product price", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontWeight": 800
+                }
+              },
+              "children": "€24"
+            },
+            {
+              "tag": "button", "props": {
+                "type": "button", "data-studio-name": "Product action", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+                }
+              },
+              "children": "View item"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardprofile",
+    "category": "Cards",
+    "label": "Profile card",
+    "description": "An editable initials tile, name and short biography",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Profile card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Profile identity", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Initials", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "display": "grid", "placeItems": "center", "width": "48px", "height": "48px", "borderRadius": "50%",
+                  "backgroundColor": "#edf2fb", "color": "#2949d4", "fontWeight": 800
+                }
+              },
+              "children": "AM"
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Profile text", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "2px"
+                }
+              },
+              "children": [
+                {
+                  "tag": "h3", "props": {
+                    "data-studio-name": "Profile name", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "color": "#172033", "fontSize": "18px", "lineHeight": 1.2, "fontWeight": 750
+                    }
+                  },
+                  "children": "Alex Morgan"
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Role", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                    }
+                  },
+                  "children": "Product designer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Biography", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "Turns complex ideas into tools people can use."
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardmetric",
+    "category": "Cards",
+    "label": "Metric card",
+    "description": "One key number with a separate status badge",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Metric card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Metric header", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px", "justifyContent": "space-between"
+            }
+          },
+          "children": [
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Metric label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                }
+              },
+              "children": "Pages published"
+            },
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Trend badge", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+                  "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+                }
+              },
+              "children": "+12%"
+            }
+          ]
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Metric value", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "clamp(32px, 7vw, 52px)", "fontWeight": 800, "color": "#2949d4", "lineHeight": 1
+            }
+          },
+          "children": "128"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Metric period", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "Example data · Last 30 days"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardquote",
+    "category": "Cards",
+    "label": "Customer quote card",
+    "description": "Block quote and separate name and role",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Customer quote card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px", "borderInlineStart": "4px solid #2949d4"
+        }
+      },
+      "children": [
+        {
+          "tag": "blockquote", "props": {
+            "data-studio-name": "Customer quote", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "clamp(16px, 3.5vw, 23px)", "lineHeight": 1.35, "fontStyle": "italic", "color": "#172033"
+            }
+          },
+          "children": "“I finally have a place for all my ideas.”"
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Customer attribution", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "2px"
+            }
+          },
+          "children": [
+            {
+              "tag": "strong", "props": {
+                "data-studio-name": "Customer name", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#172033"
+                }
+              },
+              "children": "Morgan Lee"
+            },
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Customer role", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                }
+              },
+              "children": "Creative lead"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardevent",
+    "category": "Cards",
+    "label": "Event card",
+    "description": "Date badge, event details and editable details link",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Event card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Event information", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "14px"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Calendar badge", "style": {
+                  "boxSizing": "border-box", "minWidth": "66px", "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "1px", "textAlign": "center", "padding": "9px", "borderRadius": "9px", "backgroundColor": "#edf2fb"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span", "props": {
+                    "data-studio-name": "Month", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "11px", "fontWeight": 800, "color": "#46566e"
+                    }
+                  },
+                  "children": "APR"
+                },
+                {
+                  "tag": "strong", "props": {
+                    "data-studio-name": "Day", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "24px", "color": "#172033"
+                    }
+                  },
+                  "children": "24"
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Event title and location", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "4px"
+                }
+              },
+              "children": [
+                {
+                  "tag": "h3", "props": {
+                    "data-studio-name": "Event title", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "color": "#172033", "fontSize": "19px", "lineHeight": 1.2, "fontWeight": 750
+                    }
+                  },
+                  "children": "Design workshop"
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Event location", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                    }
+                  },
+                  "children": "Online · 45 minutes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "a", "props": {
+            "href": "#event", "data-studio-name": "Event details link", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+              "justifyContent": "center", "minHeight": 0, "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+              "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#2949d4", "backgroundColor": "transparent", "textDecoration": "underline", "textUnderlineOffset": "4px", "width": "fit-content"
+            }
+          },
+          "children": "See details"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardplan",
+    "category": "Cards",
+    "label": "Plan card",
+    "description": "A compact single plan with price and example action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Plan card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "span", "props": {
+            "data-studio-name": "Plan badge", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+              "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+            }
+          },
+          "children": "POPULAR"
+        },
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Plan name", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Studio"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Plan price", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontWeight": 800, "fontSize": "25px", "color": "#172033"
+            }
+          },
+          "children": "€12 / month"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Plan summary", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "For small teams that want to work in one place."
+        },
+        {
+          "tag": "button", "props": {
+            "type": "button", "data-studio-name": "Plan action", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+              "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+              "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none", "width": "fit-content"
+            }
+          },
+          "children": "Choose Studio"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardstatus",
+    "category": "Cards",
+    "label": "Status card",
+    "description": "Colored status badge, title and supporting timestamp",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "article", "props": {
+        "data-studio-name": "Status card", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "460px", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "12px"
+        }
+      },
+      "children": [
+        {
+          "tag": "span", "props": {
+            "data-studio-name": "Status badge", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "display": "inline-block", "width": "fit-content", "backgroundColor": "#fff0c4", "color": "#614800", "borderRadius": "999px",
+              "padding": "5px 10px", "fontSize": "12px", "fontWeight": 760
+            }
+          },
+          "children": "● In progress"
+        },
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Status title", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Review the draft"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Status updated", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "Updated today"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "cardcollection",
+    "category": "Cards",
+    "label": "Card collection",
+    "description": "A responsive grid with three separately editable cards",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Card collection", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 185px), 1fr))",
+          "gap": "14px", "width": "100%", "alignItems": "stretch"
+        }
+      },
+      "children": [
+        {
+          "tag": "article", "props": {
+            "data-studio-name": "Research card", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "none", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+              "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+              "flexDirection": "column", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Research badge", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+                  "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+                }
+              },
+              "children": "01"
+            },
+            {
+              "tag": "h3", "props": {
+                "data-studio-name": "Research heading", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#172033", "fontSize": "18px", "lineHeight": 1.2, "fontWeight": 750
+                }
+              },
+              "children": "Research"
+            },
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Research description", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                }
+              },
+              "children": "Make a plan."
+            }
+          ]
+        },
+        {
+          "tag": "article", "props": {
+            "data-studio-name": "Design card", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "none", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+              "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+              "flexDirection": "column", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Design badge", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+                  "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+                }
+              },
+              "children": "02"
+            },
+            {
+              "tag": "h3", "props": {
+                "data-studio-name": "Design heading", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#172033", "fontSize": "18px", "lineHeight": 1.2, "fontWeight": 750
+                }
+              },
+              "children": "Design"
+            },
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Design description", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                }
+              },
+              "children": "Build what matters."
+            }
+          ]
+        },
+        {
+          "tag": "article", "props": {
+            "data-studio-name": "Launch card", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "none", "width": "100%", "padding": "clamp(16px, 4vw, 24px)",
+              "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+              "flexDirection": "column", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Launch badge", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "display": "inline-block", "width": "fit-content", "backgroundColor": "#e4eafd", "color": "#203a90", "borderRadius": "999px",
+                  "padding": "5px 10px", "fontSize": "12px", "fontWeight": 750
+                }
+              },
+              "children": "03"
+            },
+            {
+              "tag": "h3", "props": {
+                "data-studio-name": "Launch heading", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "color": "#172033", "fontSize": "18px", "lineHeight": 1.2, "fontWeight": 750
+                }
+              },
+              "children": "Launch"
+            },
+            {
+              "tag": "p", "props": {
+                "data-studio-name": "Launch description", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+                }
+              },
+              "children": "Share your work."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
