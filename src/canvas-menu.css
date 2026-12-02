@@ -1,0 +1,16 @@
+/* src/canvas-menu.css */
+.canvas-menu-shield{position:fixed;inset:0;z-index:10000;background:transparent;cursor:default}
+.canvas-context-menu{position:fixed;z-index:1;width:232px;box-sizing:border-box;padding:5px;border:1px solid #41434e;border-radius:10px;background:#23252b;color:#e3e5ee;box-shadow:0 12px 36px #0009,0 2px 6px #0005;font:12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none;overflow-y:auto;overscroll-behavior:contain}
+.canvas-context-heading{display:flex;align-items:center;gap:8px;padding:8px 8px 9px;margin-bottom:3px;border-bottom:1px solid #383b45;color:#a8b0c1;font-size:11px;min-width:0}
+.canvas-context-heading span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+.canvas-context-heading svg{flex-shrink:0;color:#aabaff}
+.canvas-context-menu button[role=menuitem]{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:7px 8px;border-radius:5px;min-height:29px;font:inherit;cursor:default;outline:none}
+.canvas-context-menu button[role=menuitem] svg{width:15px;height:15px;flex-shrink:0;color:#abb4c8}
+.canvas-context-menu button[role=menuitem] span{flex:1;min-width:0;white-space:nowrap}
+.canvas-context-menu button[role=menuitem]:not(:disabled):hover,.canvas-context-menu button[role=menuitem]:focus-visible,.canvas-context-menu button[aria-expanded=true]{background:#39435d;color:#eef1ff}
+.canvas-context-menu button[role=menuitem]:disabled{opacity:.36}
+.canvas-context-menu button.canvas-context-danger{color:#f0a7ad}
+.canvas-context-menu button.canvas-context-danger svg{color:inherit}
+.canvas-context-menu button.canvas-context-danger:not(:disabled):hover,.canvas-context-menu button.canvas-context-danger:focus-visible{background:#513139;color:#ffc5ca}
+.canvas-context-separator{height:1px;background:#383b45;margin:4px 5px}
+.canvas-context-submenu{width:210px}
