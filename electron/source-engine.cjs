@@ -181,6 +181,11 @@ function staticClipboardValue(n){
  if(n.type==='ObjectExpression')return n.properties.every(p=>p.type==='ObjectProperty'&&!p.computed&&['Identifier','StringLiteral','NumericLiteral'].includes(p.key.type)&&staticClipboardValue(p.value));
  return false;
 }
+// A sole empty returned root may be reset, not removed syntactically.
+function resettableRoot(p){
+ const n=p.node,o=n.openingElement,parent=p.parentPath;
+ return ['div','main','section','article'].includes(o.name.name)&&!protectedLayer(n)&&!attribute(o,'data-studio-motion-id')&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute')&&n.children.every(c=>c.type==='JSXText'&&!c.value.trim())&&(parent.isReturnStatement()&&parent.node.argument===n||parent.isArrowFunctionExpression()&&parent.node.body===n);
+}
 function removableLayer(p){
  if(!p.parentPath.isJSXElement()||!p.parentPath.node.children.includes(p.node))return false;
  let safe=true;
@@ -214,8 +219,12 @@ function editClipboard(source,{revision,id,kind,value,placement}){
  traverse(ast,{JSXElement(p){
   const n=p.node;if(String(n.start)!==id)return;
   if(kind==='delete-layer'){
-   if(!removableLayer(p))throw Error('This layer is part of a protected or dynamic structure.');
-   patch=[n.start,n.end,''];
+   if(resettableRoot(p)){
+    patch=[n.start,n.end,'<div data-studio-item="'+crypto.randomUUID()+'" style={{ width: "100%", minHeight: "100vh", position: "relative" }}></div>'];
+   }else{
+    if(!removableLayer(p))throw Error('This layer is part of a protected or dynamic structure.');
+    patch=[n.start,n.end,''];
+   }
   }else if(kind==='duplicate-layer'){
    if(!removableLayer(p)||!clipboardTree(n,tags))throw Error('This layer cannot be duplicated safely.');
    patch=[n.end,n.end,'\n'+generatedJsx(clipboardClone(source.slice(n.start,n.end),tags),sourceIndent(source,n))];
@@ -280,7 +289,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({canRemove:removableLayer(p),canCopy:removableLayer(p)&&clipboardTree(n,copyTags),stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({canResetRoot:resettableRoot(p),canRemove:resettableRoot(p)||removableLayer(p),canCopy:removableLayer(p)&&clipboardTree(n,copyTags),stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
