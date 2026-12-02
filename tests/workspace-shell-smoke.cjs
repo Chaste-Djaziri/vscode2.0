@@ -49,7 +49,7 @@ async function until(fn,label,timeout=12000){
  // The native menu controls the existing bottom terminal without a rail button.
  const terminalMenu=Menu.getApplicationMenu().items.find(item=>item.label==='Terminal').submenu.items;
  const terminalCommand=label=>{const item=terminalMenu.find(item=>item.label===label);assert.ok(item,label);item.click(item,win,{});};
- await js('window.__terminalMenuEvents=[];window.studio.onTerminal(e=>window.__terminalMenuEvents.push(e))');
+ await js('window.__terminalMenuEvents=[];void window.studio.onTerminal(e=>window.__terminalMenuEvents.push(e))');
  terminalCommand('New Terminal');
  await until(()=>js('!document.querySelector(".bottom-panel").hidden&&document.querySelector(".panel-tabs .panel-active").textContent==="Terminal"&&document.querySelector(".terminal-toolbar span").textContent.includes("Running")'),'native menu starts terminal');
  await until(()=>js('window.__terminalMenuEvents.some(e=>e.kind==="data")'),'terminal shell emits output');
@@ -58,6 +58,7 @@ async function until(fn,label,timeout=12000){
  terminalCommand('Toggle Terminal');
  await until(()=>js('!document.querySelector(".bottom-panel").hidden&&document.querySelector(".terminal-toolbar span").textContent.includes("Running")'),'native menu restores running terminal');
  terminalCommand('Clear Terminal');
+ await delay(100);
  terminalCommand('Kill Terminal');
  await until(()=>js('document.querySelector(".terminal-toolbar span").textContent.includes("Stopped")&&window.__terminalMenuEvents.some(e=>e.kind==="exit")'),'native menu stops terminal');
  terminalCommand('Toggle Terminal');
