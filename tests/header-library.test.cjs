@@ -1,7 +1,7 @@
 // tests/header-library.test.cjs
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const presets=require('../src/header-library.json');
+const {headerLibrary:presets}=require('../electron/component-library.cjs');
 const {inspect,edit,isHeaderPreset}=require('../electron/source-engine.cjs');
 const {descriptors}=require('../electron/design-mapping.cjs');
 const base='const App=()=> <main className="page"><section className="existing"><h1>Keep this content</h1></section></main>';
