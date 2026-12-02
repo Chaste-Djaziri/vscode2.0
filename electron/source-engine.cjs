@@ -169,6 +169,66 @@ function protectedLayer(n){
  const o=n.openingElement;
  return ['style','script','source','path','defs'].includes(o.name.name)||['data-studio-paper','data-studio-paper-css','data-studio-background','data-studio-motion-css'].some(k=>!!attribute(o,k));
 }
+// Clipboard operations deliberately reject runtime expressions and unique DOM
+// identifiers rather than cloning stateful behavior or managed scroll metadata.
+function staticClipboardValue(n){
+ if(!n)return true;
+ if(['StringLiteral','NumericLiteral','BooleanLiteral','NullLiteral'].includes(n.type))return true;
+ if(n.type==='UnaryExpression'&&['+','-'].includes(n.operator))return n.argument.type==='NumericLiteral';
+ if(n.type==='ArrayExpression')return n.elements.every(e=>e&&staticClipboardValue(e));
+ if(n.type==='ObjectExpression')return n.properties.every(p=>p.type==='ObjectProperty'&&!p.computed&&['Identifier','StringLiteral','NumericLiteral'].includes(p.key.type)&&staticClipboardValue(p.value));
+ return false;
+}
+function removableLayer(p){
+ if(!p.parentPath.isJSXElement()||!p.parentPath.node.children.includes(p.node))return false;
+ let safe=true;
+ const check=n=>{if((n===p.node?protectedLayer(n):protectedLayer(n)&&!['path','defs','source'].includes(n.openingElement.name.name))||['data-studio-motion-id','data-studio-motion-settings','data-studio-motion','data-studio-section-name'].some(k=>attribute(n.openingElement,k)))safe=false;};
+ check(p.node);p.traverse({JSXElement(q){check(q.node);}});return safe;
+}
+function clipboardTags(ast){return new Set(ast.program.body.filter(n=>n.type==='ImportDeclaration'&&['next/image','next/link'].includes(n.source.value)).flatMap(n=>n.specifiers.filter(s=>s.type==='ImportDefaultSpecifier').map(s=>s.local.name)));}
+function clipboardTree(n,tags){
+ const o=n.openingElement;
+ if(o.name.type!=='JSXIdentifier'||(!/^[a-z][a-z0-9-]*$/.test(o.name.name)&&!tags.has(o.name.name))||['iframe','object','embed','script','style','link','meta','html','body'].includes(o.name.name)||['data-studio-paper','data-studio-background','data-studio-motion','data-studio-motion-id','data-studio-motion-settings','id','htmlFor'].some(k=>attribute(o,k)))return false;
+ return o.attributes.every(a=>a.type==='JSXAttribute'&&a.name.type==='JSXIdentifier'&&!/^on/i.test(a.name.name)&&!['ref','key','dangerouslySetInnerHTML'].includes(a.name.name)&&(!a.value||a.value.type==='StringLiteral'||a.value.type==='JSXExpressionContainer'&&staticClipboardValue(a.value.expression)))&&n.children.every(c=>c.type==='JSXText'||c.type==='JSXExpressionContainer'&&staticClipboardValue(c.expression)||c.type==='JSXElement'&&clipboardTree(c,tags));
+}
+function clipboardClone(raw,tags){
+ if(typeof raw!=='string'||raw.length>200000)throw Error('Invalid or oversized copied layer.');
+ const ast=parse(raw,{sourceType:'module',plugins:['jsx','typescript']}),expr=ast.program.body[0]?.expression;
+ if(ast.program.body.length!==1||expr?.type!=='JSXElement'||!clipboardTree(expr,tags))throw Error('Only static, self-contained visual layers can be pasted.');
+ const patches=[];
+ traverse(ast,{JSXElement(p){
+  const o=p.node.openingElement,marker=attribute(o,'data-studio-item'),drawn=attribute(o,'data-studio-drawn');
+  const uid=crypto.randomUUID();
+  if(drawn)patches.push([drawn.start,drawn.end,'data-studio-drawn="drawn-'+uid+'"']);
+  if(marker)patches.push([marker.start,marker.end,'data-studio-item="'+uid+'"']);
+  else {const pos=o.end-(o.selfClosing?2:1);patches.push([pos,pos,' data-studio-item="'+uid+'"']);}
+ }});
+ let next=raw;for(const [start,end,value] of patches.sort((a,b)=>b[0]-a[0]))next=next.slice(0,start)+value+next.slice(end);
+ return next;
+}
+function editClipboard(source,{revision,id,kind,value}){
+ if(hash(source)!==revision)throw Error('Source changed; reload before editing.');
+ const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});let patch;const tags=clipboardTags(ast);
+ traverse(ast,{JSXElement(p){
+  const n=p.node;if(String(n.start)!==id)return;
+  if(kind==='delete-layer'){
+   if(!removableLayer(p))throw Error('This layer is part of a protected or dynamic structure.');
+   patch=[n.start,n.end,''];
+  }else if(kind==='duplicate-layer'){
+   if(!removableLayer(p)||!clipboardTree(n,tags))throw Error('This layer cannot be duplicated safely.');
+   patch=[n.end,n.end,'\n'+sourceIndent(source,n)+clipboardClone(source.slice(n.start,n.end),tags)];
+  }else {
+   const clone=clipboardClone(value,tags);
+   if(canInsert(n)&&!['style','script'].includes(n.openingElement.name.name)){
+    const pad=sourceIndent(source,n),pos=n.closingElement.start;patch=[pos,pos,'\n'+pad+'  '+clone+'\n'+pad];
+   }else if(removableLayer(p))patch=[n.end,n.end,'\n'+sourceIndent(source,n)+clone];
+   else throw Error('Select an editable container or sibling to paste into.');
+  }
+  p.stop();
+ }});
+ if(!patch)throw Error('Layer not found.');
+ const next=source.slice(0,patch[0])+patch[2]+source.slice(patch[1]);inspect(next);return next;
+}
 function reorderGroup(p){
  if(!p.parentPath.isJSXElement()||protectedLayer(p.node))return null;
  const children=p.parentPath.node.children,index=children.indexOf(p.node);
@@ -204,7 +264,7 @@ function stackOrder(style,attributes,responsive){
 }
 function inspect(source){
  const ast=parse(source,{sourceType:'module',plugins:['jsx','typescript']});
- const nodes=[];
+ const nodes=[],copyTags=clipboardTags(ast);
  traverse(ast,{JSXElement(p){
    const n=p.node, o=n.openingElement;
    if(o.name.type!=='JSXIdentifier')return;
@@ -216,7 +276,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({canRemove:removableLayer(p),canCopy:removableLayer(p)&&clipboardTree(n,copyTags),stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -491,6 +551,7 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
  inspect(result);return result;
 }
 function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized,sectionLabel}){
+ if(['delete-layer','duplicate-layer','paste-layer'].includes(kind))return editClipboard(source,{revision,id,kind,value});
  if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized,sectionLabel});
  if((kind==='style'||kind==='responsive-style')&&key==='height'){
   const d=inspect(source),n=d.nodes.find(n=>n.id===id),name=String(n?.attributes?.['data-studio-paper']??'');
