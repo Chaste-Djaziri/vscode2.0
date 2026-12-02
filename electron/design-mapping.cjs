@@ -14,7 +14,7 @@ function descriptors(source){
   for(const a of o.attributes){
    if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;
    const name=a.name.name;
-   if(!['className','id','title','href','src','alt','name','type','aria-label','data-testid','data-studio-drawn','data-studio-paper'].includes(name))continue;
+   if(!['className','id','title','href','src','alt','name','type','aria-label','data-testid','data-studio-drawn','data-studio-paper','data-studio-item'].includes(name))continue;
    const value=a.value?.type==='StringLiteral'?a.value.value:a.value?.type==='JSXExpressionContainer'&&a.value.expression.type==='StringLiteral'?a.value.expression.value:null;
    if(value!==null&&value.trim())attrs[name==='className'?'class':name]=value;
   }
