@@ -1,0 +1,342 @@
+[
+  {
+    "id": "sectionfootermulti",
+    "category": "Footers",
+    "label": "Multi-column footer",
+    "description": "Brand, resource links and legal row",
+    "previewHeight": 470,
+    "tree": {
+      "tag": "footer", "props": {
+        "data-studio-name": "Multi-column footer", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#f4f6fa", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(30px, 5vw, 60px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Footer columns", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Brand", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "28px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Studio."
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Thoughtful tools for better work."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Product", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "15px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Product"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Features", "href": "#features", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Features"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Pricing", "href": "#pricing", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Pricing"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Updates", "href": "#updates", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Updates"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Company", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "15px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Company"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "About", "href": "#about", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "About"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Careers", "href": "#careers", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Careers"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Contact", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Contact"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Resources", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "10px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "15px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Resources"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Help center", "href": "#help-center", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Help center"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Documentation", "href": "#documentation", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Documentation"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Privacy", "href": "#privacy", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Privacy"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Legal and social", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                  "gap": "12px", "justifyContent": "space-between", "paddingTop": "20px", "borderTop": "1px solid #dfe5ec"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "© 2026 Studio. All rights reserved."
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Legal links", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                      "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Privacy", "href": "#privacy", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Privacy"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Terms", "href": "#terms", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Terms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionfooterminimal",
+    "category": "Footers",
+    "label": "Minimal footer",
+    "description": "Compact brand and legal links",
+    "previewHeight": 220,
+    "tree": {
+      "tag": "footer", "props": {
+        "data-studio-name": "Minimal footer", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "28px clamp(18px, 5vw, 64px)",
+          "borderTop": "1px solid #dfe5ec"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Footer content", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                  "gap": "12px", "justifyContent": "space-between"
+                }
+              },
+              "children": [
+                {
+                  "tag": "h3", "props": {
+                    "data-studio-name": "Title", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "22px",
+                      "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                    }
+                  },
+                  "children": "Studio."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "13px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "© 2026 Studio."
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Footer navigation", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexWrap": "wrap", "alignItems": "center",
+                      "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "About", "href": "#about", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "About"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Contact", "href": "#contact", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Contact"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "Privacy", "href": "#privacy", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "inherit", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 550
+                        }
+                      },
+                      "children": "Privacy"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
