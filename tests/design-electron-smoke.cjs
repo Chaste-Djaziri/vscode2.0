@@ -164,7 +164,40 @@ app.whenReady().then(async()=>{
   assert.equal(await wc.executeJavaScript('document.querySelector(".child").getBoundingClientRect().left'),240);
   await wc.executeJavaScript('document.querySelector(".flexframe").style.width="320px"');
   assert.equal(await wc.executeJavaScript('document.querySelector(".child").getBoundingClientRect().left'),100);
-  console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and interaction mode');
+  // Drawn shapes remain draggable when a breakpoint changes their containing
+  // block, and responsive moves preserve all the other device coordinates.
+  let drawing='const A=()=> <main className="responsive-frame"><div className="drawing-parent"><div data-studio-drawn="test-shape" style={{position:"absolute",left:"clamp(0px, 24%, 300px)",top:"clamp(0px, 20%, 200px)",width:"400px",height:"100px",margin:"0"}}/></div></main>';
+  const drawingHTML='<style>body{margin:0}.responsive-frame{position:relative;width:100%;height:520px}.drawing-parent{position:relative;margin-left:20px;width:calc(100% - 40px);height:500px}.drawing-parent>div{position:absolute;left:clamp(0px,24%,300px);top:clamp(0px,20%,200px);width:400px;height:100px;margin:0;background:#a9bbff}@media(max-width:1023px){.drawing-parent{position:static}}@media(max-width:767px){.drawing-parent>div{width:121px}}</style><main class="responsive-frame"><div class="drawing-parent"><div data-studio-drawn="test-shape"></div></div></main>';
+  const savedMoves={};
+  for(const [width,height,scope] of [[1440,900,'desktop'],[768,1024,'tablet'],[390,844,'mobile']]){
+   await wc.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(drawingHTML));
+   // The emitted responsive class names are also present on the real host.
+   const d=descriptors(drawing),shape=d.nodes.find(n=>n.attrs['data-studio-drawn']==='test-shape');
+   if(shape.attrs.class)await wc.executeJavaScript('document.querySelector("[data-studio-drawn]").className='+JSON.stringify(shape.attrs.class));
+   const c={enabled:true,version:8,dragMode:'free',selected:shape.id,...d};
+   const u=()=>wc.executeJavaScriptInIsolatedWorld(1001,[{code:script(c)}]);
+   await u();
+   const before=await wc.executeJavaScript('(()=>{const e=document.querySelector("[data-studio-drawn]"),r=e.getBoundingClientRect();return {width:innerWidth,x:r.left+r.width/2,y:r.top+r.height/2,left:r.left,top:r.top,offsetParent:e.offsetParent.className}})()');
+   assert.equal(before.width,width);assert.equal(before.offsetParent,scope==='desktop'?'drawing-parent':'responsive-frame');
+   await input('mousePressed',before.x,before.y,{button:'left',buttons:1,clickCount:1});
+   await input('mouseMoved',before.x+37,before.y+41,{button:'left',buttons:1,modifiers:1});
+   const preview=await wc.executeJavaScript('(()=>{const r=document.querySelector("[data-studio-drawn]").getBoundingClientRect();return {left:r.left,top:r.top}})()');
+   assert.ok(Math.abs(preview.left-before.left-37)<1&&Math.abs(preview.top-before.top-41)<1,scope+' follows pointer');
+   await input('mouseReleased',before.x+37,before.y+41,{button:'left',buttons:0,clickCount:1,modifiers:1});
+   const events=await u(),move=events.find(e=>e.kind==='move');assert.ok(move,scope+' emits move: '+JSON.stringify(events));
+   assert.equal(move.id,shape.id);assert.equal(move.parentId,shape.parentId);
+   drawing=edit(drawing,{...move,revision:d.revision,scope,tailwind:4});
+   const saved=inspect(drawing).nodes.find(n=>n.attributes['data-studio-drawn']==='test-shape');
+   savedMoves[scope]=[saved.responsive[scope].left,saved.responsive[scope].top];
+   for(const [device,coords] of Object.entries(savedMoves))assert.deepEqual([saved.responsive[device].left,saved.responsive[device].top],coords,device+' placement preserved');
+   assert.equal(saved.style.left,'clamp(0px, 24%, 300px)');
+   await wc.executeJavaScript('void Object.assign(document.querySelector("[data-studio-drawn]").style,'+JSON.stringify({left:saved.responsive[scope].left,top:saved.responsive[scope].top})+')');
+   const final=await wc.executeJavaScript('(()=>{const r=document.querySelector("[data-studio-drawn]").getBoundingClientRect();return {left:r.left,top:r.top}})()');
+   assert.ok(Math.abs(final.left-preview.left)<1&&Math.abs(final.top-preview.top)<1,scope+' saved coordinates match drag preview');
+  }
+  await wc.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and responsive drawn movement');
   wc.debugger.detach();win.destroy();app.exit(0);
  }catch(e){console.error(e);win.destroy();app.exit(1);}
 }).catch(e=>{console.error(e);app.exit(1);});
