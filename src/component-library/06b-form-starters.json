@@ -1,0 +1,467 @@
+[
+  {
+    "id": "formcontact",
+    "category": "Forms & inputs",
+    "label": "Contact form",
+    "description": "Name, email, topic and message with placeholder actions",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "form", "props": {
+        "aria-label": "Get in touch", "data-studio-name": "Contact form", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "width": "100%", "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "16px"
+        }
+      },
+      "children": [
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Form heading", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Get in touch"
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Contact details", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 165px), 1fr))",
+              "gap": "16px"
+            }
+          },
+          "children": [
+            {
+              "tag": "label", "props": {
+                "data-studio-name": "Name field", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "6px", "width": "100%", "color": "#172033"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span", "props": {
+                    "data-studio-name": "Name field label", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                    }
+                  },
+                  "children": "Full name"
+                },
+                {
+                  "tag": "input", "props": {
+                    "type": "text", "name": "name", "placeholder": "Alex Morgan", "required": false, "autoComplete": "name", "data-studio-name": "Name field input", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                      "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                      "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "label", "props": {
+                "data-studio-name": "Email field", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "6px", "width": "100%", "color": "#172033"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span", "props": {
+                    "data-studio-name": "Email field label", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                    }
+                  },
+                  "children": "Email address"
+                },
+                {
+                  "tag": "input", "props": {
+                    "type": "email", "name": "email", "placeholder": "you@example.com", "required": false, "autoComplete": "email", "data-studio-name": "Email field input", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                      "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                      "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "label", "props": {
+            "data-studio-name": "Topic field", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "6px", "width": "100%", "color": "#172033"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Topic field label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                }
+              },
+              "children": "Topic"
+            },
+            {
+              "tag": "select", "props": {
+                "name": "topic", "required": false, "defaultValue": "general", "data-studio-name": "Topic dropdown", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                  "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                }
+              },
+              "children": [
+                {
+                  "tag": "option", "props": {
+                    "value": "general", "data-studio-name": "General option", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%"
+                    }
+                  },
+                  "children": "General question"
+                },
+                {
+                  "tag": "option", "props": {
+                    "value": "feedback", "data-studio-name": "Feedback option", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%"
+                    }
+                  },
+                  "children": "Product feedback"
+                },
+                {
+                  "tag": "option", "props": {
+                    "value": "support", "data-studio-name": "Support option", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%"
+                    }
+                  },
+                  "children": "Support request"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "label", "props": {
+            "data-studio-name": "Message field", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "6px", "width": "100%", "color": "#172033"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Message field label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                }
+              },
+              "children": "Message"
+            },
+            {
+              "tag": "textarea", "props": {
+                "name": "message", "placeholder": "How can we help?", "required": false, "rows": 4, "data-studio-name": "Message textarea", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "minHeight": "128px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                  "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35, "resize": "vertical"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Form actions", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "button", "props": {
+                "type": "button", "data-studio-name": "Form action", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+                }
+              },
+              "children": "Send message"
+            },
+            {
+              "tag": "button", "props": {
+                "type": "reset", "data-studio-name": "Reset form", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#172033", "backgroundColor": "#edf2fb", "textDecoration": "none"
+                }
+              },
+              "children": "Clear"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "formnewsletter",
+    "category": "Forms & inputs",
+    "label": "Newsletter form",
+    "description": "Name and email starter with a placeholder sign-up action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "form", "props": {
+        "aria-label": "Stay in the loop", "data-studio-name": "Newsletter form", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "width": "100%", "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "16px"
+        }
+      },
+      "children": [
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Form heading", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Stay in the loop"
+        },
+        {
+          "tag": "p", "props": {
+            "data-studio-name": "Newsletter intro", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "fontSize": "14px", "lineHeight": 1.55, "color": "#46566e"
+            }
+          },
+          "children": "Occasional updates, straight to your inbox."
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Subscription fields", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 160px), 1fr))",
+              "gap": "16px"
+            }
+          },
+          "children": [
+            {
+              "tag": "label", "props": {
+                "data-studio-name": "Name field", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "6px", "width": "100%", "color": "#172033"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span", "props": {
+                    "data-studio-name": "Name field label", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                    }
+                  },
+                  "children": "Full name"
+                },
+                {
+                  "tag": "input", "props": {
+                    "type": "text", "name": "name", "placeholder": "Alex Morgan", "required": false, "autoComplete": "name", "data-studio-name": "Name field input", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                      "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                      "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "label", "props": {
+                "data-studio-name": "Email field", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+                  "gap": "6px", "width": "100%", "color": "#172033"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span", "props": {
+                    "data-studio-name": "Email field label", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                      "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                    }
+                  },
+                  "children": "Email address"
+                },
+                {
+                  "tag": "input", "props": {
+                    "type": "email", "name": "email", "placeholder": "you@example.com", "required": false, "autoComplete": "email", "data-studio-name": "Email field input", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                      "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                      "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Form actions", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "button", "props": {
+                "type": "button", "data-studio-name": "Form action", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+                }
+              },
+              "children": "Subscribe"
+            },
+            {
+              "tag": "button", "props": {
+                "type": "reset", "data-studio-name": "Reset form", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#172033", "backgroundColor": "#edf2fb", "textDecoration": "none"
+                }
+              },
+              "children": "Clear"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "formsignin",
+    "category": "Forms & inputs",
+    "label": "Sign-in form",
+    "description": "An email/password template, not an authentication integration",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "form", "props": {
+        "aria-label": "Welcome back", "data-studio-name": "Sign-in form", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "width": "100%", "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#ffffff", "color": "#172033", "display": "flex",
+          "flexDirection": "column", "gap": "16px"
+        }
+      },
+      "children": [
+        {
+          "tag": "h3", "props": {
+            "data-studio-name": "Form heading", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+              "color": "#172033", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 750
+            }
+          },
+          "children": "Welcome back"
+        },
+        {
+          "tag": "label", "props": {
+            "data-studio-name": "Email field", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "6px", "width": "100%", "color": "#172033"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Email field label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                }
+              },
+              "children": "Email address"
+            },
+            {
+              "tag": "input", "props": {
+                "type": "email", "name": "email", "placeholder": "you@example.com", "required": false, "autoComplete": "email", "data-studio-name": "Email field input", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                  "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "label", "props": {
+            "data-studio-name": "Password field", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexDirection": "column",
+              "gap": "6px", "width": "100%", "color": "#172033"
+            }
+          },
+          "children": [
+            {
+              "tag": "span", "props": {
+                "data-studio-name": "Password field label", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "margin": 0, "overflowWrap": "anywhere",
+                  "fontSize": "14px", "fontWeight": 700, "color": "#172033", "lineHeight": 1.3
+                }
+              },
+              "children": "Password"
+            },
+            {
+              "tag": "input", "props": {
+                "type": "password", "name": "password", "placeholder": "Enter password", "required": false, "autoComplete": "current-password", "minLength": 8, "data-studio-name": "Password field input", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "block", "width": "100%",
+                  "minHeight": "44px", "padding": "10px 12px", "border": "1px solid #8090af", "borderRadius": "8px", "backgroundColor": "#ffffff",
+                  "color": "#172033", "fontFamily": "inherit", "fontSize": "16px", "lineHeight": 1.35
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Form actions", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+              "alignItems": "center", "gap": "12px"
+            }
+          },
+          "children": [
+            {
+              "tag": "button", "props": {
+                "type": "button", "data-studio-name": "Form action", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+                }
+              },
+              "children": "Sign in"
+            },
+            {
+              "tag": "button", "props": {
+                "type": "reset", "data-studio-name": "Reset form", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+                  "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+                  "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+                  "color": "#172033", "backgroundColor": "#edf2fb", "textDecoration": "none"
+                }
+              },
+              "children": "Clear"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
