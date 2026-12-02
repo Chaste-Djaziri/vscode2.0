@@ -378,7 +378,7 @@ function generatedCss(css){
 }
 // The same trusted static tree powers both the visual preview and source insertion.
 function presetJsx(tree){
- const attrs=Object.entries(tree.props??{}).map(([key,value])=>key+'={'+JSON.stringify(value)+'}').join(' ');
+ const attrs=Object.entries(tree.props??{}).map(([key,value])=>key==='style'?'style={{'+Object.entries(value).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}':key+'={'+JSON.stringify(value)+'}').join(' ');
  const children=typeof tree.children==='string'?'{'+JSON.stringify(tree.children)+'}':(tree.children??[]).map(presetJsx).join('');
  return '<'+tree.tag+(attrs?' '+attrs:'')+'>'+children+'</'+tree.tag+'>';
 }
