@@ -1,0 +1,433 @@
+[
+  {
+    "id": "headerminimal",
+    "label": "Minimal",
+    "description": "Logo and simple navigation",
+    "previewHeight": 90,
+    "tree": {
+      "tag": "header", "props": {
+        "data-studio-name": "Minimal header", "style": {
+          "width": "100%", "maxWidth": "100%", "boxSizing": "border-box", "position": "relative", "backgroundColor": "#ffffff",
+          "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.4, "borderBottom": "1px solid #e2e8f0", "padding": "18px clamp(16px, 4vw, 52px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Header content", "style": {
+              "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "16px 28px",
+              "justifyContent": "space-between", "width": "100%", "maxWidth": "1240px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "a", "props": {
+                "href": "/", "style": {
+                  "color": "inherit", "fontSize": "23px", "fontWeight": 750, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "letterSpacing": "-0.8px"
+                }
+              },
+              "children": "Studio"
+            },
+            {
+              "tag": "nav", "props": {
+                "data-studio-name": "Navigation links", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(12px, 2.5vw, 28px)"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "/", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Home"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#features", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Features"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#about", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "About"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#contact", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Contact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "headerclassic",
+    "label": "Classic",
+    "description": "Logo, navigation and primary action",
+    "previewHeight": 90,
+    "tree": {
+      "tag": "header", "props": {
+        "data-studio-name": "Classic header", "style": {
+          "width": "100%", "maxWidth": "100%", "boxSizing": "border-box", "position": "relative", "backgroundColor": "#ffffff",
+          "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.4, "borderBottom": "1px solid #e2e8f0", "padding": "18px clamp(16px, 4vw, 52px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Header content", "style": {
+              "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "16px 28px",
+              "justifyContent": "space-between", "width": "100%", "maxWidth": "1240px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "a", "props": {
+                "href": "/", "style": {
+                  "color": "inherit", "fontSize": "23px", "fontWeight": 750, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "letterSpacing": "-0.8px"
+                }
+              },
+              "children": "Studio"
+            },
+            {
+              "tag": "nav", "props": {
+                "data-studio-name": "Navigation links", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(12px, 2.5vw, 28px)"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "/", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Home"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#features", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Features"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#about", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "About"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#contact", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Contact"
+                }
+              ]
+            },
+            {
+              "tag": "a", "props": {
+                "href": "#contact", "style": {
+                  "color": "#ffffff", "fontSize": "14px", "fontWeight": 650, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "backgroundColor": "#2949d4", "padding": "11px 18px", "borderRadius": "8px", "display": "inline-block"
+                }
+              },
+              "children": "Get started"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "headercentered",
+    "label": "Centered",
+    "description": "Centered brand above a navigation row",
+    "previewHeight": 144,
+    "tree": {
+      "tag": "header", "props": {
+        "data-studio-name": "Centered header", "style": {
+          "width": "100%", "maxWidth": "100%", "boxSizing": "border-box", "position": "relative", "backgroundColor": "#ffffff",
+          "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.4, "borderBottom": "1px solid #e2e8f0", "padding": "22px 20px"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Brand and links", "style": {
+              "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "14px",
+              "flexDirection": "column"
+            }
+          },
+          "children": [
+            {
+              "tag": "a", "props": {
+                "href": "/", "style": {
+                  "color": "#172033", "fontSize": "25px", "fontWeight": 750, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "letterSpacing": "2px"
+                }
+              },
+              "children": "MONOGRAPH"
+            },
+            {
+              "tag": "nav", "props": {
+                "data-studio-name": "Navigation links", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(12px, 2.5vw, 28px)",
+                  "justifyContent": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "/", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Home"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#work", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Work"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#journal", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Journal"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#contact", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Contact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "headersaas",
+    "label": "SaaS",
+    "description": "Product links, sign-in and signup",
+    "previewHeight": 90,
+    "tree": {
+      "tag": "header", "props": {
+        "data-studio-name": "SaaS header", "style": {
+          "width": "100%", "maxWidth": "100%", "boxSizing": "border-box", "position": "relative", "backgroundColor": "#ffffff",
+          "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.4, "borderBottom": "1px solid #e2e8f0", "padding": "18px clamp(16px, 4vw, 52px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Header content", "style": {
+              "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "16px 28px",
+              "justifyContent": "space-between", "width": "100%", "maxWidth": "1240px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Brand and navigation", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(20px, 4vw, 48px)"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "/", "style": {
+                      "color": "#2949d4", "fontSize": "23px", "fontWeight": 750, "textDecoration": "none", "whiteSpace": "nowrap",
+                      "letterSpacing": "-0.8px"
+                    }
+                  },
+                  "children": "Orbit"
+                },
+                {
+                  "tag": "nav", "props": {
+                    "data-studio-name": "Navigation links", "style": {
+                      "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(12px, 2.5vw, 28px)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "a", "props": {
+                        "href": "#product", "style": {
+                          "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                        }
+                      },
+                      "children": "Product"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "href": "#solutions", "style": {
+                          "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                        }
+                      },
+                      "children": "Solutions"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "href": "#pricing", "style": {
+                          "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                        }
+                      },
+                      "children": "Pricing"
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "href": "#resources", "style": {
+                          "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                        }
+                      },
+                      "children": "Resources"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Account actions", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "12px"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "/login", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Sign in"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "/signup", "style": {
+                      "color": "#ffffff", "fontSize": "14px", "fontWeight": 650, "textDecoration": "none", "whiteSpace": "nowrap",
+                      "backgroundColor": "#2949d4", "padding": "11px 18px", "borderRadius": "8px", "display": "inline-block"
+                    }
+                  },
+                  "children": "Start free"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "headerdark",
+    "label": "Dark contrast",
+    "description": "Dark navigation with a bright action",
+    "previewHeight": 92,
+    "tree": {
+      "tag": "header", "props": {
+        "data-studio-name": "Dark header", "style": {
+          "width": "100%", "maxWidth": "100%", "boxSizing": "border-box", "position": "relative", "backgroundColor": "#101827",
+          "color": "#ffffff", "fontFamily": "inherit", "lineHeight": 1.4, "borderBottom": "1px solid #263449", "padding": "18px clamp(16px, 4vw, 52px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Header content", "style": {
+              "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "16px 28px",
+              "justifyContent": "space-between", "width": "100%", "maxWidth": "1240px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "a", "props": {
+                "href": "/", "style": {
+                  "color": "#ffffff", "fontSize": "23px", "fontWeight": 750, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "letterSpacing": "-0.8px"
+                }
+              },
+              "children": "North"
+            },
+            {
+              "tag": "nav", "props": {
+                "data-studio-name": "Navigation links", "style": {
+                  "display": "flex", "alignItems": "center", "flexWrap": "wrap", "minWidth": "0", "gap": "clamp(12px, 2.5vw, 28px)",
+                  "color": "#cbd5e1"
+                }
+              },
+              "children": [
+                {
+                  "tag": "a", "props": {
+                    "href": "#work", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Work"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#services", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Services"
+                },
+                {
+                  "tag": "a", "props": {
+                    "href": "#about", "style": {
+                      "color": "inherit", "fontSize": "14px", "fontWeight": 500, "textDecoration": "none", "whiteSpace": "nowrap"
+                    }
+                  },
+                  "children": "Studio"
+                }
+              ]
+            },
+            {
+              "tag": "a", "props": {
+                "href": "#contact", "style": {
+                  "color": "#172033", "fontSize": "14px", "fontWeight": 650, "textDecoration": "none", "whiteSpace": "nowrap",
+                  "backgroundColor": "#d7fa82", "padding": "11px 18px", "borderRadius": "999px", "display": "inline-block"
+                }
+              },
+              "children": "Let's talk"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
