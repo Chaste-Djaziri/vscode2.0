@@ -6,7 +6,8 @@ const headerLibrary=require('../src/header-library.json');
 const headerPresets=new Map(headerLibrary.map(p=>[p.id,p.tree]));
 const sectionLibrary=require('../src/section-library.json');
 const sectionPresets=new Map(sectionLibrary.map(p=>[p.id,p.tree]));
-const libraryPresets=new Map([...headerPresets,...sectionPresets]);
+const designLibrary=require('../src/design-library.json');
+const libraryPresets=new Map([...headerPresets,...sectionPresets,...designLibrary.map(p=>[p.id,p.tree])]);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function renderedText(c){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return c.expression.value;
@@ -407,11 +408,14 @@ function generatedCss(css){
  return lines.join('\n');
 }
 // The same trusted static tree powers both the visual preview and source insertion.
+const voidPresetTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
 function presetJsx(tree){
  const escapeText=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\{/g,'&#123;').replace(/\}/g,'&#125;');
  const attrs=Object.entries(tree.props??{}).map(([key,value])=>key==='style'?'style={{'+Object.entries(value).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}':typeof value==='string'?key+'="'+escapeText(value).replace(/"/g,'&quot;')+'"':key+'={'+JSON.stringify(value)+'}').join(' ');
+ const start='<'+tree.tag+(attrs?' '+attrs:'');
+ if(voidPresetTags.has(tree.tag))return start+' />';
  const children=typeof tree.children==='string'?escapeText(tree.children):(tree.children??[]).map(presetJsx).join('');
- return '<'+tree.tag+(attrs?' '+attrs:'')+'>'+children+'</'+tree.tag+'>';
+ return start+'>'+children+'</'+tree.tag+'>';
 }
 function isHeaderPreset(value){return headerPresets.has(value);}
 function isLibraryPreset(value){return libraryPresets.has(value);}
@@ -734,7 +738,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      }
      if(!template)throw Error('Unknown component template.');
      // New children of a library preset need unique mapping too, even if they look identical.
-     const insidePreset=(q)=>q.isJSXElement()&&['header','section','footer'].includes(q.node.openingElement.name.name)&&!!attribute(q.node.openingElement,'data-studio-name')&&!!attribute(q.node.openingElement,'data-studio-item');
+     const insidePreset=(q)=>q.isJSXElement()&&!!attribute(q.node.openingElement,'data-studio-name')&&!!attribute(q.node.openingElement,'data-studio-item');
      if(!preset&&!drawBox&&Object.hasOwn(templates,value)&&(insidePreset(p)||p.findParent(insidePreset)))template=clipboardClone(template,new Set());
      if(styles&&['frame','section','rectangle','ellipse','polygon','star'].includes(value)){const w=String(styles.width),h=String(styles.height);if(!/^\d{1,4}px$/.test(w)||!/^\d{1,4}px$/.test(h)||parseInt(w)<1||parseInt(h)<1||parseInt(w)>8192||parseInt(h)>8192)throw Error('Invalid drawn dimensions.');template=template.replace(/(?:width|height|minHeight|maxWidth): "[^"]*",?\s*/g,'').replace('style={{','style={{width: '+JSON.stringify(w)+', height: '+JSON.stringify(h)+', maxWidth: "100%", ');}
      if(drawBox)template=placeDrawnTemplate(template,drawBox,'drawn-'+hash(source).slice(0,12)+'-'+id);
