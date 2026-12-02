@@ -1,6 +1,6 @@
 // tests/workspace-shell-smoke.cjs
 // Exercise the real packaged renderer and native preview with isolated user data.
-const {app,BrowserWindow,dialog,webContents}=require('electron');
+const {app,BrowserWindow,dialog,webContents,Menu}=require('electron');
 let chosenAppearanceFile='';
 const nativeDialog=dialog.showOpenDialog;dialog.showOpenDialog=(win,options)=>['Choose appearance image','Choose video background','Insert image or video'].includes(options?.title)?Promise.resolve({canceled:false,filePaths:[chosenAppearanceFile]}):nativeDialog.call(dialog,win,options);
 const assert=require('node:assert/strict');
@@ -31,9 +31,38 @@ async function until(fn,label,timeout=12000){
  const js=code=>wc.executeJavaScript(code).catch(e=>{throw Error(code+': '+e.message);});
  await until(()=>js('!!document.querySelector(".recent-item")'),'recent project');
  await js('document.querySelector(".recent-item").click()');
- await until(()=>js('!!document.querySelector(".layer-row")'),'layers');
+ await until(()=>js('!!document.querySelector(".file-explorer .explorer-row")'),'files sidebar');
  assert.equal(await js('document.querySelector(".studio-header .canvas-modes button").textContent'),'Canvas');
- assert.equal(await js('!!document.querySelector(".explorer-section .file-explorer")&&!!document.querySelector(".layers-panel")'),true);
+ assert.deepEqual(await js('Array.from(document.querySelectorAll(".rail button")).map(b=>b.title)'),['Files','Pages','Layers','Insert components']);
+ const sidebarView=async(title,selector)=>{
+  await js('document.querySelector('+JSON.stringify('.rail button[title="'+title+'"]')+').click()');
+  await until(()=>js('!!document.querySelector('+JSON.stringify(selector)+')'),'independent '+title+' panel');
+  const state=await js('(()=>{const el=document.querySelector('+JSON.stringify(selector)+'),sidebar=document.querySelector(".studio-sidebar");return {visible:Array.from(sidebar.querySelectorAll(".file-explorer,.pages-panel,.layers-panel")).map(n=>n.className.split(" ")[0]),panel:el.getBoundingClientRect().height,sidebar:sidebar.getBoundingClientRect().height,active:document.querySelector(".rail button[aria-pressed=true]").title}})()');
+  assert.deepEqual(state.visible,[selector.slice(1)]);
+  assert.ok(Math.abs(state.panel-state.sidebar)<2,title+' fills the sidebar: '+JSON.stringify(state));
+  assert.equal(state.active,title);
+ };
+ await sidebarView('Files','.file-explorer');
+ await sidebarView('Pages','.pages-panel');
+ await sidebarView('Layers','.layers-panel');
+ await until(()=>js('!!document.querySelector(".layer-row")'),'layers populated');
+ // The native menu controls the existing bottom terminal without a rail button.
+ const terminalMenu=Menu.getApplicationMenu().items.find(item=>item.label==='Terminal').submenu.items;
+ const terminalCommand=label=>{const item=terminalMenu.find(item=>item.label===label);assert.ok(item,label);item.click(item,win,{});};
+ await js('window.__terminalMenuEvents=[];window.studio.onTerminal(e=>window.__terminalMenuEvents.push(e))');
+ terminalCommand('New Terminal');
+ await until(()=>js('!document.querySelector(".bottom-panel").hidden&&document.querySelector(".panel-tabs .panel-active").textContent==="Terminal"&&document.querySelector(".terminal-toolbar span").textContent.includes("Running")'),'native menu starts terminal');
+ await until(()=>js('window.__terminalMenuEvents.some(e=>e.kind==="data")'),'terminal shell emits output');
+ terminalCommand('Toggle Terminal');
+ await until(()=>js('document.querySelector(".bottom-panel").hidden'),'native menu hides terminal');
+ terminalCommand('Toggle Terminal');
+ await until(()=>js('!document.querySelector(".bottom-panel").hidden&&document.querySelector(".terminal-toolbar span").textContent.includes("Running")'),'native menu restores running terminal');
+ terminalCommand('Clear Terminal');
+ terminalCommand('Kill Terminal');
+ await until(()=>js('document.querySelector(".terminal-toolbar span").textContent.includes("Stopped")&&window.__terminalMenuEvents.some(e=>e.kind==="exit")'),'native menu stops terminal');
+ terminalCommand('Toggle Terminal');
+ await until(()=>js('document.querySelector(".bottom-panel").hidden'),'terminal dismissed');
+ console.log('PASS: independent full-height sidebar panels and native terminal menu');
  assert.equal(await js('getComputedStyle(document.querySelector(".code")).display'),'none');
  await js('document.querySelector(".inspector-tabs button:nth-child(2)").click()');
  await until(()=>js('!!document.querySelector(".source-details")'),'Source tab');
