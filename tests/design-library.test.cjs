@@ -57,6 +57,10 @@ test('layout children can be restyled and extended without changing directional 
  assert.ok(!duplicateMarkers(source));
  source=apply(source,find(source,'Nested grid'),'style',{key:'gap',value:'24px'});
  assert.equal(find(source,'Nested grid').style.gap,'24px');
+ source=apply(source,find(source,'Nested grid'),'responsive-style',{scope:'mobile',tailwind:4,key:'rowGap',value:'8px'});
+ assert.equal(find(source,'Nested grid').responsive.mobile.rowGap,'8px');
+ source=apply(source,find(source,'Grid side slot'),'style',{key:'gridArea',value:'1 / 1'});
+ assert.equal(find(source,'Grid side slot').style.gridArea,'1 / 1');
  source=apply(source,find(source,'Layout footer'),'theme-style',{theme:'dark',tailwind:4,key:'backgroundColor',value:'#111827'});
  assert.equal(find(source,'Layout footer').themes.dark.backgroundColor,'#111827');
 });
