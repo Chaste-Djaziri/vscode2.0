@@ -2,12 +2,7 @@
 const {parse}=require('@babel/parser');
 const traverse=require('@babel/traverse').default;
 const crypto=require('node:crypto');
-const headerLibrary=require('../src/header-library.json');
-const headerPresets=new Map(headerLibrary.map(p=>[p.id,p.tree]));
-const sectionLibrary=require('../src/section-library.json');
-const sectionPresets=new Map(sectionLibrary.map(p=>[p.id,p.tree]));
-const designLibrary=require('../src/design-library.json');
-const libraryPresets=new Map([...headerPresets,...sectionPresets,...designLibrary.map(p=>[p.id,p.tree])]);
+const {isHeaderPreset,isLibraryPreset,getPresetTree,presetJsx}=require('./component-library.cjs');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function renderedText(c){
  if(c?.type==='JSXExpressionContainer'&&c.expression.type==='StringLiteral')return c.expression.value;
@@ -407,18 +402,6 @@ function generatedCss(css){
  }
  return lines.join('\n');
 }
-// The same trusted static tree powers both the visual preview and source insertion.
-const voidPresetTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
-function presetJsx(tree){
- const escapeText=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\{/g,'&#123;').replace(/\}/g,'&#125;');
- const attrs=Object.entries(tree.props??{}).map(([key,value])=>key==='style'?'style={{'+Object.entries(value).map(([k,v])=>k+': '+JSON.stringify(v)).join(', ')+'}}':typeof value==='string'?key+'="'+escapeText(value).replace(/"/g,'&quot;')+'"':key+'={'+JSON.stringify(value)+'}').join(' ');
- const start='<'+tree.tag+(attrs?' '+attrs:'');
- if(voidPresetTags.has(tree.tag))return start+' />';
- const children=typeof tree.children==='string'?escapeText(tree.children):(tree.children??[]).map(presetJsx).join('');
- return start+'>'+children+'</'+tree.tag+'>';
-}
-function isHeaderPreset(value){return headerPresets.has(value);}
-function isLibraryPreset(value){return libraryPresets.has(value);}
 const templates={
  'frame':'<div style={{width: "100%", minHeight: "120px", display: "flex", flexDirection: "column", gap: "12px"}}></div>',
  'rectangle':'<div style={{width: "160px", height: "100px", backgroundColor: "#a9bbff", maxWidth: "100%"}}></div>',
@@ -727,7 +710,7 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
    } else if(kind==='insert'){
      if(!canInsert(n))throw Error('Select a static container without mixed or dynamic content.');
      const preset=isLibraryPreset(value);
-     let template=preset?clipboardClone(presetJsx(libraryPresets.get(value)),new Set()):['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
+     let template=preset?clipboardClone(presetJsx(getPresetTree(value)),new Set()):['pen','pencil'].includes(value)?vectorTemplate(points):Object.hasOwn(templates,value)?templates[value]:null;
      if(!template&&typeof value==='string'&&/^component:\d+$/.test(value)){
       const from=value.slice(10);let candidate;
       traverse(ast,{JSXElement(q){if(String(q.node.start)===from){candidate=q;q.stop();}}});
