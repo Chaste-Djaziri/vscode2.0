@@ -274,7 +274,7 @@ useEffect(()=>{if(!project||mode!=='pages')return;let live=true;setPageLoading(t
  function addWebsiteSection(name:string,direction:PageSection['direction']){return editPagePaper('append',paperDeviceHeight,direction,paperPath.at(-1)?.name,true,name);}
  function acceptInsertion(result:DocumentData,parent:Node|undefined,value:string){
   const existing=new Set(doc?.nodes.map(n=>n.attributes?.['data-studio-item']).filter(Boolean));
-  const inserted=value.startsWith('header')?result.nodes.find(n=>n.tag==='header'&&n.attributes?.['data-studio-item']&&!existing.has(n.attributes['data-studio-item'])):undefined;
+  const inserted=/^(header|section)[a-z]+$/.test(value)?result.nodes.find(n=>['header','section','footer'].includes(n.tag)&&n.attributes?.['data-studio-name']&&n.attributes?.['data-studio-item']&&!existing.has(n.attributes['data-studio-item'])):undefined;
   acceptEdit(result,inserted??parent);if(inserted){setComputed({});setSelected(inserted.id);}
  }
  function insertComponent(value:string){if(!doc||!node?.canInsert||dirty||busy)return;void run(async()=>{acceptInsertion(await window.studio.edit(file,{revision:doc.revision,id:node.id,kind:'insert',value}),node,value);setDesignMessage('Component inserted into '+designerName(node)+'.');});}
