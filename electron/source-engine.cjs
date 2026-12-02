@@ -155,6 +155,24 @@ function responsiveValues(className){
  }
  return result;
 }
+const themePrefix={light:'[@media(prefers-color-scheme:light)]:[&&]:',dark:'[@media(prefers-color-scheme:dark)]:[&&]:'};
+function themeValues(className){
+ const result={light:{},dark:{}};
+ for(const token of String(className??'').split(/\s+/))for(const [theme,prefix] of Object.entries(themePrefix)){
+  if(!token.startsWith(prefix))continue;
+  const match=token.slice(prefix.length).match(/^!?\[([a-z-]+):(.+)\]!?$/);
+  const key=match&&responsiveKeys.find(k=>cssName(k)===match[1]);
+  if(key)result[theme][key]=match[2].replace(/\\_/g,'\u0001').replace(/_/g,' ').replace(/\u0001/g,'_');
+ }
+ return result;
+}
+function themeClass(className,key,value,theme,major){
+ const prefix=Object.hasOwn(themePrefix,theme)?themePrefix[theme]:null;
+ if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>2000||/[;{}\[\]<>\r\n\\]/.test(value))throw Error('Unsupported theme style. Theme overrides require Tailwind.');
+ const property=cssName(key),tokens=String(className??'').split(/\s+/).filter(Boolean).filter(t=>!t.startsWith(prefix+'['+property+':')&&!t.startsWith(prefix+'!['+property+':'));
+ if(value.trim())tokens.push(prefix+(major===3?'!':'')+'['+property+':'+value.trim().replace(/_/g,'\\_').replace(/ +/g,'_')+']'+(major===4?'!':''));
+ return tokens.join(' ');
+}
 function responsiveClass(className,key,value,scope,major){
  const prefix=Object.hasOwn(breakpointPrefix,scope)?breakpointPrefix[scope]:null;if(!prefix||![3,4].includes(major)||!responsiveKeys.includes(key)||typeof value!=='string'||value.length>2000||/[;{}\[\]<>\r\n\\]/.test(value)||!value.trim())throw Error('Unsupported responsive style value.');
  const property=cssName(key),encoded=value.trim().replace(/_/g,'\\_').replace(/ +/g,'_');
@@ -289,7 +307,7 @@ function inspect(source){
      for(const a of style.value.expression.properties)if(a.type==='ObjectProperty'&&!a.computed&&a.key.type==='Identifier'&&['StringLiteral','NumericLiteral'].includes(a.value.type))staticStyle[a.key.name]=a.value.value;
    }
    const attributes={},dynamicAttributes=[];for(const a of o.attributes){if(a.type!=='JSXAttribute'||a.name.type!=='JSXIdentifier')continue;const v=a.value?.type==='JSXExpressionContainer'?a.value.expression:a.value;if(!a.value)attributes[a.name.name]=true;else if(['StringLiteral','NumericLiteral','BooleanLiteral'].includes(v?.type))attributes[a.name.name]=v.value;else dynamicAttributes.push(a.name.name);}
-   nodes.push({canResetRoot:resettableRoot(p),canRemove:resettableRoot(p)||removableLayer(p),canCopy:removableLayer(p)&&clipboardTree(n,copyTags),stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
+   nodes.push({canResetRoot:resettableRoot(p),canRemove:resettableRoot(p)||removableLayer(p),canCopy:removableLayer(p)&&clipboardTree(n,copyTags),stackable:stackable(p),stackOrder:stackOrder(staticStyle,attributes,responsiveValues(attributes.className)),reorderGroup:reorderGroup(p),canInsert:canInsert(n),motion:motionInfo(n),canMotion:canMotion(p),backgroundVideo:videoBackground(n),canBackgroundVideo:canInsert(n)&&!o.attributes.some(a=>a.type==='JSXSpreadAttribute'),image:imageInfo(p),responsive:responsiveValues(attributes.className),themes:themeValues(attributes.className),reference:componentReference(p),reusable:reusableComponent(p),attributes,dynamicAttributes,id:String(n.start),parentId:parent?String(parent.node.start):null,tag:o.name.name,line:n.loc.start.line,text:text?.value??null,richText:rich?rich.text:null,style:staticStyle,destination:destination(p),newTab:linkTarget(p),start:n.start,end:n.end});
  }});
  return {revision:hash(source),nodes};
 }
@@ -571,7 +589,11 @@ function pagePaper(source,{revision,id,value,height,direction='down',from,viewpo
  }
  inspect(result);return result;
 }
-function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized,sectionLabel}){
+function edit(source,{revision,id,kind,value,key,targetId,placement,width,height,segment,styles,scope,tailwind,parentId,x,y,runs,alignment,points,motion,drawBox,direction,from,viewportSized,sectionLabel,theme}){
+ if(kind==='theme-style-group'){
+  if(hash(source)!==revision||!styles||typeof styles!=='object'||Array.isArray(styles)||!Object.keys(styles).length||Object.keys(styles).length>32)throw Error('Invalid theme style edit.');
+  let next=source;for(const [key,value] of Object.entries(styles))next=edit(next,{revision:hash(next),id,kind:'theme-style',key,value,theme,tailwind});return next;
+ }
  if(['delete-layer','duplicate-layer','paste-layer'].includes(kind))return editClipboard(source,{revision,id,kind,value,placement});
  if(kind==='page-paper')return pagePaper(source,{revision,id,value,height,direction,from,viewportSized,sectionLabel});
  if((kind==='style'||kind==='responsive-style')&&key==='height'){
@@ -727,12 +749,12 @@ function edit(source,{revision,id,kind,value,key,targetId,placement,width,height
      if(!part)throw Error('Mixed text segment is not editable.');
      const child=n.children[segment],leading=part.value.match(/^\s*/)[0],trailing=part.value.match(/\s*$/)[0];
      patch=[child.start,child.end,'{'+JSON.stringify(leading+value.trim()+trailing)+'}'];
-   } else if(kind==='responsive-style'){
+   } else if(kind==='responsive-style'||kind==='theme-style'){
      const o=n.openingElement;
      if((!isNextImage(p)&&!/^[a-z]/.test(o.name.name))||o.attributes.some(a=>a.type==='JSXSpreadAttribute'))throw Error('Responsive edits require a host JSX element without spread props.');
      const a=attribute(o,'className'),literal=stringValue(a);
      if(a&&!literal)throw Error('Responsive edits require a literal className.');
-     const classes=responsiveClass(literal?.value??'',key,value,scope,tailwind),replacement='className={'+JSON.stringify(classes)+'}';
+     const classes=kind==='theme-style'?themeClass(literal?.value??'',key,value,theme,tailwind):responsiveClass(literal?.value??'',key,value,scope,tailwind),replacement='className={'+JSON.stringify(classes)+'}';
      if(a)patch=[a.start,a.end,replacement];else{const pos=o.end-(o.selfClosing?2:1);patch=[pos,pos,' '+replacement];}
    } else if(kind==='section-name'){
      const o=n.openingElement,marker=stringValue(attribute(o,'data-studio-paper'))?.value;
