@@ -397,7 +397,7 @@ function installDesign(matchElements,snapPosition,cropPosition){
   const source=hit(e.clientX,e.clientY,e.altKey);
   if(!source){emit({kind:'unmapped'});paint();return;}
   config.selected=source.id;hover=null;paint();
-  emit({kind:'context-menu',id:source.id,computed:computed(source.el)});
+  emit({kind:'context-menu',id:source.id,x:Math.max(0,Math.min(1,e.clientX/Math.max(1,innerWidth))),y:Math.max(0,Math.min(1,e.clientY/Math.max(1,innerHeight))),computed:computed(source.el)});
  },true);
  window.addEventListener('pointerdown',e=>{
   if(!config?.enabled||!e.isTrusted||e.button!==0)return;
