@@ -1,0 +1,659 @@
+[
+  {
+    "id": "sectionaboutsplit",
+    "category": "Content & about",
+    "label": "About split",
+    "description": "Story and abstract editorial visual",
+    "previewHeight": 510,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "About split", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#fbf8f2", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "About layout", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", "gap": "40px",
+                  "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Editorial artwork", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "aspectRatio": "4 / 3", "width": "100%", "backgroundColor": "#e8e2d5",
+                      "borderRadius": "16px", "padding": "clamp(16px, 4vw, 38px)", "display": "flex", "alignItems": "center", "justifyContent": "center",
+                      "overflow": "hidden"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Editable artwork", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "height": "100%", "display": "grid",
+                          "placeItems": "center", "borderRadius": "12px", "backgroundImage": "radial-gradient(circle at 30% 25%, #c48b63, transparent 65%)", "backgroundColor": "#c48b63"
+                        }
+                      },
+                      "children": [
+                        {
+                          "tag": "div", "props": {
+                            "data-studio-name": "Artwork shape", "style": {
+                              "boxSizing": "border-box", "minWidth": 0, "width": "55%", "aspectRatio": "1 / 1", "borderRadius": "24% 76% 65% 35%",
+                              "backgroundColor": "#e8e2d5", "boxShadow": "0 16px 36px #00000018", "transform": "rotate(-12deg)"
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Our story", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "20px",
+                      "justifyContent": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Eyebrow", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                          "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                        }
+                      },
+                      "children": "Our story"
+                    },
+                    {
+                      "tag": "h2", "props": {
+                        "data-studio-name": "Heading", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                          "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                        }
+                      },
+                      "children": "Thoughtful by nature."
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "We believe the best experiences are made with care, curiosity and attention to the details. Our work is built around people and the things that matter to them."
+                    },
+                    {
+                      "tag": "a", "props": {
+                        "data-studio-name": "More about us →", "href": "#about", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "color": "#183f35", "textDecoration": "none", "fontSize": "14px",
+                          "fontWeight": 700
+                        }
+                      },
+                      "children": "More about us →"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionstats",
+    "category": "Content & about",
+    "label": "Statistics strip",
+    "description": "Responsive four-column metrics",
+    "previewHeight": 320,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Statistics strip", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#f4f6fa", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(30px, 5vw, 60px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Statistics heading", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "alignItems": "center", "textAlign": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "Progress you can see."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Small improvements add up to meaningful results."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Metrics", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 130px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Active members", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "alignItems": "center", "textAlign": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "strong", "props": {
+                        "data-studio-name": "Metric value", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(32px, 5vw, 54px)",
+                          "lineHeight": 1.1, "color": "#2949d4", "fontWeight": 750
+                        }
+                      },
+                      "children": "12k+"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Active members"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Satisfaction", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "alignItems": "center", "textAlign": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "strong", "props": {
+                        "data-studio-name": "Metric value", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(32px, 5vw, 54px)",
+                          "lineHeight": 1.1, "color": "#2949d4", "fontWeight": 750
+                        }
+                      },
+                      "children": "98%"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Satisfaction"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Countries", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "alignItems": "center", "textAlign": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "strong", "props": {
+                        "data-studio-name": "Metric value", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(32px, 5vw, 54px)",
+                          "lineHeight": 1.1, "color": "#2949d4", "fontWeight": 750
+                        }
+                      },
+                      "children": "35"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Countries"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Support", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "alignItems": "center", "textAlign": "center"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "strong", "props": {
+                        "data-studio-name": "Metric value", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(32px, 5vw, 54px)",
+                          "lineHeight": 1.1, "color": "#2949d4", "fontWeight": 750
+                        }
+                      },
+                      "children": "24/7"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "14px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Support"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionsteps",
+    "category": "Content & about",
+    "label": "How it works",
+    "description": "Three numbered steps and introductory copy",
+    "previewHeight": 460,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Process steps", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px", "margin": "0 auto", "textAlign": "center", "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "How it works"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "From idea to impact."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Three simple steps to get started."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Process steps", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 210px), 1fr))", "gap": "20px",
+                  "alignItems": "stretch"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Create your workspace", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Step number", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                          "fontWeight": 750, "color": "#2949d4", "lineHeight": 1.15
+                        }
+                      },
+                      "children": "01"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Divider", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "height": "2px", "backgroundColor": "#dfe5ec"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Create your workspace"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Set up a place for your ideas."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Make a plan", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Step number", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                          "fontWeight": 750, "color": "#2949d4", "lineHeight": 1.15
+                        }
+                      },
+                      "children": "02"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Divider", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "height": "2px", "backgroundColor": "#dfe5ec"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Make a plan"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Organize what you want to achieve."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Make it happen", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "12px"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "span", "props": {
+                        "data-studio-name": "Step number", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "40px",
+                          "fontWeight": 750, "color": "#2949d4", "lineHeight": 1.15
+                        }
+                      },
+                      "children": "03"
+                    },
+                    {
+                      "tag": "div", "props": {
+                        "data-studio-name": "Divider", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "height": "2px", "backgroundColor": "#dfe5ec"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "21px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Make it happen"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Start building and track your progress."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "sectionfaq",
+    "category": "Content & about",
+    "label": "FAQ list",
+    "description": "Static question-and-answer layout",
+    "previewHeight": 620,
+    "tree": {
+      "tag": "section", "props": {
+        "data-studio-name": "Frequently asked questions", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "width": "100%", "maxWidth": "100%", "position": "relative",
+          "backgroundColor": "#ffffff", "color": "#172033", "fontFamily": "inherit", "lineHeight": 1.5, "padding": "clamp(36px, 7vw, 88px) clamp(18px, 5vw, 64px)"
+        }
+      },
+      "children": [
+        {
+          "tag": "div", "props": {
+            "data-studio-name": "Section content", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "32px",
+              "width": "100%", "maxWidth": "1200px", "margin": "0 auto"
+            }
+          },
+          "children": [
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Section introduction", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "16px",
+                  "maxWidth": "680px", "margin": "0 auto", "textAlign": "center", "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Eyebrow", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "12px",
+                      "fontWeight": 750, "letterSpacing": "1.6px", "textTransform": "uppercase", "color": "inherit"
+                    }
+                  },
+                  "children": "FAQ"
+                },
+                {
+                  "tag": "h2", "props": {
+                    "data-studio-name": "Heading", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "clamp(28px, 3.8vw, 44px)",
+                      "fontWeight": 720, "lineHeight": 1.12, "letterSpacing": "-0.045em"
+                    }
+                  },
+                  "children": "A few useful answers."
+                },
+                {
+                  "tag": "p", "props": {
+                    "data-studio-name": "Description", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                      "lineHeight": 1.65, "color": "#586579"
+                    }
+                  },
+                  "children": "Everything you need to know before getting started."
+                }
+              ]
+            },
+            {
+              "tag": "div", "props": {
+                "data-studio-name": "Questions", "style": {
+                  "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": 0,
+                  "maxWidth": "760px", "width": "100%", "margin": "0 auto"
+                }
+              },
+              "children": [
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Question", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "padding": "20px 0", "borderBottom": "1px solid #dfe5ec"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "18px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "How do I get started?"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Choose a plan and create your workspace. You can customize it at any time."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Question", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "padding": "20px 0", "borderBottom": "1px solid #dfe5ec"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "18px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Can I change my plan later?"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "Yes. You can change your plan whenever your needs change."
+                    }
+                  ]
+                },
+                {
+                  "tag": "div", "props": {
+                    "data-studio-name": "Question", "style": {
+                      "boxSizing": "border-box", "minWidth": 0, "display": "flex", "flexDirection": "column", "gap": "8px",
+                      "padding": "20px 0", "borderBottom": "1px solid #dfe5ec"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "h3", "props": {
+                        "data-studio-name": "Title", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "18px",
+                          "fontWeight": 700, "lineHeight": 1.25, "letterSpacing": "-0.025em"
+                        }
+                      },
+                      "children": "Is support included?"
+                    },
+                    {
+                      "tag": "p", "props": {
+                        "data-studio-name": "Description", "style": {
+                          "boxSizing": "border-box", "minWidth": 0, "margin": 0, "overflowWrap": "anywhere", "fontSize": "16px",
+                          "lineHeight": 1.65, "color": "#586579"
+                        }
+                      },
+                      "children": "All plans include access to help and documentation."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
