@@ -182,6 +182,24 @@ async function until(fn,label,timeout=12000){
  await until(()=>js('Array.from(document.querySelectorAll(".structure-node-title")).some(b=>b.dataset.tag==="Card")'),'return to importer');
  await js('Array.from(document.querySelectorAll(".structure-node-title")).find(b=>b.dataset.tag==="main").click()');
  await js('document.querySelector(".rail button[title=\\\"Insert components\\\"]").click()');
+ // A real catalog category, preview, and preset round-trip in the built desktop renderer.
+ const changeCategory=category=>js('(()=>{const select=document.getElementById("component-category");Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(select,'+JSON.stringify(category)+');select.dispatchEvent(new Event("change",{bubbles:true}));})()');
+ await until(()=>js('!!document.querySelector("#component-category")'),'component catalog ready');
+ const catalogOptions=await js('Array.from(document.querySelectorAll("#component-category option")).map(option=>option.value)');
+ for(const category of ['Containers & layout tools','Buttons & links','Typography','Forms & inputs','Cards','Images & media'])assert.ok(catalogOptions.includes(category),category);
+ await changeCategory('Containers & layout tools');
+ await until(()=>js('!!document.querySelector(\'[data-template="layoutnested"] svg\')&&!document.querySelector(\'[data-template="mediavideo"]\')'),'filtered layout catalog with preview');
+ const beforeCatalogInsert=await fs.readFile(sourceFile,'utf8');
+ await js('document.querySelector(\'[data-template="layoutnested"]\').click()');
+ await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('data-studio-name="Nested layout"'),'catalog preset reaches project source');
+ await until(()=>js('!document.querySelector(".header-history button:first-child").disabled'),'catalog insert can be undone');
+ await js('document.querySelector(".header-history button:first-child").click()');
+ await until(async()=> (await fs.readFile(sourceFile,'utf8'))===beforeCatalogInsert,'undo restores source after catalog insert');
+ await until(()=>js('!!document.querySelector(".structure-node-title[data-tag=main]")'),'root available after undo');
+ await js('document.querySelector(".structure-node-title[data-tag=main]").click()');
+ await changeCategory('All elements');
+ await until(()=>js('!!document.querySelector(\'[data-template="heading"]\')'),'all elements restored');
+ console.log('PASS: categorized presets render their thumbnail and insert into the open project');
  await until(()=>js('!!document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]")'),'insert palette');
  await js('document.querySelector(".insert-grid button[title=\\\"Insert Heading into selected container\\\"]").click()');
  await until(async()=> (await fs.readFile(sourceFile,'utf8')).includes('<h2>New heading</h2>'),'source-backed insert');
