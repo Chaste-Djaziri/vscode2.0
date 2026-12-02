@@ -36,15 +36,15 @@ const groups=[
 function previewNode(tree:PreviewTree,key=0):ReactNode{
  const props=tree.props,style=props?.style;
  const children=typeof tree.children==='string'?tree.children:tree.children.map((n,i)=>previewNode(n,i));
- if(tree.tag==='img'&&props?.src)return <img key={key} style={style} src={props.src} alt=""/>;
- if(tree.tag==='video'&&props?.poster)return <img key={key} style={style} src={props.poster} alt=""/>;
+ if(tree.tag==='img'&&props?.src)return <img key={key} style={style} src={props.src} alt="" draggable={false}/>;
+ if(tree.tag==='video'&&props?.poster)return <img key={key} style={style} src={props.poster} alt="" draggable={false}/>;
  if(tree.tag==='input'){
   if(props?.type==='checkbox'||props?.type==='radio')return <span key={key} style={style}>{props.defaultChecked?'✓':''}</span>;
   return <div key={key} style={style}>{props?.placeholder??''}</div>;
  }
  if(tree.tag==='textarea')return <div key={key} style={style}>{props?.placeholder??children}</div>;
  if(tree.tag==='select')return <div key={key} style={style}>{Array.isArray(children)?children[0]:children} ▾</div>;
- const inline=['a','span','strong','em','mark','small','code','kbd','label','button'].includes(tree.tag);
+ const inline=['a','span','strong','em','mark','small','code','kbd','button'].includes(tree.tag);
  return createElement(inline?'span':'div',{key,style},children);
 }
 function PresetPreview({item}:{item:Item}){
