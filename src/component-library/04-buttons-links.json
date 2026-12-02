@@ -1,0 +1,267 @@
+[
+  {
+    "id": "actionprimary",
+    "category": "Buttons & links",
+    "label": "Primary action",
+    "description": "Filled button for the main action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "data-studio-name": "Primary action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+        }
+      },
+      "children": "Get started"
+    }
+  },
+
+  {
+    "id": "actionsecondary",
+    "category": "Buttons & links",
+    "label": "Outline action",
+    "description": "A bordered secondary action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "data-studio-name": "Outline action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#2949d4", "backgroundColor": "transparent", "textDecoration": "none", "borderColor": "#9cadde"
+        }
+      },
+      "children": "Learn more"
+    }
+  },
+
+  {
+    "id": "actionsoft",
+    "category": "Buttons & links",
+    "label": "Soft action",
+    "description": "A tinted action for a quieter hierarchy",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "data-studio-name": "Soft action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#263c94", "backgroundColor": "#edf2fb", "textDecoration": "none"
+        }
+      },
+      "children": "See options"
+    }
+  },
+
+  {
+    "id": "actionghost",
+    "category": "Buttons & links",
+    "label": "Ghost action",
+    "description": "Low-emphasis text with generous click area",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "data-studio-name": "Ghost action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#263c94", "backgroundColor": "transparent", "textDecoration": "none"
+        }
+      },
+      "children": "Skip for now"
+    }
+  },
+
+  {
+    "id": "actiondanger",
+    "category": "Buttons & links",
+    "label": "Destructive action",
+    "description": "A non-wired red button for destructive actions",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "data-studio-name": "Destructive action", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#ffffff", "backgroundColor": "#a62236", "textDecoration": "none"
+        }
+      },
+      "children": "Remove item"
+    }
+  },
+
+  {
+    "id": "actionicon",
+    "category": "Buttons & links",
+    "label": "Icon button",
+    "description": "A compact action with an accessible label",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "button", "props": {
+        "type": "button", "aria-label": "Add item", "data-studio-name": "Icon button", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+          "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none", "width": "44px", "height": "44px"
+        }
+      },
+      "children": [
+        {
+          "tag": "span", "props": {
+            "aria-hidden": true, "data-studio-name": "Add glyph", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "fontSize": "17px", "lineHeight": 1
+            }
+          },
+          "children": "+"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "actionlink",
+    "category": "Buttons & links",
+    "label": "Inline link",
+    "description": "An underlined link with an editable destination",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "a", "props": {
+        "href": "#guide", "data-studio-name": "Inline link", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline", "alignItems": "center",
+          "justifyContent": "center", "minHeight": 0, "gap": "8px", "border": 0, "borderRadius": 0,
+          "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#263c94", "backgroundColor": "transparent", "textDecoration": "underline", "textUnderlineOffset": "4px"
+        }
+      },
+      "children": "Read the guide"
+    }
+  },
+
+  {
+    "id": "actionpill",
+    "category": "Buttons & links",
+    "label": "Pill link",
+    "description": "Rounded navigation link styled as an action",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "a", "props": {
+        "href": "#collection", "data-studio-name": "Pill link", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+          "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "999px",
+          "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+          "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+        }
+      },
+      "children": "Explore the collection"
+    }
+  },
+
+  {
+    "id": "actionpair",
+    "category": "Buttons & links",
+    "label": "Primary and secondary pair",
+    "description": "A wrapping group of individually editable actions",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "div", "props": {
+        "data-studio-name": "Primary and secondary pair", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "width": "fit-content", "padding": "clamp(16px, 3vw, 36px)",
+          "border": "1px solid #cdd7e8", "borderRadius": "16px", "backgroundColor": "#edf2fb", "color": "#172033", "display": "flex",
+          "flexWrap": "wrap", "alignItems": "center", "gap": "10px"
+        }
+      },
+      "children": [
+        {
+          "tag": "button", "props": {
+            "type": "button", "data-studio-name": "Continue action", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+              "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+              "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#ffffff", "backgroundColor": "#2949d4", "textDecoration": "none"
+            }
+          },
+          "children": "Continue"
+        },
+        {
+          "tag": "a", "props": {
+            "href": "#details", "data-studio-name": "Details link", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline-flex", "alignItems": "center",
+              "justifyContent": "center", "minHeight": "44px", "gap": "8px", "border": "1px solid transparent", "borderRadius": "9px",
+              "padding": "8px 16px", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#2949d4", "backgroundColor": "transparent", "textDecoration": "none", "borderColor": "#9cadde"
+            }
+          },
+          "children": "View details"
+        }
+      ]
+    }
+  },
+
+  {
+    "id": "actionbreadcrumb",
+    "category": "Buttons & links",
+    "label": "Breadcrumb trail",
+    "description": "Three independently editable navigation levels",
+    "previewHeight": 100,
+    "tree": {
+      "tag": "nav", "props": {
+        "aria-label": "Breadcrumb", "data-studio-name": "Breadcrumb trail", "style": {
+          "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "flex", "flexWrap": "wrap",
+          "alignItems": "center", "gap": "8px", "padding": "8px 0", "fontSize": "14px"
+        }
+      },
+      "children": [
+        {
+          "tag": "a", "props": {
+            "href": "/", "data-studio-name": "Home link", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline", "alignItems": "center",
+              "justifyContent": "center", "minHeight": 0, "gap": "8px", "border": 0, "borderRadius": 0,
+              "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#263c94", "backgroundColor": "transparent", "textDecoration": "underline", "textUnderlineOffset": "4px"
+            }
+          },
+          "children": "Home"
+        },
+        {
+          "tag": "span", "props": {
+            "aria-hidden": true, "data-studio-name": "First separator", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "fontSize": "17px", "lineHeight": 1
+            }
+          },
+          "children": "/"
+        },
+        {
+          "tag": "a", "props": {
+            "href": "/library", "data-studio-name": "Library link", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "display": "inline", "alignItems": "center",
+              "justifyContent": "center", "minHeight": 0, "gap": "8px", "border": 0, "borderRadius": 0,
+              "padding": 0, "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.2, "overflowWrap": "anywhere",
+              "color": "#263c94", "backgroundColor": "transparent", "textDecoration": "underline", "textUnderlineOffset": "4px"
+            }
+          },
+          "children": "Library"
+        },
+        {
+          "tag": "span", "props": {
+            "aria-hidden": true, "data-studio-name": "Second separator", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "fontSize": "17px", "lineHeight": 1
+            }
+          },
+          "children": "/"
+        },
+        {
+          "tag": "span", "props": {
+            "aria-current": "page", "data-studio-name": "Current page", "style": {
+              "boxSizing": "border-box", "minWidth": 0, "maxWidth": "100%", "fontWeight": 650, "color": "#172033"
+            }
+          },
+          "children": "Current page"
+        }
+      ]
+    }
+  }
+]
