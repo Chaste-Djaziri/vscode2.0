@@ -1,0 +1,82 @@
+{
+  "input": [
+    {
+      "key": "name",
+      "label": "Field name"
+    },
+    {
+      "key": "placeholder",
+      "label": "Placeholder"
+    },
+    {
+      "key": "required",
+      "label": "Required",
+      "kind": "boolean"
+    },
+    {
+      "key": "defaultChecked",
+      "label": "Initially checked",
+      "kind": "boolean"
+    }
+  ],
+  "textarea": [
+    {
+      "key": "name",
+      "label": "Field name"
+    },
+    {
+      "key": "placeholder",
+      "label": "Placeholder"
+    },
+    {
+      "key": "required",
+      "label": "Required",
+      "kind": "boolean"
+    },
+    {
+      "key": "rows",
+      "label": "Visible rows",
+      "kind": "rows"
+    }
+  ],
+  "select": [
+    {
+      "key": "name",
+      "label": "Field name"
+    },
+    {
+      "key": "required",
+      "label": "Required",
+      "kind": "boolean"
+    },
+    {
+      "key": "defaultValue",
+      "label": "Initial option"
+    }
+  ],
+  "option": [
+    {
+      "key": "value",
+      "label": "Option value"
+    }
+  ],
+  "video": [
+    {
+      "key": "src",
+      "label": "Video source",
+      "kind": "asset",
+      "optional": true
+    },
+    {
+      "key": "poster",
+      "label": "Poster image",
+      "kind": "asset",
+      "optional": true
+    },
+    {
+      "key": "controls",
+      "label": "Show playback controls",
+      "kind": "boolean"
+    }
+  ]
+}
