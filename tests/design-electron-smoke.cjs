@@ -5,6 +5,8 @@ const assert=require('node:assert/strict');
 const {descriptors}=require('../electron/design-mapping.cjs');
 const {script}=require('../electron/design-runtime.cjs');
 const {edit,inspect}=require('../electron/source-engine.cjs');
+const {headerLibrary:headers,sectionLibrary:sections}=require('../electron/component-library.cjs');
+const {verifyCatalog}=require('./component-catalog-chromium.cjs');
 if(process.env.STUDIO_DESIGN_SMOKE_DATA)app.setPath('userData',process.env.STUDIO_DESIGN_SMOKE_DATA);
 app.whenReady().then(async()=>{
  const win=new BrowserWindow({show:false,width:800,height:600,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
@@ -222,7 +224,7 @@ app.whenReady().then(async()=>{
 
   // Compile the actual generated JSX and render it in real Chromium.
   const ts=require('typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
-  const headers=require('../src/header-library.json'),{matchElements}=require('../electron/design-runtime.cjs');
+  const {matchElements}=require('../electron/design-runtime.cjs');
   const headerBase='export default function App(){return <main className="header-fixture" style={{minHeight:"100vh",width:"100%"}}></main>}';
   const baseDoc=inspect(headerBase);
   function htmlFor(source){
@@ -257,7 +259,6 @@ app.whenReady().then(async()=>{
   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(droppedHeader)));
   assert.equal(await wc.executeJavaScript('document.querySelector("header").getAttribute("data-studio-name")'),'Classic header');
   // Check every section against real viewport geometry, not only its JSX tree.
-  const sections=require('../src/section-library.json');
   for(const preset of sections){
    const source=edit(headerBase,{revision:baseDoc.revision,id:baseDoc.nodes[0].id,kind:'insert',value:preset.id}),d=descriptors(source);
    await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(source)));
@@ -282,6 +283,7 @@ app.whenReady().then(async()=>{
   await wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(htmlFor(sectionSource)));
   assert.equal(await wc.executeJavaScript('document.querySelector("section").getAttribute("data-studio-name")'),'Split product hero');
   console.log('PASS: 24 section designs at five viewport widths, unique mapping, and trusted palette drop');
+  await verifyCatalog(wc,headerBase,htmlFor,hu);
   await wc.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
   console.log('PASS: ten editable headers at five viewport widths, unique mapping, and trusted palette drop');
   console.log('PASS: isolated Chromium selection, computed styles, drag, JSX mutation and responsive drawn movement');
