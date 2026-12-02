@@ -14,7 +14,7 @@ function matchElements(nodes,doc){
  for(const n of nodes){
   if(!byTag.has(n.tag))byTag.set(n.tag,Array.from(doc.querySelectorAll(n.tag)).slice(0,2001));
   const pool=byTag.get(n.tag);if(pool.length>2000)continue;
-  const matches=pool.filter(el=>Object.entries(n.attrs).every(([k,v])=>k==='class'?classes(el.getAttribute(k))===classes(v):k==='src'&&n.image?sourceMatches(el,v):el.getAttribute(k)===v)&&(!n.text||(el.childElementCount===0&&normalize(el.textContent)===n.text))&&(!n.richText||normalize(el.textContent)===normalize(n.richText.domText??n.richText.text)));
+  const matches=pool.filter(el=>(!el.getAttribute('data-studio-item')||!!n.attrs['data-studio-item'])&&Object.entries(n.attrs).every(([k,v])=>k==='class'?classes(el.getAttribute(k))===classes(v):k==='src'&&n.image?sourceMatches(el,v):el.getAttribute(k)===v)&&(!n.text||(el.childElementCount===0&&normalize(el.textContent)===n.text))&&(!n.richText||normalize(el.textContent)===normalize(n.richText.domText??n.richText.text)));
   if(matches.length!==1)continue;
   candidates.set(n.id,matches[0]);counts.set(matches[0],(counts.get(matches[0])||0)+1);
  }
@@ -389,6 +389,16 @@ function installDesign(matchElements,snapPosition,cropPosition){
  function emit(e){if(events.length<20)events.push({...e,version:config.version});}
  function suppress(e){e.preventDefault();e.stopImmediatePropagation();}
  window.addEventListener('wheel',e=>{if(!paperMode||!e.isTrusted||e.altKey)return;suppress(e);const factor=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;const x=e.deltaX*factor,y=e.deltaY*factor;const last=paperEvents.at(-1),zoom=!!(e.metaKey||e.ctrlKey);if(last?.zoom===zoom){last.x=Math.max(-32768,Math.min(32768,last.x+x));last.y=Math.max(-32768,Math.min(32768,last.y+y));}else if(paperEvents.length<20)paperEvents.push({kind:'canvas-wheel',x,y,zoom});},{capture:true,passive:false});
+ // Right-click selects the same mapped layer as the design pointer; the
+ // trusted editor process owns the menu, never the website being edited.
+ window.addEventListener('contextmenu',e=>{
+  if(!config?.enabled||!e.isTrusted||editing)return;
+  suppress(e);cancelMove();drawGesture=null;vectorGesture=null;handGesture=null;refresh();
+  const source=hit(e.clientX,e.clientY,e.altKey);
+  if(!source){emit({kind:'unmapped'});paint();return;}
+  config.selected=source.id;hover=null;paint();
+  emit({kind:'context-menu',id:source.id,computed:computed(source.el)});
+ },true);
  window.addEventListener('pointerdown',e=>{
   if(!config?.enabled||!e.isTrusted||e.button!==0)return;
   if(editing){if(e.target===host||insideText(e))return;suppress(e);finishText(true);return;}
