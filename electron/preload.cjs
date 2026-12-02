@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('studio',{
  previewStart:route=>ipcRenderer.invoke('preview:start',route),
  previewStop:()=>ipcRenderer.invoke('preview:stop'),
  previewComparison:rects=>ipcRenderer.invoke('preview:comparison',rects),
+ previewTheme:theme=>ipcRenderer.invoke('preview:theme',theme),
  previewMotion:options=>ipcRenderer.invoke('preview:motion',options),
  previewMetrics:()=>ipcRenderer.invoke('preview:metrics'),
  previewFocusPaper:name=>ipcRenderer.invoke('preview:focus-paper',name),
