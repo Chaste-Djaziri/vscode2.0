@@ -294,3 +294,30 @@ test('stacking changes only z-index and leaves source order, geometry and conten
  const invalid='const App=()=> <main><div/><section data-studio-paper="section-a"/><div/></main>',d=inspect(invalid);
  assert.throws(()=>edit(invalid,{revision:d.revision,id:d.nodes[1].id,targetId:d.nodes[3].id,kind:'stack',placement:'before'}),/same editable container/);
 });
+
+test('layer clipboard duplicates, pastes and deletes real JSX without touching the original layer',()=>{
+ const source='const App=()=> <main className="page"><section data-studio-paper="original"><div data-studio-drawn="shape" style={{position:"absolute",left:"20px",top:"40px",zIndex:"3"}}><span>Label</span></div><div className="destination"></div></section><section data-studio-paper="section-two"></section></main>';
+ const d=inspect(source),shape=d.nodes.find(n=>n.attributes['data-studio-drawn']==='shape');
+ assert.equal(shape.canCopy,true);assert.equal(shape.canRemove,true);
+ assert.equal(d.nodes[0].canRemove,false);
+ assert.equal(d.nodes.find(n=>n.attributes['data-studio-paper']==='original').canCopy,false);
+ const duplicate=edit(source,{revision:d.revision,id:shape.id,kind:'duplicate-layer'});
+ const dd=inspect(duplicate),original=dd.nodes.find(n=>n.attributes['data-studio-drawn']==='shape'),clone=dd.nodes.find(n=>n.attributes['data-studio-drawn']&&n.attributes['data-studio-drawn']!=='shape');
+ assert.ok(clone);assert.equal(clone.parentId,original.parentId);assert.deepEqual(clone.style,shape.style);
+ assert.ok(clone.attributes['data-studio-item']);assert.ok(dd.nodes.find(n=>n.parentId===clone.id).attributes['data-studio-item']);
+ assert.ok(duplicate.includes(source.slice(shape.start,shape.end)));
+ const raw=source.slice(shape.start,shape.end),dest=dd.nodes.find(n=>n.attributes.className==='destination');
+ const pasted=edit(duplicate,{revision:dd.revision,id:dest.id,kind:'paste-layer',value:raw,placement:'inside'});
+ const pd=inspect(pasted),inside=pd.nodes.find(n=>n.parentId===dest.id&&n.attributes['data-studio-drawn']);
+ assert.ok(inside);assert.notEqual(inside.attributes['data-studio-item'],clone.attributes['data-studio-item']);
+ const after=edit(pasted,{revision:pd.revision,id:dest.id,kind:'paste-layer',value:raw,placement:'after'});
+ const ad=inspect(after);assert.equal(ad.nodes.filter(n=>n.parentId===dest.parentId&&n.attributes['data-studio-drawn']).length,3);
+ const removed=edit(after,{revision:ad.revision,id:inside.id,kind:'delete-layer'});
+ assert.equal(inspect(removed).nodes.some(n=>n.attributes['data-studio-item']===inside.attributes['data-studio-item']),false);
+ assert.ok(removed.includes(source.slice(shape.start,shape.end)));
+ assert.throws(()=>edit(source,{revision:d.revision,id:d.nodes[1].id,kind:'delete-layer'}),/protected/);
+ assert.throws(()=>edit(source,{revision:d.revision,id:shape.id,kind:'paste-layer',value:'<div>{danger()}</div>'}),/static/);
+ assert.throws(()=>edit(source,{revision:d.revision,id:shape.id,kind:'paste-layer',value:'<div id="unique"/>'}),/static/);
+ const managed='const A=()=> <main data-studio-paper="page"><section data-studio-paper="original"/></main>',md=inspect(managed);
+ assert.throws(()=>edit(managed,{revision:md.revision,id:md.nodes[0].id,kind:'paste-layer',value:'<div/>',placement:'inside'}),/editable container/);
+});
