@@ -44,7 +44,7 @@ function paperPanel(name){
 const paperName=name=>typeof name==='string'&&/^(original|section-[a-z0-9-]+|space)$/.test(name);
 const paperCode=name=>'('+paperPanel.toString()+')('+JSON.stringify(name)+')';
 class LivePreview{
- constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.paperMode=false;this.paperFocus=null;this.covered=false;this.coverGeneration=0;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;}
+ constructor(win,emit,emitDesign=()=>{}){this.win=win;this.emit=emit;this.emitDesign=emitDesign;this.current=null;this.bounds=null;this.enabled=true;this.paperMode=false;this.paperFocus=null;this.covered=false;this.coverGeneration=0;this.design=null;this.designVersion=0;this.comparison=[];this.clipHost=null;this.theme=null;this.themeGuest=null;this.themeDebuggers=new WeakSet();this.themeQueue=Promise.resolve();}
  send(state,extra={}){if(!this.win.isDestroyed())this.emit({state,consoleLogs:this.current?.consoleLogs??'',route:this.current?.route??'/',partition:this.current?.partition,...extra});}
  async start(root,route='/'){
   this.stop(false);this.enabled=true;
@@ -79,7 +79,7 @@ class LivePreview{
  attach(run){run.ready=true;this.send('ready',{url:run.origin,logs:run.logs});}
  allowGuest(event,prefs,params){
   const run=this.current;
-  if(!run?.ready||(![run.partition,...[0,1,2].map(i=>run.partition+'-compare-'+i)].includes(params.partition)&&!(params.partition?.startsWith(run.partition+'-paper-')&&paperName(params.partition.slice((run.partition+'-paper-').length))))){event.preventDefault();return;}
+  if(!run?.ready||(![run.partition,run.partition+'-theme',...[0,1,2].map(i=>run.partition+'-compare-'+i)].includes(params.partition)&&!(params.partition?.startsWith(run.partition+'-paper-')&&paperName(params.partition.slice((run.partition+'-paper-').length))))){event.preventDefault();return;}
   try{if(new URL(params.src).origin!==run.origin)throw Error('origin');}catch{event.preventDefault();return;}
   if(params.partition.startsWith(run.partition+'-paper-')){
    const name=params.partition.slice((run.partition+'-paper-').length);
@@ -91,15 +91,21 @@ class LivePreview{
  attachGuest(wc){
   const run=this.current;if(!run?.ready){wc.close();return;}
   const ses=require('electron').session;
+  const themeGuest=wc.session===ses.fromPartition(run.partition+'-theme');
   const comparisonIndex=[0,1,2].find(i=>wc.session===ses.fromPartition(run.partition+'-compare-'+i));
   const passive=typeof wc.session.getPartition==='function'?wc.session.getPartition():null;
   // Session identity is also available on Electron versions without getPartition().
   const passiveName=passive?.startsWith(run.partition+'-paper-')?passive.slice((run.partition+'-paper-').length):null;
   const paper=paperName(passiveName)?passiveName:run.paperPartitions?.find(n=>wc.session===ses.fromPartition(run.partition+'-paper-'+n));
-  if(comparisonIndex!==undefined||paper){
+  if(comparisonIndex!==undefined||paper||themeGuest){
    wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false));wc.session.setPermissionCheckHandler(()=>false);wc.session.on('will-download',e=>e.preventDefault());wc.setWindowOpenHandler(()=>({action:'deny'}));
    const guard=(e,details)=>{try{if(new URL(typeof details==='string'?details:details?.url??e.url).origin!==run.origin)e.preventDefault();}catch{e.preventDefault();}};
    wc.on('will-navigate',guard);wc.on('will-redirect',guard);wc.on('will-frame-navigate',guard);
+   if(themeGuest){
+    this.themeGuest=wc;
+    wc.once('destroyed',()=>{if(this.themeGuest===wc)this.themeGuest=null;});
+    const sync=()=>this.refreshThemes();wc.on('dom-ready',sync);wc.on('did-finish-load',sync);sync();
+   }
    if(paper){const sync=()=>{if(!wc.isDestroyed())void wc.executeJavaScriptInIsolatedWorld(1002,[{code:paperCode(paper)}]).catch(()=>{});};wc.on('dom-ready',sync);wc.on('did-finish-load',sync);if(!wc.isLoadingMainFrame()&&wc.getURL())sync();}
    return;
   }
@@ -108,7 +114,7 @@ class LivePreview{
   const view={webContents:wc};run.view=view;run.pageReady=false;
   wc.once('destroyed',()=>{if(this.current===run&&run.view===view){clearInterval(run.designTimer);run.view=null;run.designInstalled=false;}});
   wc.on('dom-ready',()=>{if(this.current===run&&run.view===view)this.applyBounds();});
-  wc.on('did-finish-load',()=>{if(this.current===run&&run.view===view){run.pageReady=true;this.applyBounds();if(this.paperMode&&this.paperFocus)void this.applyPaperFocus(wc,this.paperFocus);}});
+  wc.on('did-finish-load',()=>{if(this.current===run&&run.view===view){run.pageReady=true;this.applyBounds();this.refreshThemes();if(this.paperMode&&this.paperFocus)void this.applyPaperFocus(wc,this.paperFocus);}});
   wc.session.setPermissionRequestHandler((_w,_permission,callback)=>callback(false));
   wc.session.setPermissionCheckHandler(()=>false);
   wc.session.on('will-download',event=>event.preventDefault());
@@ -124,11 +130,30 @@ class LivePreview{
    if(!run.consoleTimer)run.consoleTimer=setTimeout(()=>{run.consoleTimer=null;if(this.current===run)this.send('ready',{url:run.origin,logs:run.logs});},120);
   });
   wc.on('render-process-gone',()=>{if(this.current===run){this.stop(false);this.send('error',{message:'Preview renderer exited.',logs:run.logs});}});
-  run.designInstalled=false;this.applyBounds();
+  run.designInstalled=false;this.applyBounds();this.refreshThemes();
   run.designTimer=setInterval(()=>void this.designTick(run),150);
   this.send('ready',{url:run.origin,logs:run.logs});
   if(!wc.isLoadingMainFrame()&&wc.getURL())run.pageReady=true;
  }
+ // Emulate the browser media feature per guest; never change the IDE or OS theme.
+ async emulateTheme(wc,theme){
+  if(!wc||wc.isDestroyed())return;
+  if(!theme&&!this.themeDebuggers.has(wc))return;
+  if(!wc.debugger.isAttached()){if(!theme)return;wc.debugger.attach('1.3');this.themeDebuggers.add(wc);}
+  try{await wc.debugger.sendCommand('Emulation.setEmulatedMedia',{media:'',features:theme?[{name:'prefers-color-scheme',value:theme}]:[]});}
+  finally{if(!theme&&this.themeDebuggers.has(wc)){this.themeDebuggers.delete(wc);if(!wc.isDestroyed()&&wc.debugger.isAttached())wc.debugger.detach();}}
+ }
+ refreshThemes(){
+  this.themeQueue=this.themeQueue.catch(()=>{}).then(async()=>{
+   const theme=this.theme,primary=this.current?.view?.webContents,secondary=this.themeGuest;
+   await this.emulateTheme(primary,theme);
+   await this.emulateTheme(secondary,theme?(theme==='light'?'dark':'light'):null);
+  });
+  // An IPC caller receives errors; event-driven refreshes must not reject unhandled.
+  void this.themeQueue.catch(()=>{});
+  return this.themeQueue;
+ }
+ setTheme(theme){if(theme!==null&&!['light','dark'].includes(theme))throw Error('Invalid preview theme.');this.theme=theme;return this.refreshThemes();}
  setDesign(config){
   const same=config&&this.design&&config.file===this.design.file&&config.revision===this.design.revision&&config.tool===this.design.tool&&config.dragMode===this.design.dragMode&&config.cropId===this.design.cropId&&config.lockImageRatio===this.design.lockImageRatio&&config.viewport===this.design.viewport&&config.scope===this.design.scope;
   if(!same)this.designVersion++;
@@ -216,7 +241,7 @@ class LivePreview{
  browserURL(){const run=this.current;if(!run?.ready)throw Error('Start preview first.');return localRoute(run.origin,run.route);}
  reload(){const wc=this.current?.view?.webContents;if(wc&&!wc.isDestroyed())wc.reload();for(const {view} of this.comparison)if(!view.webContents.isDestroyed())view.webContents.reload();}
  stop(notify=true){
-  this.clearComparison();this.coverGeneration++;this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.paperMode=false;this.paperFocus=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
+  this.clearComparison();this.theme=null;this.themeGuest=null;this.coverGeneration++;this.covered=false;const run=this.current;this.current=null;this.bounds=null;this.paperMode=false;this.paperFocus=null;this.design=null;this.designVersion++;if(run?.designTimer)clearInterval(run.designTimer);if(run?.consoleTimer)clearTimeout(run.consoleTimer);
   if(run?.view){try{if(!run.view.webContents.isDestroyed())run.view.webContents.close();}catch{}}
   if(run?.child?.pid){try{if(process.platform!=='win32')process.kill(-run.child.pid,'SIGTERM');else run.child.kill();}catch{}}
   if(notify)this.send('idle');
